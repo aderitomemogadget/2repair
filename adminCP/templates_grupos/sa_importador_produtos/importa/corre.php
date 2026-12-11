@@ -1,0 +1,5 @@
+<?php
+	$path = dirname( __FILE__ ) . '/../../../adminCP/sa_importador_produtos/import_file_trata.php';
+	$exe_file = "php ".$path." > /dev/null &";
+	exec($exe_file);
+?>
