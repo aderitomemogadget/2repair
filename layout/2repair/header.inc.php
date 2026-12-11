@@ -622,6 +622,12 @@
 	header('Cache-Control: post-check=0, pre-check=0', FALSE);
 	header('Pragma: no-cache');
 
+	// Imagem de partilha da homepage quando nao existe uma imagem SEO propria.
+	if (empty($imgfb) && $page_id != $GLOBALS['products_page_id']
+		&& ((defined('is_home') && is_home == 1) || $page_id == 1 || !empty($DefaultHome))) {
+		$imgfb = 'files/documentos/2024080516442936366230663335646566313438.jpg';
+	}
+
 ?><!DOCTYPE html>
 <html lang="<?=$GLOBALS['site_lang']?>">
 <head>

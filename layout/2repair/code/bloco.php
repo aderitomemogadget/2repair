@@ -230,7 +230,7 @@ function show_blocos_destaque2($prod_json)
 						<ins class="new-price"><?=numberformat($prods['prod_precos']['PVP'], 1)?></ins>
 	                    <del class="old-price"><?=numberformat($prods['prod_precos']['PRECO_ANTIGO'], 1)?></del>
                 	<? }
-                	if(!$promo){?><del class="new-price"><?=numberformat($prods['prod_precos']['PVP'], 1)?></del><? }?>                
+					if(!$promo){?><span class="new-price"><?=numberformat($prods['prod_precos']['PVP'], 1)?></span><? }?>
                 </div>
 				<?php
 
