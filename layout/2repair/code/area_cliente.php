@@ -1313,7 +1313,7 @@ function personal_header()
                                 </select>
                             </div>
                             <div class="search-model-field">
-                                <input type="text" class="form-control" id="search_query_top" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example" onkeyup="showHintsSearch();" autocomplete="off" required />
+                                <input type="text" class="form-control" id="search_query_top" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example" aria-controls="search_hinters" aria-expanded="false" onkeyup="showHintsSearch();" autocomplete="off" required />
                                 <small id="search-model-example" class="search-model-example">Ex.: HP 15-P ou ASUS X555UA</small>
                             </div>
                             <button class="btn btn-search" onclick="$('#searchbox').submit()" type="submit"><i class="w-icon-search"></i>
@@ -1521,14 +1521,16 @@ function personal_header()
 			            </select>
 			        </div>
 
-			        <input type="text" class="form-control mb-2" id="search_query_top_mobile" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example-mobile" onkeyup="showHintsSearch();" autocomplete="off" required />
-			        <small id="search-model-example-mobile" class="search-model-example">Ex.: HP 15-P ou ASUS X555UA</small>
+			        <div class="search-model-field">
+			            <input type="text" class="form-control mb-2" id="search_query_top_mobile" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example-mobile" aria-controls="search_hinters_mobile" aria-expanded="false" autocomplete="off" required />
+			            <small id="search-model-example-mobile" class="search-model-example">Ex.: HP 15-P ou ASUS X555UA</small>
+			            <div id="search_hinters_mobile" class="search_hinters" aria-live="polite"></div>
+			        </div>
 
-			        <button class="btn btn-primary w-100" type="submit">
+			        <button class="btn btn-primary w-100" type="submit" aria-label="Pesquisar">
 			            <i class="w-icon-search"></i> <?=getLinguas('key_pesquisar')?>
 			        </button>
 			        
-			        <div id="search_hinters_mobile" class="search_hinters"></div>
 			    </form>
 			</div>
 

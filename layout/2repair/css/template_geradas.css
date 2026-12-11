@@ -389,6 +389,11 @@ section > section > div article a{color:#1a1a1a}
 #searchbox .search-model-field .form-control{width:100%;height:100%;border-radius:0}
 #searchbox .search-model-example{position:absolute;top:100%;left:0;padding-top:4px;color:#fff}
 .mobile-search-wrapper .search-model-example{margin-bottom:8px;color:#333}
+.mobile-search-wrapper .search-model-field{position:relative}
+.mobile-search-wrapper .search_hinters{top:calc(100% + 4px);left:0;width:100%;max-width:100%;max-height:50vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;z-index:1000}
+.mobile-search-wrapper .search_hinters .opt > .image{width:64px}
+.mobile-search-wrapper .search_hinters .opt > .image img{max-width:52px;max-height:52px;object-fit:contain}
+.mobile-search-wrapper .search_hinters .opt > .name{padding:8px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .header-middle .cartitems{color:#fff}
 #fw-langs select{background:transparent;border:transparent;color:#fff}
 #fw-langs select option{color:#000}
@@ -423,4 +428,83 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 .whatsapp-img{width:100%;height:auto;object-fit:contain;display:block}
 @supports (-webkit-touch-callout: none) {
 .whatsapp-img{height:33px!important;max-height:33px;object-fit:contain}
+}
+
+/* Apresentacao do cabecalho: manter os controlos e a identidade 2Repair. */
+.header .header-middle{padding-top:18px;padding-bottom:22px;background:#0088dd}
+.header .header-middle > .container-fluid{gap:20px}
+.header .header-middle .header-left{flex:1;min-width:0;margin-right:0!important;gap:24px}
+.header .header-middle .logo{flex-shrink:0;margin-right:0}
+.header .header-middle .header-search{flex:1;min-width:0;max-width:none;border:0;border-radius:8px;background:#fff;box-shadow:0 3px 12px #00558a26}
+.header #searchbox{margin-bottom:14px}
+.header #searchbox .select-box{width:145px;border-radius:8px 0 0 8px}
+.header #searchbox .form-control{font-size:13px}
+.header #searchbox .btn-search{min-width:48px;color:#0072ba}
+.header #searchbox .search-model-example{font-size:11px;padding-top:5px}
+.header .header-middle .header-right{gap:16px;margin-left:0!important;flex-shrink:0}
+.header .header-middle .header-call{margin-right:0}
+.header .header-middle .header-call::after{display:none}
+.header .header-middle .header-call > div > div{border:1px solid #ffffff70;border-radius:8px;padding:10px;transition:background .2s}
+.header .header-middle .header-call > div > div:hover{background:#ffffff1a}
+.header .menu_header_bottom{padding:0 24px;background:#273442}
+.header .menu_header_bottom .menu > li > a{padding-top:17px;padding-bottom:17px;font-size:14px}
+.header .menu_header_bottom2{padding:0 24px;background:#f0f5f9;color:#33485c;border-bottom:1px solid #e0e8ef}
+.header .menu_header_bottom2 .menu > li > a{padding-top:13px;padding-bottom:13px;font-size:13px;color:#33485c}
+.header > br{display:none}
+.header a:focus-visible,.header button:focus-visible{outline:2px solid #102f49;outline-offset:3px}
+@media (min-width:992px){
+ .header .header-top{padding-top:10px;padding-bottom:10px}
+ .header .header-top .dados-contacto{margin-top:0!important}
+ .header .header-top .dados-contacto img{margin-top:4px!important}
+}
+@media (min-width:768px) and (max-width:1199px){
+ .header .header-middle > .container-fluid{gap:12px}
+ .header .header-middle .header-left{gap:16px}
+ .header .header-middle .logo{width:140px}
+ .header #searchbox .select-box{width:110px}
+ .header .header-middle .header-right{gap:10px}
+ .header .header-middle .header-call > div > div{padding:7px}
+ .header .header-middle .header-call span{font-size:11px!important}
+}
+@media (max-width:991px){
+ .header .menu_header_bottom,.header .menu_header_bottom2{display:none}
+ .header .header-top,.header .header-middle .header-search{display:none!important}
+ .header .mobile-search-wrapper{display:block!important}
+}
+@media (max-width:991px){
+ .header .header-middle{padding:14px 0}
+ .header .header-middle > .container-fluid{gap:12px;padding-left:16px;padding-right:16px}
+ .header .header-middle .header-left{gap:14px}
+ .header .header-middle .logo{width:132px}
+ .header .mobile-menu-toggle{margin:0;font-size:24px;min-width:30px}
+ .header .header-middle .header-right{gap:8px}
+ .header .whatsapp-icon{width:36px;height:40px;margin:0}
+ .header .cart-dropdown{margin-left:0}
+ .header .mobile-search-wrapper{padding:12px 16px 16px!important;background:#0088dd}
+ .header #searchbox_mobile{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;align-items:start;gap:0;position:relative}
+ .header #searchbox_mobile .select-box{grid-column:1;grid-row:1;margin:0!important;min-width:0}
+ .header #searchbox_mobile .select-box select{height:46px!important;min-height:46px;padding:0 20px 0 10px!important;border:0!important;border-right:1px solid #e0e8ef!important;border-radius:8px 0 0 8px!important;font-size:11px!important;color:#33485c!important}
+ .header #searchbox_mobile .search-model-field{grid-column:2;grid-row:1;min-width:0}
+ .header #searchbox_mobile .form-control[type=text]{height:46px;min-height:46px;padding:0 8px;margin:0!important;border:0;border-radius:0;font-size:12px;background:#fff}
+ .header #searchbox_mobile .search-model-example{color:#fff;font-size:10px;line-height:1.6;margin:6px -44px 0 0;white-space:normal}
+ .header #searchbox_mobile > button{grid-column:3;grid-row:1;min-width:44px;width:44px!important;height:46px;padding:0;border:0;border-radius:0 8px 8px 0;background:#fff;color:#0072ba;font-size:0}
+ .header #searchbox_mobile > button i{font-size:20px;margin:0}
+ .header #searchbox_mobile .search_hinters{left:-110px;width:calc(100% + 154px);max-width:none;top:calc(100% + 6px);border-radius:8px;box-shadow:0 8px 24px #102f4933}
+}
+@media (max-width:359px){
+ .header .header-middle .logo{width:112px}
+ .header .header-middle .header-left{gap:8px}
+ .header #searchbox_mobile{grid-template-columns:90px minmax(0,1fr) 44px}
+ .header #searchbox_mobile .search_hinters{left:-90px;width:calc(100% + 134px)}
+}
+
+@media (max-width:991px){
+ .header #searchbox_mobile{grid-template-columns:minmax(0,1fr) 44px}
+ .header #searchbox_mobile .select-box{grid-column:1 / -1;grid-row:1;margin-bottom:8px!important;background:#fff;border-radius:6px}
+ .header #searchbox_mobile .select-box select{height:34px!important;min-height:34px;width:100%!important;max-width:none!important;border:0!important;border-radius:6px!important}
+ .header #searchbox_mobile .search-model-field{grid-column:1;grid-row:2}
+ .header #searchbox_mobile .form-control[type=text]{border-radius:8px 0 0 8px;font-size:12px}
+ .header #searchbox_mobile > button{grid-column:2;grid-row:2}
+ .header #searchbox_mobile .search-model-example{margin-left:8px}
+ .header #searchbox_mobile .search_hinters{left:0;width:calc(100% + 44px)}
 }

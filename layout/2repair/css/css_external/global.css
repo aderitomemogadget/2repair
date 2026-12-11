@@ -5603,7 +5603,7 @@ input[type="radio"] {
   border:1px solid #cc9900;
   font-weight:bold;
   color:black;
-  background:url(../img/bg_bt.gif) repeat-x 0 0 #f4b61b;
+  background:#f4b61b;
   cursor:pointer;
   white-space:normal;
   text-align:left}
@@ -5655,7 +5655,7 @@ input.exclusive_disabled,
 span.exclusive {
   border:1px solid #cccccc;
   color:#999999;
-  background:url(../img/bg_bt_2.gif) repeat-x 0 0 #cccccc;
+  background:#cccccc;
   cursor:default}
 
 .btn.disabled,
@@ -6088,7 +6088,7 @@ table.table_block td {
     #home-page-tabs {
       border-bottom:none} }
   #home-page-tabs > li {
-    background:url("../img/border-tab.gif") 0 -4px no-repeat;
+    background:none;
     margin:0 0 0 0;
     padding:0 0 0 3px}
     @media (max-width:767px) {
@@ -6815,7 +6815,7 @@ ul.step {
   cursor:pointer}
 
 .cancel,.cancel a {
-  background:url(../../../modules/productcomments/img/delete.gif) no-repeat 0 -16px !important}
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2232%22%20viewBox%3D%220%200%2016%2032%22%3E%3Cpath%20d%3D%22M3%203l10%2010M13%203L3%2013%22%20fill%3D%22none%22%20stroke%3D%22%23999%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M3%2019l10%2010M13%2019L3%2029%22%20fill%3D%22none%22%20stroke%3D%22%23666%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") no-repeat 0 -16px !important}
 
 .cancel a,
 .star a {
@@ -7446,7 +7446,7 @@ a.price_discount_delete {
   color:white;
   font-weight:bold;
   text-transform:uppercase;
-  background:url(../img/bg_table_th.png) repeat-x 0 -10px #999999}
+  background:#999999}
 
 #order_carrier span {
   display:block;
@@ -7508,7 +7508,7 @@ table#cart_summary .gift-icon {
   float:left;
   width:24px;
   height:24px;
-  background-image:url("../../../img/loader.gif");
+  background-image:url(../../../../core/media/slides/js3/images/bx_loader.gif);
   background-repeat:no-repeat;
   position:relative;
   bottom:-2px;
@@ -7591,7 +7591,7 @@ table#cart_summary .gift-icon {
   line-height:29px;
   color:white;
   text-transform:uppercase;
-  background:url(../img/bg_table_th.png) repeat-x 0 -10px #999999}
+  background:#999999}
 
 #carrierTable td {
   padding:15px;
@@ -7634,11 +7634,11 @@ p.payment_module {
     letter-spacing:-1px;
     position:relative}
     p.payment_module a.bankwire {
-      background:url(../img/bankwire.png) 15px 12px no-repeat #fbfbfb}
+      background:#fbfbfb url(../../../../external_api/site/font-awesome5/svgs/solid/university.svg) 15px center / 48px 40px no-repeat}
     p.payment_module a.cheque {
-      background:url(../img/cheque.png) 15px 15px no-repeat #fbfbfb}
+      background:#fbfbfb url(../../../../external_api/site/font-awesome5/svgs/solid/money-check.svg) 15px center / 48px 40px no-repeat}
     p.payment_module a.cash {
-      background:url(../img/cash.png) 15px 15px no-repeat #fbfbfb}
+      background:#fbfbfb url(../../../../external_api/site/font-awesome5/svgs/solid/money-bill.svg) 15px center / 48px 40px no-repeat}
     p.payment_module a.cheque:after,p.payment_module a.bankwire:after,p.payment_module a.cash:after {
       display:block;
       content:"\f054";
@@ -8087,7 +8087,7 @@ form#sendComment h3 {
   height:28px;
   width:498px;
   border:1px solid #cccccc;
-  background:url(../img/bg_input.png) repeat-x 0 0 white}
+  background:white}
 
 #sendComment p.textarea textarea {
   height:80px;
@@ -8104,7 +8104,7 @@ form#sendComment h3 {
   height:12px;
   width:12px;
   text-indent:-5000px;
-  background:url(../img/icon/delete.gif) no-repeat 0 0}
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M3%203l10%2010M13%203L3%2013%22%20fill%3D%22none%22%20stroke%3D%22%23666%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") no-repeat 0 0}
 
 .star {
   position:relative;
@@ -8166,12 +8166,12 @@ div.star.star_hover:after {
 .form-group.form-error textarea {
   border:1px solid #f13340;
   color:#f13340;
-  background:url(../img/icon/form-error.png) 98% 5px no-repeat #fff1f2}
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23f13340%22%2F%3E%3Cpath%20d%3D%22M5%205l6%206M11%205l-6%206%22%20stroke%3D%22%23f13340%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") 98% 5px no-repeat #fff1f2}
 .form-group.form-ok input,
 .form-group.form-ok textarea {
   border:1px solid #46a74e;
   color:#35b33f;
-  background:url(../img/icon/form-ok.png) 98% 5px no-repeat #ddf9e1}
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M3%208l3%203%207-7%22%20fill%3D%22none%22%20stroke%3D%22%2335b33f%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") 98% 5px no-repeat #ddf9e1}
 .form-group.form-error .form-control,.form-group.form-ok .form-control {
   padding-right:30px}
 
@@ -8520,7 +8520,7 @@ div.star.star_hover:after {
   .accessories-block .block_content .bx-wrapper .bx-loading,
   #productscategory_list .bx-wrapper .bx-loading {
     min-height:50px;
-    background:url(images/bx_loader.gif) center center no-repeat;
+    background:url(../../../../core/media/slides/js3/images/bx_loader.gif) center center no-repeat;
     height:100%;
     width:100%;
     position:absolute;
@@ -8622,7 +8622,7 @@ div.star.star_hover:after {
     width:10px;
     height:11px;
     outline:0;
-    background:url(images/controls.png) -86px -11px no-repeat;
+    background:url(../../../../core/media/slides/js3/images/controls.png) -86px -11px no-repeat;
     margin:0 3px}
   #crossselling_list .bx-wrapper .bx-controls-auto .bx-start:hover,
   #crossselling_list .bx-wrapper .bx-controls-auto .bx-start.active,
@@ -8639,7 +8639,7 @@ div.star.star_hover:after {
     width:9px;
     height:11px;
     outline:0;
-    background:url(images/controls.png) -86px -44px no-repeat;
+    background:url(../../../../core/media/slides/js3/images/controls.png) -86px -44px no-repeat;
     margin:0 3px}
   #crossselling_list .bx-wrapper .bx-controls-auto .bx-stop:hover,
   #crossselling_list .bx-wrapper .bx-controls-auto .bx-stop.active,

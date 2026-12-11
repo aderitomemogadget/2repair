@@ -369,9 +369,11 @@ function loadImage(id_img)
 
 function fs(str)
 {
-	if(str)$("#search").val(str);
-	$("#search_hinters").hide();
-	$("form[name='pesquisa']").submit();
+    var campo = campoPesquisaAtivo || document.getElementById('search_query_top');
+    if (!campo || !campo.form) return;
+    if (str) $(campo).val(str);
+    ocultarSugestoesPesquisa();
+    $(campo.form).submit();
 }
 function addToFavorites(el)
 {
@@ -521,52 +523,66 @@ $.fn.center_window=function ()
 	this.css("left", dt[1] + "px");
 	return this;
 }
-function getSearchResults(str)
+var campoPesquisaAtivo = null;
+
+function painelSugestoesPesquisa(campo)
 {
-	if(str=='')
-	{
-		$("#search_hinters").hide();
-	}
-	else
-	{
-		/*selectitems("select * from products where Ref Like %"+str+"%",getval_success);
-		function getval_success(result)
-		{console.log('Ref');
-			if(result.length>0)
-			 {
-			  for(var i = 0, item = null; i < result.length; i++)
-			  {
-			     item = result.item(i);
-			     console.log(item['Ref']);
-			  }
-			 }
-		}*/
-		$.ajax({
-			beforeSend: function()
-			{
-				$(".search").append('<div style="position:absolute;top:12px;left:10px;opacity:0.2" class="load_sea"><img src="layout/'+PROJETO+'/images/loading.gif" /></div>');
-			},
-			url: SITE_HTTP_AJAX_URL+"livesearch.php",
-			dataType:"html",
-			data: {q: str},
-			method: "GET",
-			async: true,
-			success: function(data)
-			{
-				if(data !== null)
-				{
-					$("#search_hinters").html(data);
-					$("#search_hinters").show();
-					$('.load_sea').remove();
-				}
-				$('.load_sea').remove();
-			},
-			error: function()
-			{
-				$('.load_sea').remove();
-			}
-		});
-	}
+    return $(campo && campo.id === 'search_query_top_mobile' ? '#search_hinters_mobile' : '#search_hinters');
+}
+
+function ocultarSugestoesPesquisa()
+{
+    $('#search_query_top, #search_query_top_mobile').each(function () {
+        clearTimeout(this.timer);
+        if (this.pedidoPesquisa) this.pedidoPesquisa.abort();
+        $(this).attr('aria-expanded', 'false');
+        painelSugestoesPesquisa(this).hide().attr('aria-busy', 'false');
+    });
+}
+
+function getSearchResults(str, campo)
+{
+    campo = campo || document.getElementById('search_query_top');
+    if (!campo) return;
+    campoPesquisaAtivo = campo;
+    var sugestoes = painelSugestoesPesquisa(campo);
+    str = $.trim(str);
+    if (campo.pedidoPesquisa) campo.pedidoPesquisa.abort();
+    if (str.length < 2) {
+        sugestoes.empty().hide().attr('aria-busy', 'false');
+        $(campo).attr('aria-expanded', 'false');
+        return;
+    }
+    sugestoes.attr('aria-busy', 'true');
+    var pedido = $.ajax({
+        url: SITE_HTTP_AJAX_URL + 'livesearch.php',
+        dataType: 'html',
+        data: {q: str},
+        type: 'GET',
+        success: function (data) {
+            if ($.trim(campo.value) !== str) return;
+            var mostrar = data !== null && $.trim(data) !== '';
+            sugestoes.html(data || '').toggle(mostrar);
+            $(campo).attr('aria-expanded', mostrar ? 'true' : 'false');
+            sugestoes.find('.opt').on('click', function () {
+                sugestoes.hide();
+                $(campo).attr('aria-expanded', 'false');
+            });
+        },
+        error: function (xhr, estado) {
+            if (estado !== 'abort') {
+                sugestoes.hide();
+                $(campo).attr('aria-expanded', 'false');
+            }
+        },
+        complete: function () {
+            if (campo.pedidoPesquisa === pedido) {
+                campo.pedidoPesquisa = null;
+                sugestoes.attr('aria-busy', 'false');
+            }
+        }
+    });
+    campo.pedidoPesquisa = pedido;
 }
 function muda_slider_fp()
 {
@@ -879,21 +895,26 @@ $(document).ready(function()
 	filtros_change();
 	$(".chzn-select").chosen({disable_search_threshold: 10,width: '100%' }); $(".chzn-select-deselect").chosen({allow_single_deselect:true});
 	var delay=(function() {var timer=0; return function(callback, ms) {  clearTimeout(timer);   timer=setTimeout(callback, ms);  };})();	
-	function search() {
-		var query_value = $('input#search_query_top').val();
-		getSearchResults(query_value);
-	}	
-	$('#search_query_top').on("input", function(e) {
-		clearTimeout(this.timer);
-		if (this.value.length>1) {
-			this.timer=setTimeout(search, 250);
-		}
-		else
-		{
-			$("#search_hinters").hide();
-		}
-
-	});
+    $(document).on('input', '#search_query_top, #search_query_top_mobile', function () {
+        var campo = this;
+        campoPesquisaAtivo = campo;
+        clearTimeout(campo.timer);
+        if (campo.pedidoPesquisa) campo.pedidoPesquisa.abort();
+        painelSugestoesPesquisa(campo).hide().attr('aria-busy', 'false');
+        $(campo).attr('aria-expanded', 'false');
+        if ($.trim(campo.value).length > 1) {
+            campo.timer = setTimeout(function () { getSearchResults(campo.value, campo); }, 250);
+        } else {
+            painelSugestoesPesquisa(campo).empty();
+        }
+    });
+    $(document).on('keydown', '#search_query_top, #search_query_top_mobile', function (e) {
+        if (e.which === 27 || e.keyCode === 27) ocultarSugestoesPesquisa();
+    });
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#searchbox, .mobile-search-wrapper').length) ocultarSugestoesPesquisa();
+    });
+    $(document).on('submit', '#searchbox, #searchbox_mobile', ocultarSugestoesPesquisa);
 
 	$('.spinner .btn:last-of-type').on('click', function() {
 		$('.spinner input').val( parseInt($('.spinner input').val(), 10) + 1);

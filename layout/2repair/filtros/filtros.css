@@ -672,7 +672,7 @@ div.pesq_txt>div.pesq_txt_padding {
     color:#fff;
     font-weight:normal;
     overflow:hidden;
-    background:url(tag.png);
+    background:#0088dd;
     text-align:center;
     margin-left:8px;
     padding-top:2px
@@ -681,7 +681,8 @@ div.pesq_txt>div.pesq_txt_padding {
     width:77px;
     height:20px;
     float:left;
-    background:url(cart.png);
+    background:#0088dd url(../images/cart.png) no-repeat right center;
+    background-size:20px 15px;
     font-size:10px;
     font-family:arial;
     color:#fff;

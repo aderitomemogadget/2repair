@@ -483,13 +483,13 @@ div.fx_prd .fam_bloco_img img{width:85px;height:57px}
 div.fx_prd .fam_bloco_text{float:left;margin-left:5px;width:830px;height:60px;color:#71777D;font-size:23px;font-weight:700;text-transform:uppercase}
 div.fx_prd .fam_bloco_text .prod_nome{color:#71777D;font-size:23px;font-weight:700;text-transform:uppercase}
 div.fx_prd .fam_bloco_text .prod_modelo{color:#CC282B;font-size:20px;text-transform:none}
-div.fx_prd .prd_label{width:95px;height:58px;position:absolute;top:0;left:-5px;z-index:2;background:url(prom.png) no-repeat;text-align:center;color:#FFF;font-size:15px;line-height:24px}
-div.fx_prd .prd_label2{width:95px;height:58px;position:absolute;top:0;left:-5px;z-index:2;background:url(outlet.png) no-repeat;text-align:center;color:#FFF;font-size:15px;line-height:24px}
+div.fx_prd .prd_label{width:95px;height:58px;position:absolute;top:0;left:-5px;z-index:2;background:url(../images/prom.png) no-repeat;text-align:center;color:#FFF;font-size:15px;line-height:24px}
+div.fx_prd .prd_label2{width:95px;height:58px;position:absolute;top:0;left:-5px;z-index:2;background:url(../images/outlet.png) no-repeat;text-align:center;color:#FFF;font-size:15px;line-height:24px}
 div.fx_prd div.fx_prdleft{display:inline-block;border:#000 0 solid;max-width:512px;box-sizing:border-box;text-align:left}
 div.fx_prd div.fx_prdleft .figura{position:relative;text-align:center;width:100%}
 div.fx_prd div.fx_prdleft .figura .wp{border:#eff0f1 1px solid;padding:0;box-sizing:border-box;width:512px;height:458px;overflow:hidden}
 div.fx_prd div.fx_prdleft .figura .wp .figuraficha{vertical-align:middle;position:relative}
-div.fx_prd div.fx_prdleft .figura .wp a .zoom{position:absolute;bottom:0;right:0;width:19px;height:19px;z-index:2;background:url(zoomimageicon.png) no-repeat;cursor:pointer}
+div.fx_prd div.fx_prdleft .figura .wp a .zoom{position:absolute;bottom:0;right:0;width:19px;height:19px;z-index:2;background:url(../images/zoomimageicon.png) no-repeat;cursor:pointer}
 div.fx_prd div.fx_prdleft .figura .wp a img{margin:0 auto;vertical-align:middle}
 div.fx_prd div.fx_prdleft .figura .wp .helper{display:inline-block;height:100%;vertical-align:middle}
 div.fx_prd div.fx_prdleft .figura .wp_other{min-height:60px;margin-top:5px;text-align:left}
@@ -520,8 +520,8 @@ div.fx_prd div.fx_prdright .produto_addcart{background:none;width:100%;color:#00
 div.fx_prd div.fx_prdright .produto_addcart .produto_qtd{float:left;width:70px}
 div.fx_prd div.fx_prdright .produto_addcart .produto_qtd input{border:#ccd3e1 1px solid;outline:none;background:transparent;color:#000;font-size:15px;height:39px;line-height:39px;text-indent:5px;margin:0;width:49px;text-align:center}
 div.fx_prd div.fx_prdright .produto_addcart .produto_qtd .spinnerwrapper{float:right;height:30px}
-div.fx_prd div.fx_prdright .produto_addcart .produto_qtd .spinnerup{background:url(../images/spinner_arrowup.png) no-repeat center center;width:20px;height:19px;cursor:pointer}
-div.fx_prd div.fx_prdright .produto_addcart .produto_qtd .spinnerdown{background:url(../images/spinner_arrowdown.png) no-repeat center center;width:20px;height:20px;cursor:pointer}
+div.fx_prd div.fx_prdright .produto_addcart .produto_qtd .spinnerup{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%226%22%20viewBox%3D%220%200%208%206%22%3E%3Cpath%20d%3D%22M0%206L4%200l4%206z%22%20fill%3D%22%23666%22%2F%3E%3C%2Fsvg%3E") no-repeat center center;width:20px;height:19px;cursor:pointer}
+div.fx_prd div.fx_prdright .produto_addcart .produto_qtd .spinnerdown{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%226%22%20viewBox%3D%220%200%208%206%22%3E%3Cpath%20d%3D%22M0%200l4%206%204-6z%22%20fill%3D%22%23666%22%2F%3E%3C%2Fsvg%3E") no-repeat center center;width:20px;height:20px;cursor:pointer}
 div.fx_prd div.fx_prdright .produto_addcart .label{float:left;width:110px;height:30px;line-height:30px;cursor:pointer;font-size:13px;text-align:center}
 div.fx_prd > div.fx_prdright > .preco > .prod_currency{color:#cc282b;font-size:22px;font-weight:700;float:left;margin:0;margin-right:5px;margin-top:-6px}
 div.fx_prd > div.fx_prdright > .preco > .prod_preco1{color:#cc282b;font-size:22px;font-weight:700;float:left;margin-top:-6px}
@@ -529,7 +529,7 @@ div.fx_prd > div.fx_prdright > .preco > .prod_preco2{color:#cc282b;font-size:22p
 div.fx_prd > div.fx_prdright > .preco > .taxas{color:#82888d;font-size:14px;font-weight:400;float:left;padding-left:5px}
 div.fx_prd > div.fx_prdright > .formato{color:#cc282b;font-size:16px;font-weight:700;float:left;margin:0;text-align:left;border:#000 0 solid;width:400px}
 div.fx_prd > div.fx_prdright > .formato > .formatotxt{float:left;color:#71777d;font-size:16px;width:100px;font-weight:700;padding:0}
-div.fx_prd > div.fx_prdright > .formato > .prdigmsconf{width:430px;height:145px;background-repeat:no-repeat;background-image:url(../images/heart-491x238-491x238.png);padding:40px;padding-top:55px}
+div.fx_prd > div.fx_prdright > .formato > .prdigmsconf{width:430px;height:145px;background-repeat:no-repeat;background-image:none;padding:40px;padding-top:55px}
 div.fx_prd > div.fx_prdright > .formato > .prdigmsconf .txtconf{font-family:'Lobster Two',arial;font-size:40px;color:#ba9e66;display:table-cell;vertical-align:middle;width:340px;height:100px;border:#000 0 solid;text-align:center}
 div.fx_prd > div.fx_prdright > .formato > .formatotxt{float:left;color:#71777d;font-size:16px;width:100px;font-weight:700;padding:0}
 div.fx_prd > div.fx_prdright > .formato > .formatotxt2{float:left;color:#71777d;font-size:16px;width:100px;font-weight:700;padding:0;padding-top:8px}
@@ -547,7 +547,7 @@ div.fx_prd div.fx_prdright > .textcolor a:hover{color:#000}
 div.fx_prd div.fx_prdright .prd_title{color:#000;font-size:18px;font-weight:700;margin-bottom:14px}
 div.fx_prd div.fx_prdright .prd_title h1{font-family:"OpenSans",Arial;text-transform:uppercase;margin:0!important;font-size:22px;font-weight:400}
 div.fx_prd div.fx_prdright .prd_subtitle{color:#000;font-size:14px;margin:0}
-div.fx_prd div.fx_prdright .prodby{font-size:22px;font-weight:400;margin:0;cursor:pointer;background:url(../images/bt_carrinho.png);width:179px;height:44px;cursor:pointer}
+div.fx_prd div.fx_prdright .prodby{font-size:22px;font-weight:400;margin:0;cursor:pointer;background:#0088dd;width:179px;height:44px;cursor:pointer}
 div.fx_prd div.fx_prdright .prodby .carttxt{color:#FFF;text-transform:uppercase;font-size:18px;padding-top:10px;text-align:center;width:140px}
 div.fx_prd div.fx_prdright .price_box{margin:15px 0}
 div.fx_prd div.fx_prdright .price_box .prdprice_n{font-size:18px;float:left;padding-bottom:5px;color:#363636}
@@ -908,16 +908,16 @@ div.fx_prd > div.fx_prdright h4{font-weight:700;font-size:14px;color:#000;margin
 .menu-areacliente li{list-style:none;display:inline-block}
 .menu-areacliente li a{color:#000;font-size:12px;padding:0;display:inline-block;font-weight:400;text-align:center;padding:0 10px}
 .menu-areacliente li a.active,.menu-areacliente li a:hover{color:#ff7900;text-decoration:none}
-.menu-areacliente li a.icon-perfil{background:url(../images/icons/icon-user.png) no-repeat top center}
-.menu-areacliente li a.icon-wishlist{background:url(../images/icons/icon-wishlist.png) no-repeat top center}
-.menu-areacliente li a.icon-closet{background:url(../images/icons/icon-closet.png) no-repeat top center}
-.menu-areacliente li a.icon-carteira{background:url(../images/icons/icon-carteira.png) no-repeat top center}
-.menu-areacliente li a.icon-historico{background:url(../images/icons/icon-historico.png) no-repeat top center}
-.menu-areacliente li a.active.icon-perfil,.menu-areacliente li a.icon-perfil:hover{background:url(../images/icons/icon-user-hover.png) no-repeat top center}
-.menu-areacliente li a.active.icon-wishlist,.menu-areacliente li a.icon-wishlist:hover{background:url(../images/icons/icon-wishlist-hover.png) no-repeat top center}
-.menu-areacliente li a.active.icon-closet,.menu-areacliente li a.icon-closet:hover{background:url(../images/icons/icon-closet-hover.png) no-repeat top center}
-.menu-areacliente li a.active.icon-carteira,.menu-areacliente li a.icon-carteira:hover{background:url(../images/icons/icon-carteira-hover.png) no-repeat top center}
-.menu-areacliente li a.active.icon-historico,.menu-areacliente li a.icon-historico:hover{background:url(../images/icons/icon-historico-hover.png) no-repeat top center}
+.menu-areacliente li a.icon-perfil{background:url(../../../external_api/site/font-awesome5/svgs/solid/user.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.icon-wishlist{background:url(../../../external_api/site/font-awesome5/svgs/solid/heart.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.icon-closet{background:url(../../../external_api/site/font-awesome5/svgs/solid/box-open.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.icon-carteira{background:url(../../../external_api/site/font-awesome5/svgs/solid/wallet.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.icon-historico{background:url(../../../external_api/site/font-awesome5/svgs/solid/history.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.active.icon-perfil,.menu-areacliente li a.icon-perfil:hover{background:url(../../../external_api/site/font-awesome5/svgs/solid/user.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.active.icon-wishlist,.menu-areacliente li a.icon-wishlist:hover{background:url(../../../external_api/site/font-awesome5/svgs/solid/heart.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.active.icon-closet,.menu-areacliente li a.icon-closet:hover{background:url(../../../external_api/site/font-awesome5/svgs/solid/box-open.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.active.icon-carteira,.menu-areacliente li a.icon-carteira:hover{background:url(../../../external_api/site/font-awesome5/svgs/solid/wallet.svg) no-repeat top center;background-size:24px 24px}
+.menu-areacliente li a.active.icon-historico,.menu-areacliente li a.icon-historico:hover{background:url(../../../external_api/site/font-awesome5/svgs/solid/history.svg) no-repeat top center;background-size:24px 24px}
 .ribbon-wrapper{width:85px;height:88px;overflow:hidden;position:absolute;top:-5px;right:-4px}
 .ribbon-wrapper2{width:85px;font-family:museo_sans500,sans-serif;font-size:14px;color:#6e6e6e;text-align:right;position:absolute;padding:5px;text-decoration:line-through;height:25px;left:5px;top:38px;border-bottom-left-radius:5px;border-top-left-radius:5px;font-weight:700}
 .ribbon-novo{font-family:museo_sans500,sans-serif;font-size:12px;color:#FFF;text-align:center;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);-o-transform:rotate(45deg);position:relative;padding:9px 0;left:-6px;top:17px;width:120px;background-color:#fc7803;background-image:-webkit-gradient(linear,left top,left bottom,from(#fc7803),to(#fc9234));background-image:-webkit-linear-gradient(top,#fc7803,#fc9234);background-image:-moz-linear-gradient(top,#fc7803,#fc9234);background-image:-ms-linear-gradient(top,#fc7803,#fc9234);background-image:-o-linear-gradient(top,#fc7803,#fc9234);height:32px}
@@ -1027,7 +1027,7 @@ div.fx_prd > div.fx_prdright h4{font-weight:700;font-size:14px;color:#000;margin
 .home-destaque li.active{border-left:none}
 .home-destaque li:hover{text-align:center;color:#403a3b}
 .home-destaque h3{margin:0;padding:36px 0;padding-bottom:30px;font-size:18px;font-weight:400;color:#403a3b}
-.home-destaque h3:hover{background-color:#2b2828;background-image:url(../img/menu_hover.png);background-position:bottom;background-repeat:repeat-x}
+.home-destaque h3:hover{background-color:#2b2828;background-image:url(../../../external_api/site/slider_blocos/img/menu_hover.png);background-position:bottom;background-repeat:repeat-x}
 .home-destaque h3 .img{text-align:center;height:51px}
 .home-destaque h3 .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-destaque h3 .img img{max-width:70px}
@@ -1108,7 +1108,7 @@ ul.resp-tabs-list{margin:5px!important;padding:0}
 .filtros_bt_mobile{display:block}
 }
 .filtros_bt_mobile .botao{cursor:pointer;text-transform:uppercase;font-weight:700;font-size:12px;margin:0 auto;width:150px;text-align:center;padding:10px;background:#f0f1f4;border:1px solid #ccd3e1;margin-top:20px}
-.g_a{width:9px;float:right;z-index:2;position:relative;margin-top:27px;content:url(../images/g_a.png);margin-right:-8px}
+.g_a{width:9px;float:right;z-index:2;position:relative;margin-top:27px;content:url(../../g_a.png);margin-right:-8px}
 .categ{font-size:11px}
 .prod_filtros{color:#656565!important}
 .eenergia{z-index:955;text-decoration:none;position:absolute;background:#88b7d5;font-weight:700;font-size:16px;color:#FFF;padding:5px;height:27px;top:4px;right:10px;width:47px;text-shadow:1px 1px #000;text-align:center;line-height:15px}

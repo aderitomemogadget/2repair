@@ -806,13 +806,13 @@
     <link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/css/demo15.min.css?d=<?=dumpcache?>">
 
     
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/filtros/filtros_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/global_v_<?=dumpcache?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/filtros/filtros_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/filtros/filtros.css')?>">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/global_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/css/css_external/global.css')?>">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocktags_v_<?=dumpcache?>.css">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocksearch_v_<?=dumpcache?>.css">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/reveal/jquery.fancybox_v_<?=dumpcache?>.css">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/blurred-menu_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/push2/powerlistmenu_v_<?=dumpcache?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/push2/powerlistmenu_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/../../external_api/site/mobile_menu/push2/powerlistmenu.css')?>">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/OverlayScrollbars-master/css/OverlayScrollbars.min.css">
 	<link rel="stylesheet" href="<?=SITE_HTTP_URL?>core/media/slides/js3/jquery.bxslider.css" type="text/css" media="all">
 	<link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_cart_v_<?=dumpcache?>.css" type="text/css" media="all">
@@ -829,10 +829,10 @@
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/chosen/chosen_v_<?=dumpcache?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/slider_precos/nouislider.css">
     <link rel="stylesheet" type="text/css" media="all"  href="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/css/lightslider_v_<?=dumpcache?>.css">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_v_<?=dumpcache;?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/template.css')?>">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_blocos_v_<?=dumpcache;?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_geradas_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/template_geradas.css')?>">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/catalogo_v_<?=dumpcache;?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/catalogo_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/catalogo.css')?>">
 
 	<script type="text/javascript">
 		var memogadgetcookiebot_path= "<?=$_SERVER["HTTP_HOST"]?>";
