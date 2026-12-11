@@ -383,6 +383,12 @@ section > section > div article a{color:#1a1a1a}
 #categoryDropdownToggle{background:#fff;background-color:#fff;min-width:23.1rem;padding:2.1rem 10.1rem 2.1rem 2rem;padding-left:2rem;letter-spacing:-.025em;transition:all .3s}
 .mobile-menu-container .mobile-menu .megamenu_new li h4 a{color:#fff;font-size:14px;padding:5px 2.4rem}
 .header-search .select-box{background-color:#fff}
+.search-model-example{display:block;font-size:11px;line-height:1.5}
+#searchbox{margin-bottom:20px}
+#searchbox .search-model-field{position:relative;flex:1;min-width:0}
+#searchbox .search-model-field .form-control{width:100%;height:100%;border-radius:0}
+#searchbox .search-model-example{position:absolute;top:100%;left:0;padding-top:4px;color:#fff}
+.mobile-search-wrapper .search-model-example{margin-bottom:8px;color:#333}
 .header-middle .cartitems{color:#fff}
 #fw-langs select{background:transparent;border:transparent;color:#fff}
 #fw-langs select option{color:#000}

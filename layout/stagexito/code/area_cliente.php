@@ -1312,7 +1312,10 @@ function personal_header()
                                     ?>
                                 </select>
                             </div>
-                            <input type="text" class="form-control" id="search_query_top" name="pesquisa" placeholder="<?=getLinguas('key_pesquisar',$GLOBALS['site_lang']) ?>" onkeyup="showHintsSearch();" autocomplete="off" required />
+                            <div class="search-model-field">
+                                <input type="text" class="form-control" id="search_query_top" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example" onkeyup="showHintsSearch();" autocomplete="off" required />
+                                <small id="search-model-example" class="search-model-example">Ex.: HP 15-P ou ASUS X555UA</small>
+                            </div>
                             <button class="btn btn-search" onclick="$('#searchbox').submit()" type="submit"><i class="w-icon-search"></i>
                             </button>
                         	<div id="search_hinters" class="search_hinters"></div>
@@ -1363,6 +1366,7 @@ function personal_header()
 								                CRIAR/CONSULTAR<br>REPARAÇÃO
 								            </span>
 								        </div>
+								        <?php if ($dados_cliente) { ?>
 								        <div onclick="window.location.href='<?=seo('https://www.2repair.pt/p5-registo-utilizador-pt?show_reparacoes=1')?>';" 
 								             style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
 								           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 24 24">
@@ -1373,6 +1377,7 @@ function personal_header()
 								                AGENDAR<br>RECOLHA
 								            </span>
 								        </div>
+								        <?php } ?>
 
 								    </div>
 								</div>
@@ -1516,7 +1521,8 @@ function personal_header()
 			            </select>
 			        </div>
 
-			        <input type="text" class="form-control mb-2" id="search_query_top_mobile" name="pesquisa" placeholder="<?=getLinguas('key_pesquisar',$GLOBALS['site_lang']) ?>" onkeyup="showHintsSearch();" autocomplete="off" required />
+			        <input type="text" class="form-control mb-2" id="search_query_top_mobile" name="pesquisa" placeholder="Pesquisar por modelo ou part number" aria-label="Pesquisar por modelo ou part number" aria-describedby="search-model-example-mobile" onkeyup="showHintsSearch();" autocomplete="off" required />
+			        <small id="search-model-example-mobile" class="search-model-example">Ex.: HP 15-P ou ASUS X555UA</small>
 
 			        <button class="btn btn-primary w-100" type="submit">
 			            <i class="w-icon-search"></i> <?=getLinguas('key_pesquisar')?>
