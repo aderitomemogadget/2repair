@@ -139,6 +139,8 @@ function show_blocos_destaque($prod)
 function bloco_catalogo($tipos_destaques='')
 {
 	global $headers_adicionais;
+	$catalogo_breadcrumbs='';
+	$catalogo_familia_titulo='';
 	if (defined('CARRINHO_CONF')) $carrinho_conf=unserialize(CARRINHO_CONF); else $carrinho_conf=array();
 
 	$mostra_destaque=0;
@@ -199,7 +201,7 @@ function bloco_catalogo($tipos_destaques='')
 	
 	if($mostra_homepage == 0 && !isset($_GET['show_wishlist']))
 	{
-		echo BREADCRUMBS(1);
+		$catalogo_breadcrumbs=BREADCRUMBS(1);
 
 		$img_banner_src='';
 		global $DB_host,$DB_user,$DB_pass,$DB_name,$site_http_url,$site_lang;
@@ -213,6 +215,7 @@ function bloco_catalogo($tipos_destaques='')
 			$IDb = $rs->db_data['ID'];
 			$img_ext = $rs->db_data['img3_ext'];
 			$Cabecalho = $rs->db_data['Cabecalho'];
+			$catalogo_familia_titulo = trim($Cabecalho);
 			if(file_exists('files/products_families/'.$IDb.'_3.'.$img_ext) && $img_ext!='') $img_banner_src = 'files/products_families/'.$IDb.'_3.'.$img_ext.'';
 		}
 		$rs->db_close();
@@ -409,7 +412,10 @@ function bloco_catalogo($tipos_destaques='')
 	?>
 	<div class="right-col">
 		<div class="catprod_wrap">
-
+		<?php if ($catalogo_familia_titulo !== '') { ?>
+			<h1 class="catalogo-family-title"><?php echo htmlspecialchars(stripslashes($catalogo_familia_titulo), ENT_QUOTES, 'UTF-8'); ?></h1>
+		<?php } ?>
+		<?php echo $catalogo_breadcrumbs; ?>
 
 		<div class="catalogo_topo_filtros">
 			<?php if(!isset($_GET['view'])) $_GET['view']=0; ?>
