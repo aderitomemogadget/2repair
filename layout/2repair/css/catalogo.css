@@ -215,6 +215,10 @@
 .cat_wrap .catalogo_topo_filtros .paginacao button{min-width:36px;min-height:40px;height:auto;border-radius:6px;margin:0}
 .cat_wrap .catalogo_topo_filtros .paginacao .product_button_selected{background:#0072ba;color:#fff;border-color:#0072ba}
 .cat_wrap .catalogo_topo_filtros .chosen-container-single .chosen-single{min-height:40px;line-height:38px;border:1px solid #dbe3eb;border-radius:6px;background:#fff;box-shadow:none}
+.cat_wrap .catalogo_topo_filtros .chosen-container-single .chosen-single span{margin-right:32px}
+.cat_wrap .catalogo_topo_filtros .chosen-container-single .chosen-single div{display:flex;align-items:center;justify-content:center;top:0;right:0;width:30px;height:100%;border:0;background:none;pointer-events:none}
+.cat_wrap .catalogo_topo_filtros .chosen-container-single .chosen-single div b{display:block;width:7px;height:7px;background:none!important;border:solid #64748b;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.cat_wrap .catalogo_topo_filtros .chosen-container-single.chosen-with-drop .chosen-single div b{transform:translateY(2px) rotate(225deg)}
 .cat_wrap .filtros_wrapper .filtros-titulo{background:#273442;border-radius:8px;font-size:14px}
 .cat_wrap .filtros_wrapper .pesq_input{min-height:40px;border-radius:6px}
 .catprod_wrap #product_show a:focus-visible,.cat_wrap .catalogo_topo_filtros button:focus-visible{outline:2px solid #0088dd;outline-offset:3px}
