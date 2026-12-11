@@ -17,3 +17,6 @@ if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__
 
 /*if($_SESSION['dev']!='')require_once dirname( __FILE__ ) . '/../conf/conf_'.$_SESSION['dev'].'.php';
 else */require_once dirname( __FILE__ ) . '/../conf/conf.php';
+// Preservar o SMTP do conf antes de carregar configuracoes da base de dados.
+require_once __DIR__.'/email.php';
+email_smtp_configuracao();

@@ -926,6 +926,6 @@
 	<!-- MEGAMENU -->
 	<script src="<?=SITE_HTTP_URL?>external_api/site/megamenu/js/megamenu.js"></script>
 	<!-- FICHEIRO QUE CHAMA TODAS AS FUNCOES -->
-	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/site_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/site_v_<?=dumpcache?>.js?v=<?=filemtime(__DIR__.'/js/site.js')?>"></script>
 	<!-- MODULOS HTML5 -->
 	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/theme_v_<?=dumpcache?>.js"></script>

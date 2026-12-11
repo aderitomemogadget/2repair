@@ -22,6 +22,13 @@ if(isset($_GET['tempo_realizacao'])) { $data_realizacao=$_GET['tempo_realizacao'
 if(isset($_GET['fichei'])) { $nome_ficheiro=$_GET['fichei'];}
 elseif(isset($_GET['pos']) && isset($shop)) {$prod_obj_opces=$shop[intval($_GET['pos'])][6];}
 if(isset($_GET['prod_add_qtd'])) {$prod_add_qtd=intval($_GET['prod_add_qtd']);} else {$prod_add_qtd=1;}
+foreach (array('m', 'm2') as $prefixo_pais) {
+    if (isset($_POST[$prefixo_pais.'_pais'])) {
+        $codigo_pedido = isset($_POST[$prefixo_pais.'_codigo_postal']) ? $_POST[$prefixo_pais.'_codigo_postal']
+            : (isset($_POST[$prefixo_pais.'_codpos']) ? $_POST[$prefixo_pais.'_codpos'] : '');
+        $_POST[$prefixo_pais.'_pais'] = normalizar_pais_codigo_postal($_POST[$prefixo_pais.'_pais'], $codigo_pedido);
+    }
+}
 save_endereco();
 if(!isset($_SESSION['CLIENTE_ID_TEMP'])) { $_SESSION['CLIENTE_ID_TEMP']=date('YmdHis').uniqid();}
 if($GLOBALS['module_voucher'] == 1)
@@ -949,7 +956,7 @@ function carrinho_purchase()
 			if(empty($m_telefone)){$valido=false; }
 
 			// SE OS DADOS DE ENTREGA FOREM DIFERENTES
-			if(isset($_POST['m_dadosdiferentes']))
+			if(!empty($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1)
 			{
 				$m2_nome            = db_real_escape_string($_POST['m2_nome']);
 				if(empty($m2_nome)){$valido=false; }
@@ -1006,7 +1013,41 @@ function carrinho_purchase()
 				$valido=false;
 				$erros.='m_metodoenvio|';
 			}
+			else {
+                $destino = pais_entrega_carrinho();
+                $metodo_destino = getEncomendaMetodoExpedicao($m_metodoenvio, 1, $destino);
+                if (!$metodo_destino) {
+                    $valido = false;
+                    $erros .= 'm_metodoenvio|';
+                } else {
+                    $m_metodoenvio = (int)$metodo_destino['ID'];
+                    $_POST['m_metodoenvio'] = $GLOBALS['m_metodoenvio'] = $m_metodoenvio;
+                }
+            }
 		}
+		$destino = pais_entrega_carrinho();
+        if (in_array($destino, array(232, 233), true)) {
+            if (empty($GLOBALS['carrinho_conf']['tem_multiportes'])) {
+                $metodo_destino = getEncomendaMetodoExpedicao(isset($_POST['m_metodoenvio']) ? (int)$_POST['m_metodoenvio'] : 0, 1, $destino);
+                if (!$metodo_destino) {
+                    $valido = false;
+                    $erros .= 'm_metodoenvio|';
+                } else {
+                    $m_metodoenvio = (int)$metodo_destino['ID'];
+                    $_POST['m_metodoenvio'] = $GLOBALS['m_metodoenvio'] = $m_metodoenvio;
+                }
+            } else {
+                for ($i = 1; $i <= $n_enc; $i++) {
+                    if (empty($shop[$i][9])) continue;
+                    $shop[$i][9] = re_atualiza_portes($shop[$i][1], $shop[$i][9], $destino);
+                    if (!$shop[$i][9]) {
+                        $valido = false;
+                        $erros .= 'm_metodoenvio|';
+                    }
+                }
+                $_SESSION['ss_shop'] = $shop;
+            }
+        }
 		$m_observacoes=addslashes($_POST['m_observacoes']);
 		if(!$valido)
 		{
@@ -1229,6 +1270,8 @@ function carrinho_purchase()
 				$endEntrega->db_close();
 			}
 			// CALCULA ENCOMENDA COM PRODUTOS E COM VOUCHERS
+			$m_pais = normalizar_pais_codigo_postal($m_pais, $m_codpos);
+			$m2_pais = normalizar_pais_codigo_postal($m2_pais ?: $m_pais, $m2_codpos ?: $m_codpos);
 			$totalEncomenda=calcularTotalEncomenda();//Valores sao devolvidos mas sem portes
 
 			if(!$m2_pais)$m2_pais=$m_pais;
@@ -1241,6 +1284,7 @@ function carrinho_purchase()
 				{
 					if($metodoEnvioObj=getEncomendaMetodoExpedicao($m_metodoenvio,1,$m2_pais))
 					{
+						$m_metodoenvio = (int)$metodoEnvioObj['ID'];
 						$PortesCarrinho=getPortesCarrinho($m_metodoenvio,$m2_pais);
 						$valor_portes_gratuitos=getPortesGratuitos();
 						if( ($totalEncomenda['TOTALCIVA'] - $totalEncomenda['VALOR_TOTAL_DE_ARTIGOS_COM_CUSTOS_LOGISTICOS'] + $totalEncomenda['TOTAL_GARANTIA'] + $totalEncomenda['TOTAL_EXTRAS']) >= $valor_portes_gratuitos && $valor_portes_gratuitos > 0)
@@ -2418,37 +2462,25 @@ function carrinho_purchase()
 		/********************************************************************************/
 		// Vamos gravar ou ler da cache as variaveis submetidas
 		$enc_file=$site_shell_url."files/encomendas/".$_SESSION['CLIENTE_ID_TEMP'].'.enc';
-		if(isset($_POST) && !empty($_POST['cart_quantity']))
+		if (!empty($_POST['cart_quantity']) || !empty($_POST['reload_cart']))
 		{
-			if(stream_resolve_include_path($enc_file))
-			{
-				@unlink($enc_file);
-				$fh=fopen($enc_file,'w');
-				if( $fh == false )
-				{echo "ERRO SAVING CACHE";} // HOUVE PROBLEMAS
-				else
-				{
-					fwrite($fh,serialize($_POST));
-					fclose($fh);
-				}
-			}
-			else
-			{
-				$fh=fopen($enc_file,'w');
-				if( $fh == false )
-				{echo "ERRO SAVING CACHE";} // HOUVE PROBLEMAS
-				else
-				{
-					fwrite($fh,serialize($_POST));
-					fclose($fh);
-				}
-			}
+            $estado_encomenda = $_POST;
+            unset($estado_encomenda['reload_cart'], $estado_encomenda['novo_endereco']);
+            $estado_encomenda['finalizar'] = 0;
+            $estado_encomenda['submitform'] = 0;
+            if (file_put_contents($enc_file, serialize($estado_encomenda), LOCK_EX) === false) {
+                error_log('[2repair checkout] Nao foi possivel guardar a pre-visualizacao do carrinho.');
+            }
 		}
 		else
 		{
 			if(stream_resolve_include_path($enc_file))
 			{
 				$_POST=unserialize(file_get_contents($enc_file));
+                if (!is_array($_POST)) $_POST = array();
+                unset($_POST['reload_cart'], $_POST['novo_endereco']);
+                $_POST['finalizar'] = 0;
+                $_POST['submitform'] = 0;
 			}
 		}
 
@@ -2526,6 +2558,7 @@ function carrinho_purchase()
 
 		/********************************************************************************/
 		// Vamos atualizar o valor de portes dos artigos, acho que esta parte é redundante, so faz sentido porque nao foram bem calculados antes
+		$m2_pais = pais_entrega_carrinho($m2_pais ?: $m_pais);
 		$i=0;
 		while($i <= $n_enc)
 		{
@@ -2797,7 +2830,10 @@ function carrinho_purchase()
 			{
 				var cor="#ffffe5";
 				var cor2="#FFFFFF";
-				var campos_obrigatorios=["m_nome","m_morada","m_codigo_postal","m_cidade","m_pais","m_email","m2_nome","m2_morada","m2_codigo_postal","m2_cidade","m2_pais","m_telefone"];
+				var campos_obrigatorios=["m_nome","m_morada","m_codigo_postal","m_cidade","m_pais","m_email","m_telefone"];
+                if (document.getElementById('m_dadosdiferentes') && document.getElementById('m_dadosdiferentes').checked) {
+                    campos_obrigatorios = campos_obrigatorios.concat(["m2_nome","m2_morada","m2_codigo_postal","m2_cidade","m2_pais","m2_telefone"]);
+                }
 				var campos_preenchidos=0;
 				var i=0; while(i < campos_obrigatorios.length){ if(document.forms['encomendas'].elements[campos_obrigatorios[i]]) document.forms['encomendas'].elements[campos_obrigatorios[i]].style.backgroundColor=cor2; i=i+1;  }
 				var i=0; while(i < campos_obrigatorios.length){ if(document.forms['encomendas'].elements[campos_obrigatorios[i]]) {if(document.forms['encomendas'].elements[campos_obrigatorios[i]].value==""){ campos_preenchidos=1; document.forms['encomendas'].elements[campos_obrigatorios[i]].style.backgroundColor=cor; }}       i=i+1;  }
@@ -2832,7 +2868,7 @@ function carrinho_purchase()
 								<span class="icon">
 									<i class="fa fa-book"></i>
 								</span>
-								<span class="text"><?=getLinguas('key_shop_title_factura',$GLOBALS['site_lang']);  if(!isset($_POST['m_dadosdiferentes']) && !$dados_cliente){ echo '/'.getLinguas('key_shop_title_envio2',$GLOBALS['site_lang']); }?> </span>
+								<span class="text"><?=getLinguas('key_shop_title_factura',$GLOBALS['site_lang']);  if(empty($_POST['m_dadosdiferentes']) && !$dados_cliente){ echo '/'.getLinguas('key_shop_title_envio2',$GLOBALS['site_lang']); }?> </span>
 							</h4>
 						</div>
 						<div class="panel-body">
@@ -2852,7 +2888,7 @@ function carrinho_purchase()
 											<?php
 											while (!$rs->EOF())
 											{
-												$pais=country_name($rs->db_data['Pais']);
+												$pais=country_name(normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']));
 												if(!$m_end_faturacao && $ef == 0)
 												{
 													$m_tel = $rs->db_data['Telefone'];
@@ -2886,7 +2922,7 @@ function carrinho_purchase()
 							<p style="font-size:11px"><?=getLinguas('key_nova_morada_fatura',$GLOBALS['site_lang']);?> </p>
 							<div id="faturacao-novo-endereco" style="display:block">
 								<?php shopShowFormNovoEndereco('#faturacao-novo-endereco',1); ?>
-								<label for="m_dadosdiferentes" class="customCheckboxDadosDiferentes <?php if(isset($_POST['m_dadosdiferentes']) && !empty($_POST)) echo ' customCheckboxDadosDiferentesOn ';?>"><div class="left"><input type="checkbox" name="m_dadosdiferentes" id="m_dadosdiferentes" value="1" <?php if(isset($_POST['m_dadosdiferentes']) && !empty($_POST)) echo ' checked="checked" ';?>></div><div class="right"><?=getLinguas('key_shop_dadosdiferentes');?></div></label>
+								<label for="m_dadosdiferentes" class="customCheckboxDadosDiferentes <?php if(!empty($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1) echo ' customCheckboxDadosDiferentesOn ';?>"><div class="left"><input type="checkbox" name="m_dadosdiferentes" id="m_dadosdiferentes" value="1" aria-controls="dados-entrega-diferentes" <?php if(!empty($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1) echo ' checked="checked" ';?>></div><div class="right"><?=getLinguas('key_shop_dadosdiferentes');?></div></label>
 								<div class="clear"></div>
 								<label for="m_criarconta" class="customCheckboxCriarConta <?php if(!isset($_POST['m_criarconta']) && empty($_POST) || isset($_POST['m_criarconta']) && !empty($_POST)) echo ' customCheckboxCriarContaOn ';?>"><div class="left"><input type="checkbox" name="m_criarconta" id="m_criarconta" value="1" <?php if(!isset($_POST['m_criarconta']) && empty($_POST) || isset($_POST['m_criarconta']) && !empty($_POST)) echo ' checked="checked" ';?>></div><div class="right"><?=getLinguas('key_shop_createaccount',$GLOBALS['site_lang'])?></div></label>
 							</div>
@@ -2920,7 +2956,7 @@ function carrinho_purchase()
 
 									while (!$rs->EOF())
 									{
-										$pais=country_name($rs->db_data['Pais']);
+										$pais=country_name(normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']));
 										if($m_end_entrega == 0) $m_pais=$rs->db_data['Pais'];
 										elseif($m_end_entrega == $rs->db_data['ID'])
 										{
@@ -2951,7 +2987,8 @@ function carrinho_purchase()
 						<div id="envio-novo-endereco" style="display:none">
 							<?php shopShowFormNovoEndereco('#envio-novo-endereco'); ?>
 						</div>
-						<?php }elseif(isset($_POST['m_dadosdiferentes'])){?>
+						<?php }else{?>
+                        <div id="dados-entrega-diferentes" style="display:<?php echo !empty($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1 ? 'block' : 'none'; ?>">
 						<div class="panel-heading" style="padding: 10px 0;margin-top: 20px">
 							<h4 class="panel-title">
 								<span class="icon">
@@ -2962,9 +2999,10 @@ function carrinho_purchase()
 						<!-- <h5 class="subtitulo_d_black"><?=getLinguas('key_info_envio',$GLOBALS['site_lang']);?></h5> -->
 						</div>
 						<p style="font-size:11px"><?=getLinguas('key_nova_morada_entrega',$GLOBALS['site_lang']);?></p>
-						<div id="faturacao-novo-endereco2" style="display:block">
+						<div id="envio-novo-endereco2" style="display:block">
 							<?php shopShowFormNovoEndereco('#envio-novo-endereco2',1,'2'); ?>
 						</div>
+                        </div>
 
 					<?php }?>
 					</div>
@@ -2986,6 +3024,7 @@ function carrinho_purchase()
 					//AGORA VAMOS APRESENTAR O LAYOUT QUE PERMITE ESCOLHER OS METODOS DE EXPEDIÇÃO
 					//****************************************************************************
 					if(!$m2_pais)$m2_pais=$m_pais;
+					$m2_pais = pais_entrega_carrinho($m2_pais);
 
 
 					$portes_adicionais=0;
@@ -5742,19 +5781,19 @@ function shopShowFormNovoEndereco($wrapperId,$naologado=0,$ext='')
 	if($ext)
 	{
 		$m_nome=$m2_nome;
-		$m_apelido=$m2_nome;
-		$m_contribuinte=$m2_contribuinte;
+		$m_apelido=$m2_apelido;
 		$m_pais=$m2_pais;
 		$m_morada=$m2_morada;
 		$m_cidade=$m2_cidade;
 		$m_codpos=$m2_codpos;
 		$m_telefone=$m2_telefone;
 	}
+	$m_pais = normalizar_pais_codigo_postal($m_pais, $m_codpos);
 	?>
 	<div class="row">
 		<div class="col-md-12 hidden">
 			<div class="form-group">
-				<input type="text" class="form-control" id="m_designacao" name="m_designacao" value="">
+				<input type="text" class="form-control" id="m<?php echo $ext;?>_designacao" name="m<?php echo $ext;?>_designacao" value="">
 			</div>
 		</div>
 		<div class="col-md-6">
@@ -5793,7 +5832,7 @@ function shopShowFormNovoEndereco($wrapperId,$naologado=0,$ext='')
 					<?=getLinguas('key_pais',$GLOBALS['site_lang']); ?>
 					<span class="mandatory">*</span>
 				</label>
-				<select onchange="reload_shopping_cart();" class="form-control" name="m<?php echo $ext;?>_pais" id="m<?php echo $ext;?>_pais" style="height:27px" >
+				<select <?php if ($naologado == 0) echo 'onchange="reload_shopping_cart();"'; ?> class="form-control" name="m<?php echo $ext;?>_pais" id="m<?php echo $ext;?>_pais" style="height:27px" >
 					<?php
 					// $sql="SELECT c.zone_id,czl.zone_name FROM country_zones AS c INNER JOIN country_zones_lang AS czl ON c.zone_id=czl.zone_id WHERE czl.zone_lang='{$GLOBALS['site_lang']}' AND c.zone_visible=1 ORDER BY czl.zone_name ASC";
 					$sql="SELECT distinct c.zone_id,czl.zone_name FROM country_zones AS c INNER JOIN country_zones_lang AS czl ON c.zone_id=czl.zone_id WHERE czl.zone_lang='{$GLOBALS['site_lang']}' AND c.zone_visible=1 ORDER BY czl.zone_name ASC";
@@ -6166,6 +6205,7 @@ function generateRandomString($length=10)
 }
 function getPortesCarrinho($metodo_expedicao,$pais,$bd=0,$id_enc=0)
 {
+    if (!$bd) $pais = pais_entrega_carrinho($pais);
 	if(isset($GLOBALS['portes_personalizados']) && $GLOBALS['portes_personalizados'] == 1)return getPortesCarrinhoPersonalizados($metodo_expedicao,$pais,$bd,$id_enc);
 
 
@@ -6330,8 +6370,10 @@ function getLinhasPortes($metodo_expedicao='',$pais)
 
 	return $result;
 }
-function getPortesGratuitos()
+function getPortesGratuitos($pais = null)
 {
+    $pais = $pais === null ? pais_entrega_carrinho() : (int)$pais;
+    if (in_array($pais, array(232, 233), true)) return 0;
 	global $DB_host,$DB_user,$DB_pass,$DB_name;
 	$db_link=\db_opendb_conection($DB_host,$DB_user,$DB_pass);
 	$rs=new DataObj;

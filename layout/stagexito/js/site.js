@@ -619,97 +619,67 @@ function show_precos_home()
 
 
 
+var pedidoAtualizacaoCarrinho = null;
+var temporizadorAtualizacaoMorada = null;
+
+function atualizarCamposEntregaDiferente()
+{
+    var campo = document.getElementById('m_dadosdiferentes');
+    if (!campo) return;
+    $('#dados-entrega-diferentes').toggle(campo.checked).attr('aria-hidden', campo.checked ? 'false' : 'true');
+    $(campo).closest('label').toggleClass('customCheckboxDadosDiferentesOn', campo.checked);
+    $(campo).attr('aria-expanded', campo.checked ? 'true' : 'false');
+}
+
+function cancelarAtualizacaoMorada()
+{
+    clearTimeout(temporizadorAtualizacaoMorada);
+    temporizadorAtualizacaoMorada = null;
+    if (pedidoAtualizacaoCarrinho && pedidoAtualizacaoCarrinho.readyState !== 4) pedidoAtualizacaoCarrinho.abort();
+}
+
+function agendarAtualizacaoMorada()
+{
+    cancelarAtualizacaoMorada();
+    temporizadorAtualizacaoMorada = setTimeout(reload_shopping_cart, 350);
+}
+
 function reload_shopping_cart()
 {
-	var getstr=''; var getobr=""; var answerx="";
-	frm=document.getElementById('encomendas');
-	if(!frm || !frm.elements) {Apprise("errao1");return;}
-	var elms=frm.elements;
-	for(var i=0, maxI=elms.length; i < maxI; ++i)
-	{
-		var elm=elms[i];
-		if (elm.type == "checkbox")
-		{
-			if (elm.checked)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "radio")
-		{
-			if (elm.checked)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "text")
-		{
-			if (elm.value && elm.className=="inputtext_obr")
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-			else if (elm.value=="" && elm.className=="inputtext_obr")
-			{
-				if(getobr) getobr += ", "+elm.name;
-				else  getobr += elm.name;
-			}
-			else
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "tel")
-		{
-			if (elm.value)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "email")
-		{
-			if (elm.value)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "hidden")
-		{
-			if (elm.value)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "select-one")
-		{
-			if (elm.value)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-		if (elm.type == "textarea")
-		{
-			if (elm.value)
-			{
-				getstr += elm.name + "=" + elm.value + "&";
-			}
-		}
-	}
-	var d='<div style="position:absolute;top:0;left:0;opacity:0.8;width:100%;height:100%;background:rgba(250,250,250, 0.5);text-align:center;" class="load_cart"><img border="0" src="layout/'+PROJETO+'/images/orders.gif" style="width: 106px;  height: 106px; position: fixed; top: 50%; left: 50%; margin-left: -100px; margin-top: -100px;" /></div>';
-	$("#shopping_cart_loading").append(d);
-	$.ajax
-		({
-			type: "POST",
-			url: SITE_HTTP_AJAX_URL + "do_shopping_cart.php",
-			data: getstr+'&reload_cart=1',
-			cache: false,
-			success: function(html)
-			{
-				$("#shopping_cart_loading").html(html);
-				$(".chzn-select").chosen({disable_search_threshold: 10,width: '100%' });
-				$(".chzn-select-deselect").chosen({allow_single_deselect:true});
-				setupLabel2();
-			}
-		});
+    var frm = document.getElementById('encomendas');
+    if (!frm || !frm.elements) return;
+    cancelarAtualizacaoMorada();
+    var parametros = $.grep($(frm).serializeArray(), function (campo) {
+        return $.inArray(campo.name, ['finalizar', 'submitform', 'reload_cart', 'novo_endereco', 'm_dadosdiferentes']) === -1;
+    });
+    var entregaDiferente = document.getElementById('m_dadosdiferentes');
+    parametros.push({name: 'm_dadosdiferentes', value: entregaDiferente && entregaDiferente.checked ? '1' : '0'});
+    parametros.push({name: 'finalizar', value: '0'});
+    parametros.push({name: 'submitform', value: '0'});
+    parametros.push({name: 'reload_cart', value: '1'});
+    var d = '<div style="position:absolute;top:0;left:0;opacity:0.8;width:100%;height:100%;background:rgba(250,250,250, 0.5);text-align:center;" class="load_cart"><img border="0" src="layout/'+PROJETO+'/images/orders.gif" style="width:106px;height:106px;position:fixed;top:50%;left:50%;margin-left:-100px;margin-top:-100px;" /></div>';
+    $('#shopping_cart_loading .load_cart').remove();
+    $('#shopping_cart_loading').append(d);
+    pedidoAtualizacaoCarrinho = $.ajax({
+        type: 'POST',
+        url: SITE_HTTP_AJAX_URL + 'do_shopping_cart.php',
+        data: parametros,
+        cache: false,
+        success: function (html) {
+            $('#shopping_cart_loading').html(html);
+            $('.chzn-select').chosen({disable_search_threshold: 10, width: '100%'});
+            $('.chzn-select-deselect').chosen({allow_single_deselect: true});
+            setupLabel2();
+            atualizarCamposEntregaDiferente();
+        },
+        error: function (pedido, estado) {
+            if (estado !== 'abort') $('#shopping_cart_loading').prepend('<p role="alert">N&atilde;o foi poss&iacute;vel atualizar os portes. Tente novamente.</p>');
+        },
+        complete: function (pedido) {
+            $('#shopping_cart_loading .load_cart').remove();
+            if (pedidoAtualizacaoCarrinho === pedido) pedidoAtualizacaoCarrinho = null;
+        }
+    });
 }
 
 var mouse_is_inside = false;
@@ -979,26 +949,21 @@ $(document).ready(function()
 	bindCustomCheckbox(".customCheckboxOferta","customCheckboxOfertaOn");
 	bindCustomCheckbox(".customCheckboxNewsletter","customCheckboxNewsletterOn");
 	bindCustomCheckbox(".customCheckboxNotificao","customCheckboxNotificaoOn");
-	$(".customCheckboxDadosDiferentes").live('click', (function(e)
-	{
-		var elem=$(this);
-		var input=elem.attr("for");
-		if($("#"+input).is(":checked"))
-		{
-			$(elem).removeClass("customCheckboxDadosDiferentesOn");
-			$("#"+input).attr("checked", false);
-		}
-		else
-		{
-			$(elem).addClass("customCheckboxDadosDiferentesOn");
-			$("#"+input).attr("checked", true);
-		}
-		reload_shopping_cart();
-		e.preventDefault();
-	}));
+	$(document).on('change', '#m_dadosdiferentes', function () {
+        atualizarCamposEntregaDiferente();
+        agendarAtualizacaoMorada();
+    });
+    $(document).on('change', '#encomendas [name="m_pais"], #encomendas [name="m2_pais"], #encomendas [name="m_codigo_postal"], #encomendas [name="m2_codigo_postal"]', function () {
+        if (document.getElementById('m_dadosdiferentes')) agendarAtualizacaoMorada();
+    });
+    $(document).on('input', '#encomendas input', function () {
+        if (!document.getElementById('m_dadosdiferentes') || !/^(m|m2)_(nome|apelido|morada|codigo_postal|cidade|telefone|contribuinte|email)$/.test(this.name)) return;
+        cancelarAtualizacaoMorada();
+        if (/^(m|m2)_codigo_postal$/.test(this.name) && /^[1-9][0-9]{6}$/.test(this.value.replace(/[\s-]+/g, ''))) agendarAtualizacaoMorada();
+    });
+    atualizarCamposEntregaDiferente();
 
-
-	if(!("placeholder" in document.createElement("input")))
+    if(!("placeholder" in document.createElement("input")))
 	{
 		$("input[placeholder], textarea[placeholder]").each(function()
 		{

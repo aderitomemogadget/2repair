@@ -1158,6 +1158,9 @@ function getEnderecos($IdCliente,$Tipo=1,$IdEndereco=0)
     if($Tipo == 1) $sql .= " ORDER BY ID ASC LIMIT 1 ";
     else $sql .= " ORDER BY ID ASC ";
     $rs->db_open($db_link,$GLOBALS['DB_name'],$sql);
+    if (!$rs->EOF()) {
+        $rs->db_data['Pais'] = normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']);
+    }
     return $rs;
 }
 function showFormLivroEnderecosz($idEndereco=0, $apagar=0)

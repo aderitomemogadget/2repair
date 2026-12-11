@@ -926,6 +926,7 @@ function showFormLivroEnderecos($idEndereco = 0, $apagar = 0, $dados=array())
         $cidade = isset($_POST['m_cidade']) ? $_POST['m_cidade'] : '';
         $contribuinte = isset($_POST['m_contribuinte']) ? $_POST['m_contribuinte'] : '';
         $pais = isset($_POST['m_pais']) ? $_POST['m_pais'] : 165;
+		$pais = normalizar_pais_codigo_postal($pais, $codigo_postal);
 
         if (
             isset($_POST['m_nome']) && $_POST['m_nome'] != '' &&
@@ -958,6 +959,7 @@ function showFormLivroEnderecos($idEndereco = 0, $apagar = 0, $dados=array())
             $cidade = isset($_POST['m_cidade']) ? $_POST['m_cidade'] : $rs->db_data['Cidade'];
             $contribuinte = isset($_POST['m_contribuinte']) ? $_POST['m_contribuinte'] : $rs->db_data['Nif'];
             $pais = isset($_POST['m_pais']) ? $_POST['m_pais'] : $rs->db_data['Pais'];
+			$pais = normalizar_pais_codigo_postal($pais, $codigo_postal);
 
             if ($apagar == 1) {
                 $titulo = 'APAGAR ENDEREÇO';
@@ -2336,7 +2338,7 @@ function personal_footer()
         <div class="footer-bottom">
             <div class="container-fluid">
                 <div class="footer-left">
-                    <p class="copyright">Copyright © 2025 2Repair. Todos os Direitos Reservados.</p>
+                    <p class="copyright">Copyright © <?php echo date('Y'); ?> 2Repair. Todos os Direitos Reservados.</p>
                 </div>
                 <div class="footer-right">
                     <? /*<span class="payment-label mr-lg-8">Métodos de pagamento disponíveis</span> */?>

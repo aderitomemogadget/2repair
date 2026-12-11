@@ -123,6 +123,7 @@ function verifica_expe($prod_id, $expedicao_id)
 function re_atualiza_portes($prod_id,$portes_id,$m_pais)
 {
 	if(!$prod_id)return;
+	$default = '';
 
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$site_lang,$site_http_url;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -166,7 +167,7 @@ function re_atualiza_portes($prod_id,$portes_id,$m_pais)
 
 	//**** afinal tem multiportes por artigo
 	//multi_portes_prod($prod_id=0, $prod_valor=0)
-	return $portes_id;
+	return $default;
 }
 
 //Esta função permite obter apenas a garantia da sub-familia

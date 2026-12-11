@@ -1,23 +1,32 @@
 <?php
-	$path = dirname(__FILE__).'/../../../core/';
-	//Incluir apenas as librarias necessarias
-	require_once $path.'../conf/conf.php';
-	require_once $path.'seguranca.php';
-	require_once $path.DB_ENGINE;
-	require_once $path.'sessions_engine.php';
-	require_once $path.'global.php';
-	require_once $path.'admin_engine.php';
-	require_once $path.'seo.php';
-	require_once $path.'gd.php';
-	require_once $path.'email.php';
-
-	if(isset($argv) && $argv[1] !='')$tmp_file=$argv[1];
-	$string=file_get_contents($tmp_file);
-	$post=unserialize($string);
-	$Subject=$post['Subject'];
-	$Body=$post['Body'];
-	$Body=$post['Body'];
-	$Email=$post['Email'];
-
-	echo send_phpmailer_v2($Email, $Subject, $Body);
-?>
+// Endpoint legado exclusivo da linha de comandos; o site envia agora diretamente.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+$raiz = dirname(dirname(dirname(__DIR__)));
+$diretorio = realpath($raiz.'/files/tmp');
+$ficheiro = isset($argv[1]) ? realpath($argv[1]) : false;
+if (!$diretorio || !$ficheiro || dirname($ficheiro) !== $diretorio
+    || strpos(basename($ficheiro), 'email_') !== 0 || !is_file($ficheiro)) {
+    error_log('[2repair SMTP] Ficheiro de email legado invalido.');
+    exit(1);
+}
+require_once $raiz.'/conf/conf.php';
+require_once $raiz.'/core/email.php';
+email_smtp_configuracao();
+$handle = fopen($ficheiro, 'rb');
+if (!$handle || !flock($handle, LOCK_EX | LOCK_NB)) exit(1);
+$string = stream_get_contents($handle);
+$post = PHP_VERSION_ID >= 70000 ? @unserialize($string, array('allowed_classes' => false)) : @unserialize($string);
+if (!is_array($post) || !isset($post['Email'], $post['Subject'], $post['Body'])
+    || !is_string($post['Email']) || !is_string($post['Subject']) || !is_string($post['Body'])) {
+    email_registar_erro('Conteudo de email legado invalido.');
+    fclose($handle);
+    exit(1);
+}
+$enviado = send_email($post['Email'], $post['Subject'], $post['Body']);
+if ($enviado) unlink($ficheiro);
+flock($handle, LOCK_UN);
+fclose($handle);
+exit($enviado ? 0 : 1);

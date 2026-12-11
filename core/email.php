@@ -24,122 +24,78 @@ function send_message_admin($subject,$message,$admin_idb=0)
 	// if($email)send_email($email,$subject,$subject."<br><br>".$message);
 }
 
-function send_email($xmail='', $xassunto='', $xmsg='', $xheaders='', $xtype=1, $attach=array())
+function email_smtp_configuracao()
 {
-	$err=true;
-	if($xmail)
-	{
-		$array_mails=explode(',',$xmail);
-		if(!count($array_mails))
-		{
-			if(!email_background($xmail, $xassunto, $xmsg, $xheaders, $xtype, $attach)) $err=false;
-		}
-		else
-		{
-			for($i=0;$i<count($array_mails);$i++)
-			{
-				//if(!send_phpmailer_v2($array_mails[$i], $xassunto, $xmsg, $xheaders, $xtype, $attach)) $err=false;
-				if(!email_background($array_mails[$i], $xassunto, $xmsg, $xheaders, $xtype, $attach)) $err=false;
-			}
-		}
-		return $err;
-	}
+    // Capturada logo apos conf/conf.php, antes das sobreposicoes da base de dados.
+    static $config = null;
+    if ($config !== null) return $config;
+    $campos = array(
+        'host' => array('SMTP_HOST', 'Default_SMTP'),
+        'username' => array('SMTP_LOGIN', 'Default_SMTP_login'),
+        'password' => array('SMTP_PASS', 'Default_SMTP_pass'),
+        'from' => array('SMTP_EMAIL', 'Default_SMTP_Email'),
+        'name' => array('FROM_NAME', 'FromName'),
+        'port' => array('SMTP_PORTA', 'Default_SMTP_Porta'),
+        'secure' => array('SMTPSecure', 'Default_SMTP_Secure')
+    );
+    $config = array();
+    foreach ($campos as $campo => $origem) {
+        $config[$campo] = defined($origem[0]) && constant($origem[0]) !== ''
+            ? (string)constant($origem[0])
+            : (isset($GLOBALS[$origem[1]]) ? (string)$GLOBALS[$origem[1]] : '');
+    }
+    $config['host'] = trim($config['host']);
+    $config['username'] = trim($config['username']);
+    $config['from'] = trim($config['from']);
+    $config['port'] = $config['port'] === '' ? 465 : (int)$config['port'];
+    $config['secure'] = strtolower(trim($config['secure']));
+    if ($config['port'] === 465) $config['secure'] = 'ssl';
+    elseif ($config['port'] === 587) $config['secure'] = 'tls';
+    return $config;
 }
 
-function send_email_rma($xmail='',$xassunto='',$xmsg='',$xheaders='',$xtype=1)
+function email_registar_erro($erro)
 {
-	return send_email($xmail,$xassunto,$xmsg,$xheaders,$xtype);
+    $config = email_smtp_configuracao();
+    $erro = (string)$erro;
+    foreach (array($config['password'], $config['username']) as $segredo) {
+        if ($segredo !== '') $erro = str_replace(array($segredo, base64_encode($segredo)), '[oculto]', $erro);
+    }
+    $erro = substr(str_replace(array("\r", "\n"), ' ', $erro), 0, 1000);
+    $GLOBALS['email_ultimo_erro'] = $erro;
+    error_log('[2repair SMTP] '.$erro);
+    return false;
+}
 
+function send_email($xmail='', $xassunto='', $xmsg='', $xheaders='', $xtype=1, $attach=array())
+{
+    $GLOBALS['email_ultimo_erro'] = '';
+    $destinatarios = array_unique(array_filter(array_map('trim', explode(',', (string)$xmail)), 'strlen'));
+    if (!$destinatarios) return email_registar_erro('Destinatario vazio.');
+    $enviado = true;
+    foreach ($destinatarios as $destinatario) {
+        if (!send_phpmailer_v2($destinatario, $xassunto, $xmsg, $xheaders, $xtype, $attach)) $enviado = false;
+    }
+    return $enviado;
+}
 
-	$err=true;
-	if($xmail)
-	{
-		$array_mails=explode(',',$xmail);
-		if(!count($array_mails))
-		{
-			//if(!email_standard($xmail,$xassunto,$xmsg,$xheaders,$xtype)) $err=false;
-			if(!send_phpmailer_v2_rma($xmail,$xassunto,$xmsg,$xheaders,$xtype)) $err=false;
-		}
-		else
-		{
-			for($i=0;$i<count($array_mails);$i++)
-			{
-				//if(!email_standard($array_mails[$i],$xassunto,$xmsg,$xheaders,$xtype)) $err=false;
-				if(!send_phpmailer_v2_rma($array_mails[$i],$xassunto,$xmsg,$xheaders,$xtype)) $err=false;
-			}
-		}
-		return $err;
-	}
+function send_email_rma($xmail='', $xassunto='', $xmsg='', $xheaders='', $xtype=1)
+{
+    return send_email($xmail, $xassunto, $xmsg, $xheaders, $xtype);
 }
 
 function send_phpmailer_v2_rma($to, $subject, $message, $headers='', $xtype=1)
 {
-	global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_id;
-	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
-	$message=str_replace('"','\"',$message);
-	$sql="INSERT INTO email_queue (Email, Subject, Message) values ('$to','$subject','$message')";
-	$res=Runquery($db_link,$DB_name,$sql);
-
-
-	$path = dirname( __FILE__ ) . '/../core/';
-	exec('/usr/bin/php '.$path.'crons/process_email_queue.php > /dev/null &');
-
-
-	return true;
-
-
-
-	include_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/PHPMailer.php';
-	include_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/Exception.php';
-	include_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/SMTP.php';
-	include_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/OAuth.php';
-
-	$mail = new PHPMailer(true);
-	/*try {*/
-		$mail = new PHPMailer();
-		$mail->CharSet = 'UTF-8'; // Charset da mensagem (opcional)
-		$mail->SMTPDebug = 0;                               // Enable verbose debug output
-		$mail->isSMTP();                                    // Set mailer to use SMTP
-		$mail->Host     = $GLOBALS['Default_SMTP'];
-		$mail->SMTPAuth = true;
-		$mail->Username = $GLOBALS['Default_SMTP_login'];
-		$mail->Password = $GLOBALS['Default_SMTP_pass'];
-		$mail->From     = $GLOBALS['Default_SMTP_Email_rma'];
-		$mail->FromName = $GLOBALS['FromName'];
-		$mail->SMTPSecure = "tls";
-		$mail->Port=($GLOBALS['Default_SMTP_porta'] ? $GLOBALS['Default_SMTP_porta'] : 587);
-
-		//Recipients
-		$mail->setFrom($GLOBALS['Default_SMTP_Email_rma'],"2repair");
-		$mail->addAddress($to);
-
-		//Content
-		$mail->isHTML(true);                                  // Set email format to HTML
-		$mail->Subject = $subject;
-		$mail->Body = $message;
-		$mail->send();
-		return true;
-	/*}
-	catch (Exception $e)
-	{
-	    return false;
-	}*/
+    return send_email($to, $subject, $message, $headers, $xtype);
 }
 
-function email_background($xmail, $xassunto, $message, $headers="", $xtype=1, $SMTP_Email='', $attach='')
+function email_background($xmail, $xassunto, $message, $headers='', $xtype=1, $SMTP_Email='', $attach='')
 {
-	$post = array('Email'=> $xmail,'Subject'=> $xassunto,'Body'=> $message);
-	$string=serialize($post);
-	$file='email_'.uniqid("");
-
-	global $site_shell_url;
-
-	//echo PHP.' '.$site_shell_url.'core/api/email/send.php '.$site_shell_url.'files/tmp/'.$file.' >/dev/null 2>&1 &';
-	//die();
-	file_put_contents($site_shell_url.'files/tmp/'.$file, $string);
-	exec(PHP.' '.$site_shell_url.'core/api/email/send.php '.$site_shell_url.'files/tmp/'.$file.' >/dev/null 2>&1 &');
-	return true;
+    // Compatibilidade com chamadas antigas, agora com resultado real do envio SMTP.
+    if (is_array($SMTP_Email) && empty($attach)) $attach = $SMTP_Email;
+    return send_email($xmail, $xassunto, $message, $headers, $xtype, is_array($attach) ? $attach : array());
 }
+
 function email_standard($xmail="",$xassunto="",$xmsg="",$xheaders="",$xtype=1)
 {
 	global $default_folder,$email_sender;
@@ -163,59 +119,58 @@ function email_standard($xmail="",$xassunto="",$xmsg="",$xheaders="",$xtype=1)
 		return @mail($xmail,$xassunto,$message,$headers);
 	}
 }
-function send_phpmailer_v2($to, $subject, $message, $headers, $xtype, $attach=array())
+function send_phpmailer_v2($to, $subject, $message, $headers='', $xtype=1, $attach=array())
 {
-	//require_once($GLOBALS['site_shell_url'].'external_api/PHPMailer_5.2.2/class.phpmailer.php');
+    $config = email_smtp_configuracao();
+    try {
+        if ($config['host'] === '' || $config['username'] === '' || $config['password'] === ''
+            || !filter_var($config['from'], FILTER_VALIDATE_EMAIL)
+            || $config['port'] < 1 || $config['port'] > 65535
+            || !in_array($config['secure'], array('', 'ssl', 'tls'), true)) {
+            return email_registar_erro('Configuracao SMTP incompleta ou invalida em conf/conf.php.');
+        }
+        require_once __DIR__.'/../external_api/PHPMailer-master/src/PHPMailer.php';
+        require_once __DIR__.'/../external_api/PHPMailer-master/src/Exception.php';
+        require_once __DIR__.'/../external_api/PHPMailer-master/src/SMTP.php';
 
-	require_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/PHPMailer.php';
-	require_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/Exception.php';
-	require_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/SMTP.php';
-	require_once $GLOBALS['site_shell_url'].'external_api/PHPMailer-master/src/OAuth.php';
-
-
-
-	$mail=new PHPMailer();
-	if($xtype) $mail->IsHTML(true); // Define que o e-mail será enviado como HTML
-	
-	$mail->SMTPDebug = 2;
-	
-	$mail->WordWrap = 50;// Definição de quebra de linha
-	$mail->SMTP_PORT = (defined('SMTP_PORTA') && SMTP_PORTA != '' ? SMTP_PORTA : 465);
-	$mail->IsSMTP();// send via SMTP
-	$mail->SMTPAuth = true;// 'true' para autenticação
-	$mail->Mailer = "smtp";//Usando protocolo SMTP
-
-	$mail->SMTPSecure = (defined('SMTPSecure') && SMTPSecure != '' ? SMTPSecure : ''); // Endereço do servidor SMTP
-	$mail->Host = (defined('SMTP_HOST') && SMTP_HOST != '' ? SMTP_HOST : $GLOBALS['Default_SMTP']); // Endereço do servidor SMTP
-	$mail->Username = (defined('SMTP_LOGIN') && SMTP_LOGIN != '' ? SMTP_LOGIN : $GLOBALS['Default_SMTP_login']); // Usuário do servidor SMTP
-	$mail->Password = (defined('SMTP_PASS') && SMTP_PASS != '' ? SMTP_PASS : $GLOBALS['Default_SMTP_pass']); // Senha do servidor SMTP
-
-	$mail->From = (defined('SMTP_EMAIL') && SMTP_EMAIL != '' ? SMTP_EMAIL : $GLOBALS['Default_SMTP_Email']); // Seu e-mail
-	$mail->FromName = (defined('FROM_NAME') && FROM_NAME != '' ? FROM_NAME : $GLOBALS['FromName']); // Seu nome
-
-	if(!empty($attach)) $mail->AddAttachment($attach[0], $attach[1]);
-
-	// Define os destinatário(s)
-	// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-	$mail->CharSet='utf-8'; // Charset da mensagem (opcional)
-	$mail->AddAddress($to);
-	$mail->MsgHTML($message);
-	$mail->Subject =$subject; // Assunto da mensagem
-	$mail->AltBody=$message;
-
-	$enviado=$mail->Send();
-	$mail->ClearAllRecipients();
-	$mail->ClearAttachments();
-	
-	
-//	die();
-
-	if ($enviado)return true;
-	else
-	{
-		echo '<b>Erro!</b><br />' . $mail->ErrorInfo;
-		return false;
-	}
+        $mail = new PHPMailer();
+        $mail->isSMTP();
+        $mail->SMTPDebug = 0;
+        $mail->SMTPAuth = true;
+        $mail->Host = $config['host'];
+        $mail->Port = $config['port'];
+        $mail->SMTPSecure = $config['secure'];
+        $mail->Username = $config['username'];
+        $mail->Password = $config['password'];
+        $mail->Timeout = 15;
+        $mail->getSMTPInstance()->Timelimit = 15;
+        $mail->CharSet = 'UTF-8';
+        $mail->WordWrap = 50;
+        if (!$mail->setFrom($config['from'], $config['name']) || !$mail->addAddress(trim((string)$to))) {
+            return email_registar_erro($mail->ErrorInfo);
+        }
+        if (!empty($attach)) {
+            if (!is_array($attach) || empty($attach[0])
+                || !$mail->addAttachment($attach[0], isset($attach[1]) ? $attach[1] : '')) {
+                return email_registar_erro('Nao foi possivel anexar o ficheiro. '.$mail->ErrorInfo);
+            }
+        }
+        $mail->Subject = $subject;
+        if ($xtype) {
+            $mail->msgHTML($message);
+        } else {
+            $mail->isHTML(false);
+            $mail->Body = $message;
+        }
+        if (!$mail->send()) {
+            return email_registar_erro('Servidor '.$config['host'].':'.$config['port'].' ('.$config['secure'].'): '.$mail->ErrorInfo);
+        }
+        return true;
+    } catch (Exception $e) {
+        return email_registar_erro($e->getMessage());
+    } catch (Throwable $e) {
+        return email_registar_erro($e->getMessage());
+    }
 }
 
 function remove_caracteres($str)

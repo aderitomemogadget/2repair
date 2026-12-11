@@ -3641,3 +3641,59 @@ window.Wolmart = {};
         Wolmart.$window.trigger('wolmart_complete');
     }
 })(jQuery);
+
+
+// A regiao portuguesa da morada e determinada pelo codigo postal.
+(function ($) {
+    'use strict';
+    var camposPostais = 'input[name="m_codigo_postal"],input[name="m_codpos"],input[name="m2_codigo_postal"],input[name="m2_codpos"]';
+    var regioes = ['165', '232', '233'];
+
+    function ajustarRegiao(campo, notificar) {
+        var nomePais = campo.name.indexOf('m2_') === 0 ? 'm2_pais' : 'm_pais';
+        var contexto = campo.parentElement;
+        var pais = null;
+        while (contexto) {
+            var candidatos = contexto.querySelectorAll('select[name="' + nomePais + '"]');
+            if (candidatos.length === 1) { pais = candidatos[0]; break; }
+            if (contexto.tagName === 'FORM' || contexto === document.body) break;
+            contexto = contexto.parentElement;
+        }
+        if (!pais) return;
+        var codigo = campo.value.replace(/[\s-]+/g, '');
+        var destino = null;
+        if (regioes.indexOf(pais.value) !== -1 && /^[1-9][0-9]{6}$/.test(codigo)) {
+            var prefixo = parseInt(codigo.substring(0, 4), 10);
+            destino = prefixo >= 9500 ? '232' : (prefixo >= 9000 ? '233' : '165');
+            if (!pais.querySelector('option[value="' + destino + '"]')) return;
+        }
+        for (var i = 0; i < pais.options.length; i++) {
+            var opcao = pais.options[i];
+            if (regioes.indexOf(opcao.value) === -1) continue;
+            if (typeof opcao.ilhasDisabledOriginal === 'undefined') opcao.ilhasDisabledOriginal = opcao.disabled;
+            opcao.disabled = opcao.ilhasDisabledOriginal || (destino !== null && opcao.value !== destino);
+        }
+        if (destino !== null && pais.value !== destino) {
+            pais.value = destino;
+            if (notificar) {
+                var evento = document.createEvent('HTMLEvents');
+                evento.initEvent('change', true, false);
+                pais.dispatchEvent(evento);
+            }
+        }
+    }
+
+    function ajustarTodos(notificar) {
+        var campos = document.querySelectorAll(camposPostais);
+        for (var i = 0; i < campos.length; i++) ajustarRegiao(campos[i], notificar);
+    }
+    document.addEventListener('input', function (evento) {
+        if (evento.target.matches && evento.target.matches(camposPostais)) ajustarRegiao(evento.target, true);
+    });
+    document.addEventListener('change', function (evento) {
+        if (evento.target.name === 'm_pais' || evento.target.name === 'm2_pais') ajustarTodos(true);
+    });
+    document.addEventListener('submit', function () { ajustarTodos(false); }, true);
+    $(function () { ajustarTodos(false); });
+    $(document).ajaxComplete(function () { ajustarTodos(false); });
+})(jQuery);

@@ -383,7 +383,7 @@
     <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/vendor/jquery.countdown/jquery.countdown.min_v_<?=dumpcache?>.js"></script>
     <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/vendor/photoswipe/photoswipe.min_v_<?=dumpcache?>.js"></script>
     <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/vendor/photoswipe/photoswipe-ui-default.min_v_<?=dumpcache?>.js"></script>
-    <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/js/main_v_<?=dumpcache?>.js"></script>
+    <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/js/main_v_<?=dumpcache?>.js?v=<?=filemtime(__DIR__.'/assets/js/main.js')?>"></script>
     <? include $path.'../cookies/memogadgetcookiebot.php'; ?>
 </body>
 </html>

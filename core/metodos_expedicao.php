@@ -70,16 +70,25 @@ function getNomeMetodoExpedicaoById($id)
 function getEncomendaMetodoExpedicao($metodoExpedicao,$tipo=1,$m_pais=165)
 {
     if(!$m_pais)$m_pais=165;
+    $validar_destino = func_num_args() > 1;
+    if ($validar_destino) $m_pais = pais_entrega_carrinho($m_pais);
 	if($metodoExpedicao == 0 )$rs=getFirstMetodosExpedicao('',$tipo,$m_pais);
     else $rs=getMetodoExpedicaoById($metodoExpedicao);
     if(!$rs->EOF())$info=$rs->db_data;
 	else $info=false;
     $rs->db_close();
+    if ($validar_destino && $info && ((int)$info['m_pais'] !== (int)$m_pais
+        || (int)$info['Tipo'] !== (int)$tipo || (int)$info['Visivel'] !== 1)) {
+        $rs = getFirstMetodosExpedicao('', $tipo, $m_pais);
+        $info = !$rs->EOF() ? $rs->db_data : false;
+        $rs->db_close();
+    }
     return $info;
 }
 function showLayoutMetodosExpedicao($metodoExpedicao=0,$tipo=1,$m_pais=165)
 {
     if(!$m_pais)$m_pais=165;
+    $m_pais = pais_entrega_carrinho($m_pais);
     ?>
     <div class="panel panel-default">
         <div class="panel-heading">

@@ -418,6 +418,13 @@ function carrinho_purchase_reparacoes()
 
 
             // CALCULA ENCOMENDA COM PRODUTOS E COM VOUCHERS
+            $m2_pais = normalizar_pais_codigo_postal($m2_pais ?: $m_pais, $m2_codpos ?: $m_codpos);
+            $metodo_destino = getEncomendaMetodoExpedicao($m_metodoenvio, 2, $m2_pais);
+            if (!$metodo_destino) {
+                echo show_alerta2('N&atilde;o existe um m&eacute;todo de envio dispon&iacute;vel para esta morada. Contacte-nos para confirmar os portes.');
+                return;
+            }
+            $m_metodoenvio = (int)$metodo_destino['ID'];
             $totalEncomenda = calcularTotalEncomenda_reparacoes();
 
             // EXPEDIÇÃO
@@ -1134,7 +1141,7 @@ function carrinho_purchase_reparacoes()
                             <?php
 
                             while (!$rs->EOF()) {
-                                $pais = country_name($rs->db_data['Pais']);
+                                $pais = country_name(normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']));
 
                                 if(!$m_end_faturacao && $ef == 0) echo "<option value=\"{$rs->db_data['ID']}\"  selected='selected'>{$rs->db_data['Nome']} {$rs->db_data['Apelido']}, {$rs->db_data['Morada']}, {$rs->db_data['Codigo_Postal']} {$rs->db_data['Cidade']}, {$pais}</option>";
                                 else echo "<option value=\"{$rs->db_data['ID']}\" " . (($m_end_faturacao == $rs->db_data['ID']) ? ' selected="selected" ' : '') . ">{$rs->db_data['Nome']} {$rs->db_data['Apelido']}, {$rs->db_data['Morada']}, {$rs->db_data['Codigo_Postal']} {$rs->db_data['Cidade']}, {$pais}</option>";
@@ -1164,7 +1171,7 @@ function carrinho_purchase_reparacoes()
                             <?php
                             while (!$rs->EOF())
                             {
-                                $pais = country_name($rs->db_data['Pais']);
+                                $pais = country_name(normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']));
 
                                 if ($m_end_entrega == $rs->db_data['ID']) $m_pais = $rs->db_data['Pais'];
 

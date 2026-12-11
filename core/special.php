@@ -1260,7 +1260,6 @@ function show_registo_cliente()
                         	$sql = "UPDATE clientes SET cod_instituicao='$cod_instituicao' WHERE ID='$new_id'";
                         	Runquery($db_link,$DB_name,$sql);
                         }
-                        echo show_alerta2($msg);
                         $body = array
                         (
                             '[code]' => SITE_HTTP_URL.seo('pages.php?page_id='.$GLOBALS['verify_page_id'],'','',$GLOBALS['site_lang']).'?code='.$cli_token,
@@ -1278,13 +1277,16 @@ function show_registo_cliente()
                             '[nif]' => $contribuinte
                         );
                         $message = template_email($GLOBALS['template_clientes'],$body);
-                        send_email($m_email,$message['subject'],$message['body']);
+                        if (send_email($m_email,$message['subject'],$message['body'])) {
+                            echo show_alerta2($msg);
+                            echo '<script>setTimeout(function(){window.location.href="'.$GLOBALS['site_http_url'].'index.php";},30000);</script>';
+                        } else {
+                            echo show_alerta2('O seu registo foi criado, mas n&atilde;o foi poss&iacute;vel enviar o email. Contacte-nos para confirmar a sua conta.');
+                        }
 						// echo '<pre>';
 						// echo 'email: '.$m_email.'<br>subject: '.$message['subject'].'<br>body: '.$message['body'];
 						// echo '</pre>';
                         // send_email($GLOBALS['Default_notifications_email'],'Novo '.$message['subject'],$message['body']);
-                        echo '<script>setTimeout(function(){window.location.href="'.$GLOBALS['site_http_url'].'index.php";},30000);</script>';
-
                     }
                 }
                 $logins_rs->db_close();
@@ -1333,9 +1335,7 @@ function save_endereco($client_id=0)
 		$cidade = isset($_POST['m_cidade']) ? $_POST['m_cidade'] : '';
 		$contribuinte = isset($_POST['m_contribuinte']) ? $_POST['m_contribuinte'] : '';
 		$pais = isset($_POST['m_pais']) ? $_POST['m_pais'] : 165;
-
-
-
+		$pais = normalizar_pais_codigo_postal($pais, $codigo_postal);
 		// if ( $nome != '' &&  $apelido != '' && $morada != '' && $telefone != '' && $codigo_postal != '' && $cidade != '' && $pais > 0 && $contribuinte != '')
 		// if ( $nome != '' &&  $morada != '' && $telefone != '' && $codigo_postal != '' && $cidade != '' && $pais > 0 && $contribuinte != '')
 		if ( $nome != '' &&  $morada != '' && $telefone != '' && $codigo_postal != '' && $cidade != '' && $pais > 0)
@@ -1481,11 +1481,44 @@ function show_area_cliente_plataforma($class='PC')
 	}
 	$rs->db_close(1);
 }
+function normalizar_pais_codigo_postal($pais, $codigo_postal)
+{
+    $pais = (int)$pais;
+    if (!in_array($pais, array(165, 232, 233), true) || !is_scalar($codigo_postal)) return $pais;
+    $codigo = preg_replace('/[\s-]+/', '', (string)$codigo_postal);
+    if (!preg_match('/^([1-9][0-9]{3})/', $codigo, $prefixo)) return $pais;
+    $prefixo = (int)$prefixo[1];
+    if ($prefixo >= 9500) return 232; // Acores
+    if ($prefixo >= 9000) return 233; // Madeira, incluindo Porto Santo
+    return 165;
+}
+
+function pais_entrega_carrinho($pais = 165)
+{
+    $dados = cliente_logado();
+    $endereco = isset($_POST['m_end_entrega']) ? (int)$_POST['m_end_entrega']
+        : (isset($GLOBALS['m_end_entrega']) ? (int)$GLOBALS['m_end_entrega'] : 0);
+    if ($dados && $endereco >= 0) {
+        $rs = getEnderecos($dados['cli_id'], 1, $endereco);
+        if (!$rs->EOF()) {
+            $destino = normalizar_pais_codigo_postal($rs->db_data['Pais'], $rs->db_data['Codigo_Postal']);
+            $rs->db_close();
+            return $destino;
+        }
+        $rs->db_close();
+    }
+    $prefixo = !empty($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1 ? 'm2' : 'm';
+    $pais_pedido = isset($_POST[$prefixo.'_pais']) ? (int)$_POST[$prefixo.'_pais'] : (int)$pais;
+    $codigo = isset($_POST[$prefixo.'_codigo_postal']) ? $_POST[$prefixo.'_codigo_postal']
+        : (isset($_POST[$prefixo.'_codpos']) ? $_POST[$prefixo.'_codpos'] : '');
+    return normalizar_pais_codigo_postal($pais_pedido ?: 165, $codigo);
+}
+
 function verificarIlha($codigoPostal) {
-    $prefixo = (int) substr($codigoPostal, 0, 4);
-    if ($prefixo >= 9500 && $prefixo <= 9699) {
+    $pais = normalizar_pais_codigo_postal(165, $codigoPostal);
+    if ($pais === 232) {
         return 'Açores';
-    } elseif ($prefixo >= 9000 && $prefixo <= 9299) {
+    } elseif ($pais === 233) {
         return 'Madeira';
     } else {
         return 'Continente';
