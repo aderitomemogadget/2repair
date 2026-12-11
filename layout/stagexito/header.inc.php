@@ -629,7 +629,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="robots" content="INDEX,FOLLOW,ARCHIVE">
-    <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1.0,maximum-scale = 1.0">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
 	<link rel="canonical" href="<?=$https.$_SERVER['HTTP_HOST'].parse_url( $_SERVER['REQUEST_URI'],PHP_URL_PATH ); ?>" />
 	<link rel="alternate" hreflang="<?=$GLOBALS['site_lang'];?>-<?=$GLOBALS['site_lang'];?>" href="<?=$http.$_SERVER['HTTP_HOST'].parse_url( $_SERVER['REQUEST_URI'],PHP_URL_PATH ); ?>" />
 	<link rel="dns-prefetch" href="//fonts.googleapis.com"/>
@@ -859,7 +859,7 @@
 	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/jquery.cookies.2.2.0.min_v_<?=dumpcache?>.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/jquery.easing.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/tools.js"></script>
-	<script src="layout/<?=PROJETO?>/css/css_external/global.js"></script>
+	<script src="layout/<?=PROJETO?>/css/css_external/global.js?v=<?=filemtime(__DIR__.'/css/css_external/global.js')?>"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/10-bootstrap.min.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/jquery.scrollTo.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/jquery.autocomplete.js"></script>

@@ -1698,7 +1698,7 @@ function personal_banner()
                 <!-- End of .intro-slide3 -->
                 <div class="swiper-slide banner banner-fixed intro-slide3">
                     <figure class="banner-media">
-                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/demos/demo15/sliders/slide-4.jpg" alt="Slide" width="1903" height="600" style="background-color: #DEE0DF;">
+                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/demos/demo15/sliders/slide-4.jpg" alt="" width="1903" height="600" style="background-color: #DEE0DF;">
                     </figure>
                     <div class="banner-content y-50" style="padding-left:100px">
                         <h3 class="banner-title text-dark slide-animate" data-animation-options="{
@@ -1725,7 +1725,7 @@ function personal_banner()
                     <!-- End of .intro-slide4 -->
                     <div class="swiper-slide banner banner-fixed intro-slide4">
                     <figure class="banner-media">
-                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/demos/demo15/sliders/slide-5.jpg" alt="Slide" width="1903" height="600" style="background-color: #DEE0DF;">
+                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/demos/demo15/sliders/slide-5.jpg" alt="" width="1903" height="600" style="background-color: #DEE0DF;">
                     </figure>
                     <div class="banner-content y-50" style="padding-left:100px">
                         <h3 class="banner-title text-dark slide-animate" data-animation-options="{

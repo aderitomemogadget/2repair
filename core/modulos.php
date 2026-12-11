@@ -39,6 +39,60 @@ function getModuloImgs($ID_Modulo)
 	return $dbo;
 }
 
+function getModuloImagemAlt($imagem, $titulo = '', $texto = '')
+{
+	foreach (array($titulo, $texto) as $descricao) {
+		$descricao = html_entity_decode(strip_tags(preg_replace('/<[^>]*>/', ' ', (string)$descricao)), ENT_QUOTES, 'UTF-8');
+		$descricao = trim(preg_replace('/[\s\x{00a0}]+/u', ' ', $descricao));
+		if ($descricao !== '' && !preg_match('/^(slide|img|bg|image|imagem)$/i', $descricao)) {
+			return htmlspecialchars($descricao, ENT_QUOTES, 'UTF-8');
+		}
+	}
+	// Descricoes das imagens existentes sem titulo no backoffice.
+	$descricoes = array(
+		'2024080516442936366230663335646566313438.jpg' => 'Teclados para portáteis',
+		'2024080516442936366230663335646630336363.jpg' => 'Reparação de portáteis por técnicos especializados',
+		'2024080516442936366230663335646631363763.jpg' => 'Ecrãs LCD para portáteis',
+		'2024080516442936366230663335646632333536.jpg' => 'Reparações de componentes eletrónicos',
+		'2024080516442936366230663335646633316436.jpg' => 'Reparação de telemóveis',
+		'2024080516442936366230663335646633633331.jpg' => 'Carregadores originais e compatíveis',
+		'2024080516442936366230663335653030356138.jpg' => 'Baterias originais e compatíveis',
+		'2024080516443036366230663335653030656433.jpg' => 'Peças de reposição INSYS para portáteis do programa Escola Digital',
+		'2024070418195736363836643962646334363838.jpg' => 'Reparação de telemóveis com peças originais ou compatíveis',
+		'2024070418201536363836643963663635386134.jpg' => 'Reparação de portáteis e proteção dos seus dados',
+		'2024070418203036363836643964656563393038.jpg' => 'Reparação de computadores de secretária com recolha e entrega',
+		'2024041717531836363166666537656166356564.png' => 'Substituição do touchpad do portátil',
+		'2024041717525736363166666536393533626364.png' => 'Substituição de ecrã LCD e retroiluminação',
+		'2024071018141436363865633136363032343031.png' => 'Diagnóstico e reparação de motherboards',
+		'2024041717522136363166666534356566383138.png' => 'Assistência técnica a equipamentos informáticos',
+		'2024071216194336363931343938666336333233.jpg' => 'Fujitsu',
+		'2024071216234136363931346137643636626333.jpg' => 'Microsoft',
+		'2024071216233236363931346137346463663937.jpg' => 'MEO',
+		'2024071216231936363931346136373935383664.jpg' => 'Magalhães',
+		'2024071216212736363931343966373264356636.jpg' => 'LG',
+		'2024071216203836363931343963363061356631.jpg' => 'Lenovo',
+		'2024071216202736363931343962623162656261.jpg' => 'Kingston',
+		'2024071216201936363931343962336430336234.jpg' => 'Intel',
+		'2024071216201036363931343961613339316666.jpg' => 'INSYS',
+		'2024071216200236363931343961323837396535.jpg' => 'IBM',
+		'2024071216195636363931343939633763333439.jpg' => 'Huawei',
+		'2024071216194936363931343939356132313431.jpg' => 'HP',
+		'2024071216185536363931343935663631313262.jpg' => 'Acer',
+		'2024071216193736363931343938396333653465.jpg' => 'eMachines',
+		'2024071216192736363931343937663636643331.jpg' => 'EGG Electronics',
+		'2024071216192136363931343937393365643931.jpg' => 'DOOGEE',
+		'2024071216191436363931343937323865646230.jpg' => 'Dell',
+		'2024071216190736363931343936626162373635.jpg' => 'Conceptronic',
+		'2024071216190236363931343936363435393464.jpg' => 'BQ',
+		'2024071216185536363931343935663634613561.jpg' => 'AMD ATI',
+		'2024071216185536363931343935663633613462.jpg' => 'ASUS',
+		'2024071216185536363931343935663632656261.jpg' => 'Arctic Silver',
+		'2024071216185536363931343935663631653034.jpg' => 'Apple'
+	);
+	$ficheiro = basename($imagem);
+	return isset($descricoes[$ficheiro]) ? htmlspecialchars($descricoes[$ficheiro], ENT_QUOTES, 'UTF-8') : '';
+}
+
 function getModuloTextStyles($class='',$color='',$size='',$weight='',$lineHeight='')
 {
 	$class=str_replace('class="','',$class);
@@ -2727,7 +2781,7 @@ function showModuloCarrocell($ID_Modulo=0)
 								$result .= '<div class="swiper-slide swiper-slide-duplicate" data-swiper-slide-index='.$data_swiper_slide_index.'>';
 									$result .= '<a href="'.seo($url).'" class="lightbox2" data-fancybox-type="iframe">';
 										$result .= '<figure>';
-											$result .= '<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="img">';
+											$result .= '<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="'.getModuloImagemAlt($imagem,$titulo,$texto).'">';
 										$result .= '</figure>';
 									$result .= '</a>';
 								$result .= '</div>';
@@ -2736,7 +2790,7 @@ function showModuloCarrocell($ID_Modulo=0)
 							{
 								$result .= '<div class="swiper-slide" data-swiper-slide-index='.$data_swiper_slide_index.' role="group">';
 									$result .= '<figure>';
-										$result .= '<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="img">';
+										$result .= '<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="'.getModuloImagemAlt($imagem,$titulo,$texto).'">';
 									$result .= '</figure>';
 								$result .= '</div>';
 							}						
@@ -3564,7 +3618,7 @@ function showModuloBanner_novo($ID_Modulo)
 					<div class="swiper-wrapper">
 						<div class="swiper-slide banner banner-fixed intro-slide3" '.$onclick.'>
 							<figure class="banner-media">
-								<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="Slide" width="1903" height="600" style="background-color: #DEE0DF;">
+								<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="'.getModuloImagemAlt($imagem,$titulo,$texto).'" width="1903" height="600" style="background-color: #DEE0DF;">
 							</figure>
 							<div class="banner-content y-50" style="padding-left:100px">
 								<h3 class="banner-title text-dark slide-animate" data-animation-options="{\'name\': \'fadeInRightShorter\',\'duration\': \'1s\',\'delay\': \'.2s\'}">'.$titulo.'</h3>
@@ -3695,7 +3749,7 @@ function showModuloBanner_novo($ID_Modulo)
 							$result.='
 									<div class="swiper-slide banner banner-fixed intro-slide3" '.$onclick.'>
 										<figure class="banner-media">
-											<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="Slide" width="1903" height="600" style="background-color: #DEE0DF;">
+											<img src="'.IMG_FOLDER.'/documentos/'.$imagem.'" alt="'.getModuloImagemAlt($imagem,$titulo,$texto).'" width="1903" height="600" style="background-color: #DEE0DF;">
 										</figure>
 										<div class="banner-content y-50" style="padding-left:100px">
 											<h3 class="banner-title text-dark slide-animate" data-animation-options="{\'name\': \'fadeInRightShorter\',\'duration\': \'1s\',\'delay\': \'.2s\'}">'.$titulo.'</h3>
