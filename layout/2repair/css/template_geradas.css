@@ -579,3 +579,40 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 #footer.footer-refresh .footer-top :is(a,p,span,small,summary){color:#fff}
 #footer.footer-refresh .footer-top summary::after{color:#fff}
 #footer.footer-refresh .footer-top a:focus-visible,#footer.footer-refresh .footer-top summary:focus-visible{outline-color:#fff}
+
+/* Confirmacao de adicao ao carrinho. */
+.cart-confirmation-popup .fancybox-skin{padding:0!important;border-radius:12px;background:#fff;box-shadow:0 12px 48px #102f4940}
+.cart-confirmation-popup .fancybox-inner{max-width:100%;border-radius:12px}
+.cart-confirmation-popup .fancybox-close{top:12px;right:12px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff80;border-radius:50%;background:#0088dd;color:#fff;text-decoration:none}
+.cart-confirmation-popup .fancybox-close::before{content:'×';font:26px/1 Arial,sans-serif}
+.cart-confirmation-popup .fancybox-close::after{display:none}
+.cart-confirmation-popup .fancybox-close:hover{background:#273442}
+.background.cart-confirmation{width:100%;max-width:100%;height:auto;color:#273442;background:#fff}
+.cart-confirmation #shoppopup{width:100%;padding:0;text-align:left}
+.cart-confirmation .cart-confirmation-brand{display:flex;align-items:center;min-height:84px;padding:24px;background:#0088dd;border-radius:12px 12px 0 0}
+.cart-confirmation .cart-confirmation-brand img{display:block;width:145px;height:auto;max-height:45px;object-fit:contain}
+.cart-confirmation #shoppopup > .showalert{margin:0;padding:22px 24px 0;text-align:left;line-height:1.6}
+.cart-confirmation #shoppopup > .showalert span{font-size:16px!important;line-height:1.6;color:#273442!important;font-weight:600}
+.background.cart-confirmation #shoppopup .produto_wrapper{margin:0;padding:20px 24px;overflow:visible}
+.cart-confirmation .produto_wrapper table,.cart-confirmation .produto_wrapper tbody{display:block;width:100%}
+.cart-confirmation .produto_wrapper tr{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;gap:18px}
+.cart-confirmation .produto_wrapper td{display:block;width:auto!important;padding:0!important}
+.background.cart-confirmation #shoppopup .produto_wrapper .figura{display:flex;align-items:center;justify-content:center;width:104px;height:104px;padding:8px;border:1px solid #e1e9f0;border-radius:8px;background:#fff}
+.cart-confirmation .produto_wrapper .figura img{max-width:100%;max-height:88px;width:auto;height:auto;object-fit:contain}
+.background.cart-confirmation #shoppopup .produto_wrapper .titulo{font:500 13px/1.6 Poppins,sans-serif;color:#273442;overflow-wrap:anywhere}
+.background.cart-confirmation #shoppopup .produto_wrapper .quantidade{font:400 12px/1.6 Poppins,sans-serif;color:#53677b;margin:8px 0}
+.background.cart-confirmation #shoppopup .produto_wrapper .preco{width:auto;margin:8px 0 0;font:700 22px/1.4 Poppins,sans-serif;color:#0088dd}
+.background.cart-confirmation #shoppopup .butoes{display:flex;flex-direction:column;gap:10px;margin:0;padding:0 24px 24px}
+.background.cart-confirmation #shoppopup .butoes .botaocontinuar,.background.cart-confirmation #shoppopup .butoes .botaofinalizar{display:block;width:100%;max-width:none;min-height:46px;height:auto;margin:0;padding:12px 16px;border:1px solid #0088dd;border-radius:8px;background:#fff;color:#0072ba;font:600 13px/20px Poppins,sans-serif;cursor:pointer;text-align:center}
+.background.cart-confirmation #shoppopup .butoes .botaofinalizar{background:#0088dd;color:#fff}
+.background.cart-confirmation #shoppopup .butoes button:hover{background:#273442;border-color:#273442;color:#fff}
+.cart-confirmation-popup a:focus-visible,.cart-confirmation button:focus-visible{outline:2px solid #273442;outline-offset:3px}
+@media (max-width:479px){
+ .cart-confirmation .cart-confirmation-brand{padding:20px;min-height:76px}
+ .cart-confirmation #shoppopup > .showalert{padding:18px 20px 0}
+ .background.cart-confirmation #shoppopup .produto_wrapper{padding:18px 20px}
+ .cart-confirmation .produto_wrapper tr{grid-template-columns:76px minmax(0,1fr);gap:12px}
+ .background.cart-confirmation #shoppopup .produto_wrapper .figura{width:76px;height:86px;padding:6px}
+ .cart-confirmation .produto_wrapper .figura img{max-height:72px}
+ .background.cart-confirmation #shoppopup .butoes{padding:0 20px 20px}
+}

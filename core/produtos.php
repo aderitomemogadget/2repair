@@ -161,8 +161,9 @@ function products_objs_show($prod_id=0)
 				$faltam=$valor_portes_gratuitos-$total;
 				$faltam='Faltam '.numberformat($faltam).' para não ter custos de envio!';
 			}
-			$return .='<div class="background">';
+			$return .='<div class="background cart-confirmation">';
 			$return .='<div id="shoppopup" class="compraboxinner">';
+            $return .='<div class="cart-confirmation-brand"><img src="'.htmlspecialchars(push_confs('LOGOTIPO_PRINCIPAL'), ENT_QUOTES, 'UTF-8').'" alt="2Repair" width="145" /></div>';
 			$return .= show_alerta('<span style="color:#000;font-size:13px">'.getLinguas('key_adicionado_carrinho',$GLOBALS['site_lang']).'</span>','msg');
             $return .='<div class="closebutton" onclick="fecharPopupAdicionarProduto()" title="Clique para fechar a janela"></div>';
 			$return .='<div class="c"></div>';
@@ -186,9 +187,9 @@ function products_objs_show($prod_id=0)
 			$return .='</table>';
 			$return .='</div>';
 			$return .='<div class="butoes">';
-			$return .='<div class="botaocontinuar" onclick="fecharPopupAdicionarProduto()">'.getLinguas('key_adicionar_continuar_comprar',$GLOBALS['site_lang']).'</div>';
-			if($reparacoes == 1)$return .='<div class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_reparacoes_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</div>';
-			else $return .='<div class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</div>';
+			$return .='<button type="button" class="botaocontinuar" onclick="fecharPopupAdicionarProduto()">'.getLinguas('key_adicionar_continuar_comprar',$GLOBALS['site_lang']).'</button>';
+			if($reparacoes == 1)$return .='<button type="button" class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_reparacoes_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</button>';
+			else $return .='<button type="button" class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</button>';
 			$return .='</div>';
 			$return .='</div>';
 			$return .='</div>';
@@ -291,8 +292,9 @@ function products_objs_show($prod_id=0)
 			}
 
 
-			$return .='<div class="background" id="301">';
+			$return .='<div class="background cart-confirmation" id="301">';
 			$return .='<div id="shoppopup" class="compraboxinner">';
+            $return .='<div class="cart-confirmation-brand"><img src="'.htmlspecialchars(push_confs('LOGOTIPO_PRINCIPAL'), ENT_QUOTES, 'UTF-8').'" alt="2Repair" width="145" /></div>';
 			$return .= show_alerta('<span style="color:#000;font-size:13px">'.getLinguas('key_adicionado_carrinho',$GLOBALS['site_lang']).'</span>','msg'); $return .='<div class="closebutton" onclick="fecharPopupAdicionarProduto()" title="Clique para fechar a janela"></div>';
 			$return .='<div class="c"></div>';
 			$return .='<div class="produto_wrapper">';
@@ -313,9 +315,9 @@ function products_objs_show($prod_id=0)
 			$return .='</table>';
 			$return .='</div>';
 			$return .='<div class="butoes">';
-			$return .='<div class="botaocontinuar" onclick="fecharPopupAdicionarProduto()">'.getLinguas('key_adicionar_continuar_comprar',$GLOBALS['site_lang']).'</div>';
-			if($reparacoes == 1)$return .='<div class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_reparacoes_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</div>';
-			else $return .='<div class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</div>';
+			$return .='<button type="button" class="botaocontinuar" onclick="fecharPopupAdicionarProduto()">'.getLinguas('key_adicionar_continuar_comprar',$GLOBALS['site_lang']).'</button>';
+			if($reparacoes == 1)$return .='<button type="button" class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_reparacoes_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</button>';
+			else $return .='<button type="button" class="botaofinalizar" onclick="javascript:window.open(\''.seo('pages.php?page_id='.$GLOBALS['cart_purchage_id']).'\',\'_top\')">'.getLinguas('key_finalizar_encomenda',$GLOBALS['site_lang']).'</button>';
 			$return .='</div>';
 			$return .='</div>';
 			$return .='</div>';

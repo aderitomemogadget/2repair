@@ -1099,7 +1099,14 @@ function adicionarCarrinhoProduto(prodid,qtd2)
 {
 	 $.fancybox({
         autoDimension:true,
-        autoSize: true,
+        autoSize: false,
+        autoWidth: false,
+        autoHeight: true,
+        width: 480,
+        maxWidth: 480,
+        wrapCSS: 'cart-confirmation-popup',
+        padding: 0,
+        margin: 16,
         href: SITE_HTTP_AJAX_URL + 'prod_properties.php',
         type: 'ajax',
 		ajax: {
@@ -1164,7 +1171,14 @@ function adicionarCarrinhoProdutoOpcoes(prodid, qtd2)
 		{
 			$.fancybox({
 			autoDimension:true,
-			autoSize: true,
+			autoSize: false,
+			autoWidth: false,
+			autoHeight: true,
+			width: 480,
+			maxWidth: 480,
+			wrapCSS: 'cart-confirmation-popup',
+			padding: 0,
+			margin: 16,
 			href: SITE_HTTP_AJAX_URL + 'prod_properties.php',
 			type: 'ajax',
 			ajax: {

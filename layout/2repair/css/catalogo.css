@@ -199,7 +199,7 @@
 .catprod_wrap #product_show .prd_d .prdprice_n div.price{font:700 22px/1.4 Poppins,sans-serif!important;color:#0072ba;text-align:left;padding:0;margin:0 0 12px;min-height:31px;border:0}
 .catprod_wrap #product_show .prd_d .prdprice_n div.price > span{font-size:13px;font-weight:400;color:#64748b;margin-right:6px}
 .catprod_wrap #product_show .prd_d .prodby,.catprod_wrap #product_show .prd_d .prodby_disabled,.catprod_wrap #product_show .prd_d .prodby-des,.catprod_wrap #product_show .prd_d .vermais{display:block;float:none;width:100%;max-width:none;box-sizing:border-box;min-height:44px;height:auto;margin:0;padding:10px 8px;border:1px solid #0072ba;border-radius:8px;background:#0072ba;color:#fff!important;font:600 13px/22px Poppins,sans-serif;cursor:pointer;text-align:center}
-.catprod_wrap #product_show .prd_d .prodby:hover,.catprod_wrap #product_show .prd_d .vermais:hover{background:#005e9a;border-color:#005e9a}
+.catprod_wrap #product_show .prd_d .prodby:hover,.catprod_wrap #product_show .prd_d .vermais:hover{background:#273442;border-color:#273442}
 .catprod_wrap #product_show .prd_d .prodby-des{background:#fff;color:#0072ba!important}
 .catprod_wrap #product_show .prd_d .prodby_disabled{background:#eef2f6;border-color:#dbe3eb;color:#64748b!important;cursor:default}
 .catprod_wrap #product_show li.item_lista .prd_title{height:auto;min-height:0}
