@@ -825,7 +825,7 @@
     <link rel="stylesheet" type="text/css" media="all"  href="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/css/lightslider_v_<?=dumpcache?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_v_<?=dumpcache;?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_blocos_v_<?=dumpcache;?>.css">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_geradas_v_<?=dumpcache;?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_geradas_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/template_geradas.css')?>">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/catalogo_v_<?=dumpcache;?>.css">
 
 	<script type="text/javascript">

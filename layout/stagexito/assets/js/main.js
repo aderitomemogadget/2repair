@@ -3647,7 +3647,6 @@ window.Wolmart = {};
 (function ($) {
     'use strict';
     var camposPostais = 'input[name="m_codigo_postal"],input[name="m_codpos"],input[name="m2_codigo_postal"],input[name="m2_codpos"]';
-    var regioes = ['165', '232', '233'];
 
     function ajustarRegiao(campo, notificar) {
         var nomePais = campo.name.indexOf('m2_') === 0 ? 'm2_pais' : 'm_pais';
@@ -3662,14 +3661,13 @@ window.Wolmart = {};
         if (!pais) return;
         var codigo = campo.value.replace(/[\s-]+/g, '');
         var destino = null;
-        if (regioes.indexOf(pais.value) !== -1 && /^[1-9][0-9]{6}$/.test(codigo)) {
+        if (/^[1-9][0-9]{6}$/.test(codigo)) {
             var prefixo = parseInt(codigo.substring(0, 4), 10);
             destino = prefixo >= 9500 ? '232' : (prefixo >= 9000 ? '233' : '165');
             if (!pais.querySelector('option[value="' + destino + '"]')) return;
         }
         for (var i = 0; i < pais.options.length; i++) {
             var opcao = pais.options[i];
-            if (regioes.indexOf(opcao.value) === -1) continue;
             if (typeof opcao.ilhasDisabledOriginal === 'undefined') opcao.ilhasDisabledOriginal = opcao.disabled;
             opcao.disabled = opcao.ilhasDisabledOriginal || (destino !== null && opcao.value !== destino);
         }

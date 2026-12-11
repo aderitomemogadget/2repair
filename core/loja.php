@@ -2515,27 +2515,7 @@ function carrinho_purchase()
 
 		if(!$m_pais) $m_pais = 165; //portugal é o default
 
-		//*************************************************************************
-		//Caso So temos 1 metodo de envio, entao este sera sempre o nosso default:
-		if($m_metodoenvio>0)
-		{
-			$rs=getAllMetodosExpedicao('',1,$m_pais);
-			if(!$rs->EOF())
-			{
-			    if($rs->db_rows==1)$m_metodoenvio=$rs->db_data['ID'];
-			}
-			$rs->db_close();
-		}
-		if(!$m_metodoenvio)
-		{
-			$rs=getAllMetodosExpedicao('',1,$m_pais);
-			if(!$rs->EOF())
-			{
-			    $m_metodoenvio=$rs->db_data['ID'];
-			}
-			$rs->db_close();
-		}
-		//*************************************************************************
+		// A transportadora e validada pela morada de entrega antes de apresentar os metodos.
 
 		//Caso o cliente escolha entrega em local diferente da morada de faturação,temos de ir buscar novos defaults
 		if( isset($_POST['m_dadosdiferentes']) && $_POST['m_dadosdiferentes'] == 1)

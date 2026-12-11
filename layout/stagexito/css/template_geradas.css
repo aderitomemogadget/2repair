@@ -388,7 +388,7 @@ section > section > div article a{color:#1a1a1a}
 #fw-langs select option{color:#000}
 .header-middle .label-down i{color:#fff}
 .header-middle .w-icon-call{color:#fff!important}
-.header-top .login:hover{color:#ccd0d4}
+.header .header-top .header-right > a:not(.btn):hover,.header .header-top .header-right > a:not(.btn):focus{color:#fff;text-decoration:underline}
 .header .cartitems a:hover{color:#fff!important}
 .header #categoryDropdownToggle:hover{color:#08d!important}
 .header .header-left .category-menu a:hover{color:#08d!important}

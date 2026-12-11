@@ -1484,8 +1484,11 @@ function show_area_cliente_plataforma($class='PC')
 function normalizar_pais_codigo_postal($pais, $codigo_postal)
 {
     $pais = (int)$pais;
-    if (!in_array($pais, array(165, 232, 233), true) || !is_scalar($codigo_postal)) return $pais;
+    if (!is_scalar($codigo_postal)) return $pais;
     $codigo = preg_replace('/[\s-]+/', '', (string)$codigo_postal);
+    // Um codigo portugues completo prevalece mesmo se o pedido indicar outro pais.
+    $codigo_portugues = preg_match('/^[1-9][0-9]{6}$/D', $codigo);
+    if (!$codigo_portugues && !in_array($pais, array(165, 232, 233), true)) return $pais;
     if (!preg_match('/^([1-9][0-9]{3})/', $codigo, $prefixo)) return $pais;
     $prefixo = (int)$prefixo[1];
     if ($prefixo >= 9500) return 232; // Acores
