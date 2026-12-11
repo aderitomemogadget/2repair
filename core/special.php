@@ -542,6 +542,36 @@ function show_registo_cliente()
 	{
         $error = 0;
         //*********************** VARIAVEIS COMUNS***********************/
+        if (isset($_POST['registar']) || isset($_POST['login'])) {
+            foreach ($_POST as $valor) {
+                if (!is_scalar($valor)) {
+                    $error_message = 'Pedido inv&aacute;lido. Atualize a p&aacute;gina e tente novamente.';
+                    show_clienteForm();
+                    return;
+                }
+            }
+            $acao = isset($_POST['registar']) ? 'cliente_registo' : 'cliente_login';
+            if (!seguranca_limitar_acesso($acao, $acao === 'cliente_registo' ? 5 : 10)) {
+                $error_message = 'Demasiadas tentativas. Aguarde 15 minutos e tente novamente.';
+                show_clienteForm();
+                return;
+            }
+        }
+        if (isset($_POST['registar'])) {
+            $token = isset($_POST['seguranca_token']) ? $_POST['seguranca_token'] : null;
+            $inicio = isset($_SESSION['registo_inicio']) ? (int)$_SESSION['registo_inicio'] : 0;
+            $nome_registo = (isset($_POST['m_nome']) ? $_POST['m_nome'] : '').' '.(isset($_POST['m_apelido']) ? $_POST['m_apelido'] : '');
+            if (!seguranca_validar_token('cliente_registo', $token)
+                || !empty($_POST['contacto_website']) || !$inicio || time() - $inicio < 3 || time() - $inicio > 7200
+                || preg_match('/https?:\/\/|www\.|\b(?:promo|activate|bonus|prize)\b.*[$\x{20AC}]|[$\x{20AC}].*\b(?:promo|activate|bonus|prize)\b/iu', $nome_registo)
+                || !isset($_POST['m_email']) || !filter_var(trim($_POST['m_email']), FILTER_VALIDATE_EMAIL)
+                || !isset($_POST['m_password']) || strlen($_POST['m_password']) < 8
+                || !isset($_POST['m_termos'], $_POST['m_termos1']) || $_POST['m_termos'] != 1 || $_POST['m_termos1'] != 1) {
+                $error_message = 'N&atilde;o foi poss&iacute;vel validar o registo. Atualize a p&aacute;gina, confirme os dados, uma password com pelo menos 8 caracteres e os termos e tente novamente.';
+                show_clienteForm();
+                return;
+            }
+        }
         if (clean_var($_POST['m_email']) != '')
 		{
             $x_email[2] = clean_var($_POST['m_email']);
@@ -715,9 +745,14 @@ function show_registo_cliente()
 						{
 	                        $sql = "UPDATE clientes SET failed_attempts=failed_attempts+1 WHERE ID=".$logins_rs->db_data['ID'];
 	                        Runquery($db_link,$DB_name,$sql);
-	                        $admin = $_POST['admin'];
+	                        $admin = isset($_POST['admin']) && $_POST['admin'] == 1 && seguranca_admin_autenticado();
+                            if ($admin) {
+                                $permissoes_admin = getDadosAdministrador((int)$_SESSION['ss_admin_id']);
+                                $admin = isset($permissoes_admin['Permissoes'][18]);
+                            }
 	                        if((encripta($m_password) == $logins_rs->db_data['Password']) || ($admin==1 && $m_password == $logins_rs->db_data['Password']) )
 							{
+                                session_regenerate_id(true);
 	                            global $cli_id,$cli_token;
 	                            $cli_id = $_SESSION['ss_cli_id'] = $logins_rs->db_data['ID'];
 	                            $cli_token = $_SESSION['ss_cli_token'] = uniqid("");
@@ -1150,6 +1185,7 @@ function show_registo_cliente()
 					else
 					{
 						$new_id = db_get_last_insert_id($db_link); // isto tem que estar antes do envio do email porque se nao o id cliente deixa de ser o correto.
+                        unset($_SESSION['seguranca_tokens']['cliente_registo'], $_SESSION['registo_inicio']);
 						save_endereco($new_id);
 
                         $nl1 = new DataObj;
@@ -3573,7 +3609,14 @@ function showFormRegisto()
     ?>
 
     <form class="form-registo" method="post" name="registoform" onSubmit="return validar_registo()">
-
+        <?php
+        if (empty($_SESSION['registo_inicio']) || time() - $_SESSION['registo_inicio'] > 7200) $_SESSION['registo_inicio'] = time();
+        ?>
+        <input type="hidden" name="seguranca_token" value="<?php echo seguranca_token('cliente_registo'); ?>" />
+        <div style="position:absolute;left:-10000px" aria-hidden="true">
+            <label for="contacto_website">Website</label>
+            <input type="text" name="contacto_website" id="contacto_website" value="" tabindex="-1" autocomplete="off" />
+        </div>
 
         <input type="hidden" name="registar" value="1"/> <input type="hidden" name="submit1" value="1"/>
 
@@ -3608,7 +3651,7 @@ function showFormRegisto()
                 <div class="form-group">
                     <label for="m_password"><?php echo getLinguas('key_password',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_password" maxlength="255" autocomplete="off" type="password" value="" name="m_password" class="form-control <?=$x_password[3] ?>" style=""/>
+                    <input id="m_password" minlength="8" maxlength="255" autocomplete="off" type="password" value="" name="m_password" class="form-control <?=$x_password[3] ?>" style=""/>
                 </div>
             </div>
             <div class="col-md-6">

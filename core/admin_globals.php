@@ -2,8 +2,13 @@
 if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__ ) exit();
 global $admin_id;
 
-if(!$admin_id && !isset($_POST['login']))
+// Apenas o endpoint de autenticacao pode ser usado sem sessao de administrador.
+$admin_login_endpoint = realpath(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '')
+    === realpath(dirname(__DIR__).'/adminCP/index_post.php');
+if((!$admin_id || !seguranca_admin_autenticado()) && !$admin_login_endpoint)
 {
+	unset($_SESSION['ss_admin'], $_SESSION['ss_admin_id'], $_SESSION['ss_admin_user'], $_SESSION['ss_admin_passwd'], $_SESSION['ss_admin_perm']);
+	$admin_id = '';
 	global $site_http_url;
 	echo '<meta http-equiv="refresh" content="0; URL='.$site_http_url.'adminCP/index.php">';exit();
 }

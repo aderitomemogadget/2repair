@@ -2,6 +2,7 @@
 	$path='../core/';
 	include $path.'core_files.php';
 	global $admin_id,$ss_token;
+	$admin_login_token = seguranca_token('admin_login');
 	if($admin_id) include $path.'admin_globals.php';
 	/*if(!$admin_id && !$ss_token)
 	{
@@ -27,7 +28,7 @@
 			$rs->db_close();
 		}
 	}*/
-	if(!$admin_id && !$ss_token)
+	if(!$admin_id)
 	{
 		// global $referer;
 		echo comprime('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -55,6 +56,7 @@
                         <td valign="top">
                         	<div id="formContainer">
 								<form name="frm_login" id="frm_login" method="POST" action="index_post.php" enctype="application/x-www-form-urlencoded">
+                                    <input type="hidden" name="seguranca_token" value="'.$admin_login_token.'" />
 									<div style="padding-top:40px" class="m-b-20"><input class="form-control inverse-mode no-border" type="text" name="login" id="loginEmail" placeholder="Username" autocomplete="off" /></div>
 									<div class="m-b-20"><input class="form-control inverse-mode no-border"  type="password" name="password" id="loginPass" placeholder="Password" autocomplete="off" /></div>
 									<div class="login-buttons"><input class="form-control btn btn-success btn-block btn-lg" style="width:312px;height:43px;font-size:16px" type="submit" name="submit" value="Login" /></div>

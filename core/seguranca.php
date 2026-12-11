@@ -1,5 +1,60 @@
 <?php
 if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__ ) exit();
+
+function seguranca_token($formulario)
+{
+    if (empty($_SESSION['seguranca_tokens'][$formulario])) {
+        $bytes = function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32, $forte);
+        if ($bytes === false || (isset($forte) && !$forte)) throw new Exception('Sem gerador seguro.');
+        $_SESSION['seguranca_tokens'][$formulario] = bin2hex($bytes);
+    }
+    return $_SESSION['seguranca_tokens'][$formulario];
+}
+
+function seguranca_validar_token($formulario, $token)
+{
+    return is_string($token) && !empty($_SESSION['seguranca_tokens'][$formulario])
+        && hash_equals($_SESSION['seguranca_tokens'][$formulario], $token);
+}
+
+function seguranca_admin_autenticado()
+{
+    if (empty($_SESSION['ss_admin']) || empty($_SESSION['ss_admin_id']) || empty($_SESSION['ss_admin_passwd'])) return false;
+    $id = (int)$_SESSION['ss_admin_id'];
+    $password = md5($_SESSION['ss_admin_passwd']);
+    $db = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
+    $rs = new DataObj;
+    if (!$rs->db_open($db, $GLOBALS['DB_name'], "SELECT ID FROM logins WHERE ID=$id AND estado=1 AND MD5(password)='$password'")) return false;
+    $valido = !$rs->EOF();
+    $rs->db_close();
+    return $valido;
+}
+
+// Contagem persistente por IP: apagar cookies nao reinicia o limite.
+function seguranca_limitar_acesso($acao, $limite, $minutos = 15)
+{
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+    if (!filter_var($ip, FILTER_VALIDATE_IP)) return false;
+    if (!in_array($acao, array('admin_login', 'cliente_login', 'cliente_registo'), true)) return false;
+    $minutos = max(1, (int)$minutos);
+    try {
+        $db = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
+        $sql = "INSERT INTO seguranca_acessos (IP, Acao, Tentativas, Inicio)
+            VALUES ('$ip', '$acao', 1, NOW()) ON DUPLICATE KEY UPDATE
+            Tentativas=IF(Inicio <= DATE_SUB(NOW(), INTERVAL $minutos MINUTE), 1, Tentativas+1),
+            Inicio=IF(Inicio <= DATE_SUB(NOW(), INTERVAL $minutos MINUTE), NOW(), Inicio)";
+        if (!Runquery($db, $GLOBALS['DB_name'], $sql)) return false;
+        $rs = new DataObj;
+        if (!$rs->db_open($db, $GLOBALS['DB_name'], "SELECT Tentativas FROM seguranca_acessos WHERE IP='$ip' AND Acao='$acao'")) return false;
+        $permitido = !$rs->EOF() && (int)$rs->db_data['Tentativas'] <= $limite;
+        $rs->db_close();
+        return $permitido;
+    } catch (Exception $e) {
+        error_log('2repair: falha no controlo de acessos. Verificar seguranca_acessos.');
+        return false;
+    }
+}
+
 if(strpos($_SERVER['SCRIPT_NAME'], '/adminCP/') === false)
 {
 	global $site_http_url;
