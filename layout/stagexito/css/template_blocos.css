@@ -1,0 +1,9 @@
+.right-col .catprod_wrap{padding:10px 0 10px 10px}
+.right-col .catprod_wrap ul li.item + li.item{border-left:1px solid #f2f2f2}
+.right-col .catprod_wrap li.active{border-left:none}
+.right-col .catprod_wrap h3{margin:0;padding:36px 0;padding-bottom:30px;font-size:18px;font-weight:400;color:#403a3b}
+.right-col .catprod_wrap h3 .img{text-align:center;height:51px}
+.right-col .catprod_wrap h3 .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right-col .catprod_wrap h3 .img img{max-width:70px}
+.right-col .catprod_wrap .border{margin:0;height:15px;background:#20aa01;visibility:hidden}
+.right-col .catprod_wrap a:hover .border{margin:0;height:15px;background:#20aa01;visibility:visible}
