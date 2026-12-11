@@ -839,7 +839,7 @@ $(document).ready(function()
 			vertical:false,
 			verticalHeight:245,
 			vThumbHeight:20,
-			controls: true
+			controls: false
 		});
 		$(".product-gallery-resp").lightSlider(
 		{
@@ -847,7 +847,7 @@ $(document).ready(function()
 			autoWidth:true,
 			pager:false,
 			slideMargin:0,
-			controls: true
+			controls: false
 		});
 		muda_slider_fp();
 	}
@@ -1922,3 +1922,24 @@ function toggle_blocos_escolha() {
         blocosEscolha.style.display = "none";
     }
 }
+// Secoes do rodape: expansivas no telemovel, abertas no computador.
+(function () {
+    function iniciarRodape() {
+        var secoes = document.querySelectorAll('#footer.footer-refresh details.footer-block');
+        if (!secoes.length) return;
+        var telemovel = window.matchMedia('(max-width: 767px)');
+        function atualizarRodape() {
+            for (var i = 0; i < secoes.length; i++) secoes[i].open = !telemovel.matches;
+        }
+        for (var i = 0; i < secoes.length; i++) {
+            secoes[i].querySelector('summary').addEventListener('click', function (event) {
+                if (!telemovel.matches) event.preventDefault();
+            });
+        }
+        atualizarRodape();
+        if (telemovel.addEventListener) telemovel.addEventListener('change', atualizarRodape);
+        else telemovel.addListener(atualizarRodape);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarRodape);
+    else iniciarRodape();
+})();

@@ -1031,8 +1031,8 @@ div.fx_prd > div.fx_prdright h4{font-weight:700;font-size:14px;color:#000;margin
 .home-destaque h3 .img{text-align:center;height:51px}
 .home-destaque h3 .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-destaque h3 .img img{max-width:70px}
-.home-destaque .border{margin:0;height:15px;background:#20aa01;visibility:hidden}
-.home-destaque a:hover .border{margin:0;height:15px;background:#20aa01;visibility:visible}
+.home-destaque .border{margin:0;height:15px;background:#273442;visibility:hidden}
+.home-destaque a:hover .border{margin:0;height:15px;background:#273442;visibility:visible}
 .menu_img{background:#fff;border-bottom:solid 4px #92cdec}
 @media (max-width:768px) {
 .info-extra-paginacao{display:none!important}

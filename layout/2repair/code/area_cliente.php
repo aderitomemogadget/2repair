@@ -2252,37 +2252,41 @@ function personal_footer()
 	$logotipo =push_confs('LOGOTIPO_PRINCIPAL');
 	$mostra_tel=0;
     ?>
-   <footer id="footer" class="footer appear-animate" data-animation-options="{'name': 'fadeIn'}">
-        <div class="footer-top">
+   <footer id="footer" class="footer footer-refresh appear-animate" data-animation-options="{'name': 'fadeIn'}">
+        <div class="footer-newsletter-band">
             <div class="container-fluid">
-               <div class="row">
+               <div class="row footer-newsletter-row">
                     <div class="footer-newsletter">
                         <div class="row justify-content-center align-items-center">
                             <div class="col-xl-5 col-lg-6">
                                 <div class="swiper-slide icon-box icon-box-side text-dark">
                                     <div class="icon-box-icon d-inline-flex">
-                                        <i class="w-icon-envelop3"></i>
+                                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
                                     </div>
                                     <div class="icon-box-content">
-                                        <h4 class="icon-box-title text-uppercase font-weight-bolder">Junte-se à nossa mailling list</h4>
-                                        <p>Seja o primeiro a receber novidades. Registe-se hoje na nossa mailling list</p>
+                                        <h4 class="icon-box-title text-uppercase font-weight-bolder">Subscreva a nossa newsletter</h4>
+                                        <p>Receba novidades da 2Repair no seu email.</p>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-xl-7 col-lg-6 col-md-9 mt-4 mt-lg-0 ">
                                 <form method="post" name="registo" onsubmit="return validar_newsletter()" action="p31-newsletter-pt" class="input-wrapper input-wrapper-inline input-wrapper-rounded d-flex">
-                                    <input type="email" class="form-control border-no mr-2 bg-white pl-3" name="email" id="email" placeholder="E-mail" required />
-                                    <button class="btn btn-primary btn-rounded mt-0" type="submit" style="background-color: #0088dd;color:#fff;">Inscrever-se<i class="w-icon-long-arrow-right"></i></button>
+                                    <input type="email" aria-label="Email para subscrever a newsletter" autocomplete="email" class="form-control border-no mr-2 bg-white pl-3" name="email" id="email" placeholder="E-mail" required />
+                                    <button class="btn btn-primary btn-rounded mt-0" type="submit" >Inscrever-se <span aria-hidden="true">&rarr;</span></button>
                                 </form>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-5">
+            </div>
+        </div>
+        <div class="footer-top">
+            <div class="container-fluid">
+                <div class="row footer-links-row">
+                    <div class="col-md-5 footer-brand">
                         <div class="widget widget-about mt-0 mb-4">
                             <a href="index.php" class="logo-footer">
-                                <img src="<?=$GLOBALS['site_http_url']?>/layout/<?= PROJETO ?>/logos/logo_rodape.png?d=1" alt="logo-footer" width="145" height="45" />
+                                <img src="<?=$logotipo?>" alt="2Repair" width="145" height="45" />
                             </a>
                             <div class="widget-body">
                                 <? if($mostra_tel==1){?>
@@ -2290,20 +2294,21 @@ function personal_footer()
                                     <a href="tel:18005707777" class="widget-about-call text-dark">1-800-570-7777</a>
                                 <? }?>
                                 <a href="p5-registo-utilizador-pt">
-                                    <p class="widget-about-desc">Registe-se agora para obter vantagens e descontos..</p>
+                                    <p class="widget-about-desc">Componentes e reparações para os seus equipamentos.</p>
                                 </a>
 
+                                <div class="footer-contacts"><a href="tel:+351919156956">+351 919156956</a><small>Chamada para rede móvel nacional</small><a href="mailto:info@2repair.pt">info@2repair.pt</a></div>
                                 <div class="social-icons social-icons-colored">
-                                    <a href="https://www.facebook.com/stagexito.pt" class="social-icon social-facebook w-icon-facebook"></a>
-                                    <a href="https://www.instagram.com/stagexito/" class="social-icon social-instagram w-icon-instagram"></a>
-                                    <a href="https://www.linkedin.com/company/stagexito/about/" class="social-icon social-linkedin"><i class="fab fa-linkedin"></i></a>
+                                    <a href="https://www.facebook.com/stagexito.pt" aria-label="Facebook da 2Repair" class="social-icon social-facebook w-icon-facebook"></a>
+                                    <a href="https://www.instagram.com/stagexito/" aria-label="Instagram da 2Repair" class="social-icon social-instagram w-icon-instagram"></a>
+                                    <a href="https://www.linkedin.com/company/stagexito/about/" aria-label="LinkedIn da 2Repair" class="social-icon social-linkedin"><i class="fab fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-xl-2 col-md-5">
-                        <div class="footer-block">
-                            <h4 class="widget-title">Informação</h4>
+                        <details class="footer-block" open>
+                            <summary class="widget-title">Informação</summary>
                             <ul class="toggle-footer">
                                 <li><a href="pages.php?page_id=24">Sobre Nós</a></li>
                                 <li><a href="pages.php?page_id=8">Contactos</a></li>
@@ -2312,11 +2317,11 @@ function personal_footer()
                                 <? //<li><a href="pages.php?page_id=111">Termos de Confidencialidade</a></li> ?>
                                 <li><a href="javascript:CookieConsent.show()">Definição de cookies</a></li>                                
                             </ul>
-                        </div>
+                        </details>
                     </div>
                     <div class="col-xl-2 col-md-5">
-                        <div class="footer-block">
-                            <h4 class="widget-title">Apoio Cliente</h4>
+                        <details class="footer-block" open>
+                            <summary class="widget-title">Apoio Cliente</summary>
                             <ul class="toggle-footer">
                                 <li><a href="pages.php?page_id=149">Resolução de Litigios</a></li>
                                 <? //<li><a href="pages.php?page_id=107">Métodos de pagamento</a></li>?>
@@ -2327,18 +2332,18 @@ function personal_footer()
                                 <li><a href="pages.php?page_id=155">Candidatura a Revendedor</a></li> 
                                 <li><a href="pages.php?page_id=156"> Condições e Preçário de Envios</a></li> 
                             </ul>
-                        </div>
+                        </details>
                     </div>
                     <div class="col-xl-2 col-md-5">
-                        <div class="footer-block">
-                            <h4 class="widget-title">Área do Cliente</h4>
+                        <details class="footer-block" open>
+                            <summary class="widget-title">Área do Cliente</summary>
                             <ul class="toggle-footer">
                                 <li><a href="pages.php?page_id=5">Minha Conta</a></li>
                                 <li><a href="pages.php?page_id=5&show_compras=1">Minhas encomendas</a></li>
                                 <? //<li><a href="pages.php?page_id=5&show_wishlist=1">Lista de favoritos</a></li>?>
                                 <li><a href="pages.php?page_id=31">Newsletter</a></li>                                
                             </ul>
-                        </div>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -2351,7 +2356,7 @@ function personal_footer()
                 <div class="footer-right">
                     <? /*<span class="payment-label mr-lg-8">Métodos de pagamento disponíveis</span> */?>
                     <figure class="payment">
-                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/pagamentosnew.png" alt="payment" style="width: 100%;"/>
+                        <img src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/images/pagamentosnew.png" alt="Meios de pagamento: transferência bancária, Multibanco, MB WAY, PayPal e contra reembolso" style="width: 100%;"/>
                     </figure>
                     <? /*
                     <ul>
