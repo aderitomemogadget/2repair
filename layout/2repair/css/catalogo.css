@@ -205,6 +205,7 @@
 .catprod_wrap #product_show li.item_lista .prd_title{height:auto;min-height:0}
 .catprod_wrap #product_show li.item_lista .prd_img{float:left}
 .cat_wrap .catalogo_topo_filtros{padding:0;margin:0 0 20px}
+.cat_wrap #product_show + .catalogo_topo_filtros{margin-top:24px}
 .cat_wrap .catalogo_topo_filtros .filtros{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;text-align:left}
 .cat_wrap .catalogo_topo_filtros .filtros > .float-left,.cat_wrap .catalogo_topo_filtros .filtros > .float-right{float:none!important;width:auto;min-width:0;margin:0;padding:0;flex:0 0 auto}
 .cat_wrap .catalogo_topo_filtros .filtros > .float-left{margin-right:auto}
