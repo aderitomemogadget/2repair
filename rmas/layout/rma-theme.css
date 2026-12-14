@@ -117,6 +117,15 @@ body.rma-ui table[data-rma-list] img{max-width:24px;max-height:24px;object-fit:c
 body.rma-ui [data-rma-list] input:not([type=checkbox]){width:100%!important;min-width:60px}
 body.rma-ui [data-rma-list] td .lista_links{font-size:12px!important}
 /* Pesquisa existente, com campos alinhados e mais espaco. */
+/* Paginacao: os numeros e destinos continuam a ser produzidos pelo PHP legado. */
+body.rma-ui table[data-rma-pagination-panel]>tbody>tr>td{padding:14px!important}
+body.rma-ui table[data-rma-pagination]{display:block;width:100%;border:0;border-spacing:0;background:transparent}
+body.rma-ui table[data-rma-pagination]>tbody{display:block}
+body.rma-ui table[data-rma-pagination]>tbody>tr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+body.rma-ui table[data-rma-pagination]>tbody>tr>td{display:flex;align-items:center;justify-content:center;width:auto!important;min-width:36px;min-height:36px;height:auto!important;padding:7px 12px!important;background:#fff!important;color:#35536b!important;border:1px solid var(--rma-line);border-radius:7px;font-size:12px!important;line-height:1.5;transition:background .15s,border-color .15s}
+body.rma-ui table[data-rma-pagination] td[onclick]:hover{background:#edf6fc!important;border-color:#9fc6e1;color:#0080c5!important}
+body.rma-ui table[data-rma-pagination] td[data-rma-page-current]{background:#008cdb!important;color:#fff!important;border-color:#008cdb;font-weight:650}
+body.rma-ui table[data-rma-pagination] u{text-decoration:none}
 body.rma-ui table[data-rma-filters]{display:block;width:100%;padding:14px 18px 18px;background:#fff;border:1px solid var(--rma-line);border-radius:10px}
 body.rma-ui table[data-rma-filters]>tbody{display:block}
 body.rma-ui table[data-rma-filters]>tbody>tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:12px 0 0}

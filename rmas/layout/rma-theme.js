@@ -184,6 +184,19 @@
                 table.parentNode.insertBefore(wrap, table); wrap.appendChild(table);
             }
         });
+        // Paginacao original: conserva os onclick e todos os filtros dos destinos.
+        all('td[onclick*="list.php"][onclick*="pagina="]').forEach(function (cell) {
+            var pager = cell.closest('table');
+            if (!pager || pager.hasAttribute('data-rma-pagination')) return;
+            mark(pager, 'pagination');
+            var panel = pager.parentElement.closest('table.p1');
+            if (panel) mark(panel, 'pagination-panel');
+            all('td', pager).forEach(function (item) {
+                if (item.querySelector('strong') && !item.hasAttribute('onclick')) {
+                    mark(item, 'page-current'); item.setAttribute('aria-current', 'page');
+                }
+            });
+        });
         // Apenas identifica visualmente os comandos originais. Nao cria novos submits.
         all('input.botao, button.botao').forEach(function (button) {
             var value = (button.value || button.textContent || '').toLowerCase();
