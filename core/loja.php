@@ -7950,6 +7950,25 @@ echo $sql."<br>";
 }
 */
 
+// Estados do BO: usar o indicador de pagamento da propria base de dados.
+// IDs 8 (MB WAY aceite) e 15 (aguardar levantamento) nao sao cancelamentos.
+function atualizar_pagamento_estado_encomenda($id_enc, $estado)
+{
+	$id_enc=intval($id_enc); $estado=intval($estado);
+	if($id_enc <= 0 || $estado <= 0) return false;
+	if(in_array($estado,array(19,22,23,24,25,26),true)) return update_encomendas_nao_paga($id_enc);
+	// Devolucoes/RMA nao confirmam um novo pagamento nem libertam stock por si.
+	if(in_array($estado,array(18,20,21),true)) return true;
+	$db_link=\db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
+	$rs=new DataObj;
+	if(!$rs->db_open($db_link,$GLOBALS['DB_name'],'SELECT Pagamento_recebido FROM encomendas_estados WHERE ID='.$estado)) return false;
+	$recebido=!$rs->EOF() && (int)$rs->db_data['Pagamento_recebido']===1;
+	$rs->db_close();
+	if($recebido) return update_encomendas_paga($id_enc);
+	// Preparacao/envio sem pagamento confirmado: manter o indicador existente.
+	return true;
+}
+
 // O checkout ja desconta as vendas ao stock disponivel atraves de reserva_stocks.
 // Manter Qtd nos estados pagos/enviados/entregues evita repor ou descontar duas vezes.
 // O stock base e o campo Sync continuam sob as regras existentes da importacao.

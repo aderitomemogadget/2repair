@@ -184,8 +184,10 @@
 			$res = Runquery($db_link,$DB_name,$sql);
 			if(!$res) echo db_error($db_link).$sql."<br>";
 
-			if($x_estado==7 || $x_estado==16 || $x_estado==38)update_encomendas_paga($x_id);
-			if($x_estado==8 || $x_estado==37 || $x_estado==15 || $x_estado==19)update_encomendas_nao_paga($x_id);
+			// BACKUP: mapeamento anterior, incompatível com os estados atuais da 2repair.
+			// if($x_estado==7 || $x_estado==16 || $x_estado==38)update_encomendas_paga($x_id);
+			// if($x_estado==8 || $x_estado==37 || $x_estado==15 || $x_estado==19)update_encomendas_nao_paga($x_id);
+			atualizar_pagamento_estado_encomenda($x_id, $x_estado);
 
 			$enc_state = estado_encomenda($x_estado, $GLOBALS['admin_lang']);
 			$notify = $enc_state['envia_mail'];
@@ -254,8 +256,10 @@
 				// var_dump($sql);
 				$res=Runquery($db_link,$DB_name,$sql);
 				if(!$res)echo db_error($db_link).$sql."<br>";
-				if($new_estado==7 || $new_estado==16 || $new_estado==38)update_encomendas_paga($str_id);
-				if($new_estado==8 || $new_estado==37 || $new_estado==15 || $new_estado==19)update_encomendas_nao_paga($str_id);
+				// BACKUP: mapeamento anterior, incompatível com os estados atuais da 2repair.
+				// if($new_estado==7 || $new_estado==16 || $new_estado==38)update_encomendas_paga($str_id);
+				// if($new_estado==8 || $new_estado==37 || $new_estado==15 || $new_estado==19)update_encomendas_nao_paga($str_id);
+				atualizar_pagamento_estado_encomenda($str_id, $new_estado);
 			}
 		};
 		// die();
@@ -293,6 +297,7 @@
 			?>
 	            <form action="list.php" method="post" name="lista_paginas" onSubmit="return checkFields()"><?
 
+				echo '<p><a href="moloni.php" class="btn btn-primary">Integra&ccedil;&atilde;o Moloni</a></p>';
 				show_page_tools(filter);
 				if($reg || $pesq==1) show_content_list($reg);
 				else show_content_list();

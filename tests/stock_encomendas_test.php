@@ -6,7 +6,7 @@ error_reporting(E_ALL);
 
 $source = file_get_contents(dirname(__DIR__).'/core/loja.php');
 $tokens = token_get_all($source);
-$wanted = array('get_stock', 'update_encomendas_paga', 'update_encomendas_nao_paga');
+$wanted = array('get_stock', 'update_encomendas_paga', 'update_encomendas_nao_paga', 'atualizar_pagamento_estado_encomenda');
 foreach ($tokens as $i => $token) {
     if (!is_array($token) || $token[0] !== T_FUNCTION) continue;
     $j = $i + 1;
@@ -58,6 +58,9 @@ class DataObj {
                 if ($row['ID_PAI'] == $m[1] && $row['Qtd'] > 0) $ids[$row['ID_Produto']] = true;
             }
             foreach ($ids as $id => $unused) $this->rows[] = array('ID_Produto' => $id);
+        } elseif (preg_match('/SELECT Pagamento_recebido FROM encomendas_estados WHERE ID=(\d+)$/', $sql, $m)) {
+            // Mapeamento confirmado no dump atual: MB WAY e levantamento sao pagamentos recebidos.
+            $this->rows[] = array('Pagamento_recebido' => in_array((int)$m[1], array(3,4,7,8,10,15,17,21), true) ? 1 : 0);
         } else throw new Exception('SELECT inesperado: '.$sql);
         $this->load();
         return true;
@@ -152,4 +155,15 @@ check(update_encomendas_nao_paga(101) === false, 'Propagar falha de libertacao')
 check(get_stock(10) == 7 && $paid[101] === 1, 'Falha nao pode libertar stock nem marcar nao paga');
 $failRelease = false;
 check(update_encomendas_paga(0) === false && update_encomendas_nao_paga(-1) === false, 'Rejeitar IDs invalidos');
-echo "OK: checkout, Sync 0/1, estados repetidos, cancelamentos, varias encomendas/produtos, importacao e falhas.\n";
+$products = array(10 => array('stock' => 1, 'sync' => 0));
+$reservations = $paid = array();
+checkout_test(102, 10, 1);
+foreach (array(8,15,16,17) as $state) {
+    check(atualizar_pagamento_estado_encomenda(102, $state), 'Atualizar estado '.$state);
+    check(get_stock(10) == 0 && $paid[102] === 1, 'Estado pago/levantamento/envio nao liberta stock');
+}
+check(atualizar_pagamento_estado_encomenda(102, 19) && get_stock(10) == 1, 'Cancelamento real liberta stock');
+$paid[103] = 0;
+check(atualizar_pagamento_estado_encomenda(103, 16) && $paid[103] === 0, 'Envio nao equivale a pagamento confirmado');
+check(atualizar_pagamento_estado_encomenda(103, 5) && $paid[103] === 0, 'Aguardar pagamento nao confirma pagamento');
+echo "OK: checkout, Sync 0/1, estados reais do BO, cancelamentos, varias encomendas/produtos, importacao e falhas.\n";

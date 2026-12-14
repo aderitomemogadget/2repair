@@ -492,8 +492,10 @@
 				if(!$res)echo db_error($db_link).$sql."<br>";
 
 
-				if($f_estado==7 || $f_estado==16 || $f_estado==38)update_encomendas_paga($ID);
-				if($f_estado==8 || $f_estado==37 || $f_estado==15)update_encomendas_nao_paga($ID);
+				// BACKUP: mapeamento anterior, incompatível com os estados atuais da 2repair.
+				// if($f_estado==7 || $f_estado==16 || $f_estado==38)update_encomendas_paga($ID);
+				// if($f_estado==8 || $f_estado==37 || $f_estado==15)update_encomendas_nao_paga($ID);
+				atualizar_pagamento_estado_encomenda($ID, $f_estado);
 
 
 				foreach($_POST as $varName=> $value)

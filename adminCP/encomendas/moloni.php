@@ -1,0 +1,104 @@
+<?php
+include __DIR__.'/settings.inc.php'; // Sessao autenticada e permissao 9 (encomendas).
+require_once dirname(dirname(__DIR__)).'/core/webservices/moloni/integration.php';
+date_default_timezone_set('Europe/Lisbon');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+function moloni_bo_h($value) { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
+$message=''; $error=''; $lookup=array(); $jobs=array(); $installed=false; $connected=false; $config=array();
+if(empty($_SESSION['moloni_csrf'])) {
+    $strong=false; $bytes=openssl_random_pseudo_bytes(32,$strong);
+    if(!$bytes || !$strong) die('Nao foi possivel iniciar a sessao Moloni.');
+    $_SESSION['moloni_csrf']=bin2hex($bytes);
+}
+try {
+    $config=moloni_2repair_config();
+    $store=new Moloni2RepairStore;
+    $installed=$store->installed();
+    $api=new Moloni2RepairClient($config,$store);
+    if(isset($_GET['code']) || isset($_GET['error'])) {
+        $state=isset($_GET['state'])?(string)$_GET['state']:'';
+        if(empty($_SESSION['moloni_oauth_state']) || empty($_SESSION['moloni_oauth_time']) || time()-$_SESSION['moloni_oauth_time']>600 || !hash_equals($_SESSION['moloni_oauth_state'],$state)) throw new Moloni2RepairException('Autorizacao expirada ou estado invalido. Repetir a ligacao.');
+        unset($_SESSION['moloni_oauth_state'],$_SESSION['moloni_oauth_time']);
+        if(isset($_GET['error'])) throw new Moloni2RepairException('A autorizacao Moloni foi recusada.');
+        if(!$installed) throw new Moloni2RepairException('Instalar primeiro as tabelas.');
+        $store->lock();
+        try { $api->authorize((string)$_GET['code']); }
+        catch(Exception $e) { $store->unlock(); throw $e; }
+        $store->unlock();
+        header('Location: moloni.php?connected=1'); exit();
+    }
+    if($_SERVER['REQUEST_METHOD']==='POST') {
+        if(empty($_POST['csrf']) || !hash_equals($_SESSION['moloni_csrf'],(string)$_POST['csrf'])) throw new Moloni2RepairException('Sessao expirada. Recarregar a pagina.');
+        $action=isset($_POST['action'])?(string)$_POST['action']:'';
+        if($action==='install') { $store->install(); $installed=true; $message='Tabelas instaladas. Os dados existentes foram preservados.'; }
+        elseif(!$installed) throw new Moloni2RepairException('Instalar primeiro as tabelas.');
+        elseif($action==='connect') {
+            if(empty($config['developer_id']) || empty($config['client_secret']) || parse_url($config['redirect_uri'],PHP_URL_SCHEME)!=='https') throw new Moloni2RepairException('Preencher os acessos e o endereco de retorno em conf/moloni.local.php.');
+            $_SESSION['moloni_oauth_state']=bin2hex(openssl_random_pseudo_bytes(32));
+            $_SESSION['moloni_oauth_time']=time();
+            header('Location: '.$api->authorizationUrl($_SESSION['moloni_oauth_state'])); exit();
+        } elseif($action==='retry') {
+            $id=isset($_POST['order_id'])?(int)$_POST['order_id']:0;
+            $store->lock();
+            try {
+                $job=$store->job($id);
+                if(!$job || (int)$job['document_id']>0 || !in_array($job['status'],array('review','retry','uncertain','sending'),true)) throw new Moloni2RepairException('Este registo nao pode ser repetido.');
+                // Um envio incerto continua incerto: o worker so pesquisa e nunca repete o POST.
+                $status=in_array($job['status'],array('sending','uncertain'),true)?'uncertain':'retry';
+                $store->updateJob($id,array('status'=>$status,'attempts'=>0,'last_error'=>'','next_attempt'=>null));
+            } catch(Exception $e) { $store->unlock(); throw $e; }
+            $store->unlock(); $message='Registo preparado para nova verificacao na proxima execucao do cron.';
+        } elseif($action==='lookup') {
+            $allowed=array('companies/getAll','documentSets/getAll','taxes/getAll','paymentMethods/getAll','maturityDates/getAll','measurementUnits/getAll','productCategories/getAll','countries/getAll');
+            $endpoint=isset($_POST['endpoint'])?(string)$_POST['endpoint']:'';
+            if(!in_array($endpoint,$allowed,true)) throw new Moloni2RepairException('Consulta nao permitida.');
+            $store->lock();
+            try { $raw=$api->request($endpoint,array('qty'=>50,'offset'=>0)); }
+            catch(Exception $e) { $store->unlock(); throw $e; }
+            $store->unlock();
+            // Mostrar apenas identificadores e designacoes, nunca a resposta completa da API.
+            $idFields=array('company_id','document_set_id','tax_id','payment_method_id','maturity_date_id','unit_id','category_id','country_id');
+            foreach($raw as $row) if(is_array($row)) {
+                foreach($idFields as $field) if(isset($row[$field])) { $lookup[]=array('id'=>$row[$field],'name'=>isset($row['name'])?$row['name']:(isset($row['vat'])?$row['vat']:''),'type'=>isset($row['type'])?$row['type']:'','value'=>isset($row['value'])?$row['value']:''); break; }
+            }
+        }
+    }
+    if($installed) {
+        $connected=$api->connected();
+        $page=isset($_GET['p'])?max(1,(int)$_GET['p']):1;
+        $jobs=$store->rows('SELECT * FROM moloni_2repair_jobs ORDER BY order_id DESC LIMIT 25 OFFSET '.(($page-1)*25));
+    }
+} catch(Exception $e) { $error=$e->getMessage(); }
+include '../layout/header.inc.php';
+include '../layout/body.inc.php';
+?>
+<style>
+.moloni-panel{max-width:1250px;margin:28px auto;padding:28px;background:#fff;border:1px solid #dce5ed;border-radius:12px;color:#273442}.moloni-panel h1{font-size:26px;margin:0 0 12px}.moloni-panel .notice{padding:14px;background:#eef6fc;margin:16px 0;border-radius:6px}.moloni-panel .error{background:#fff0ed}.moloni-panel form{display:inline-block;margin:5px 8px 5px 0}.moloni-panel button,.moloni-panel .link{padding:10px 16px;border:0;border-radius:5px;background:#0088dd;color:white;cursor:pointer}.moloni-panel button:hover{background:#273442}.moloni-panel table{width:100%;border-collapse:collapse}.moloni-panel th,.moloni-panel td{padding:12px;border-bottom:1px solid #e4ebf1;text-align:left;vertical-align:top}.moloni-panel .scroll{overflow:auto}.moloni-panel code{white-space:normal}.moloni-panel small{display:block;color:#657588}
+</style>
+<main class="moloni-panel">
+<p><a href="list.php">&larr; Encomendas</a></p>
+<h1>Integra&ccedil;&atilde;o Moloni</h1>
+<p>Notas de encomenda em rascunho ap&oacute;s confirma&ccedil;&atilde;o do pagamento. O processamento &eacute; executado pela tarefa agendada.</p>
+<?php if($error){?><div class="notice error"><?php echo moloni_bo_h($error);?></div><?php } ?>
+<?php if($message || isset($_GET['connected'])){?><div class="notice"><?php echo moloni_bo_h($message?$message:'Conta autorizada. Conferir empresa e configuracoes antes de ativar.');?></div><?php } ?>
+<div class="notice">
+<strong>Envio: <?php echo !empty($config['enabled'])?'ativado na configura&ccedil;&atilde;o':'desligado';?></strong>
+<small>Tabelas: <?php echo $installed?'instaladas':'por instalar';?> &middot; Conta: <?php echo $connected?'autoriza&ccedil;&atilde;o guardada':'por autorizar';?></small>
+<?php if($config){foreach(moloni_2repair_errors($config) as $issue){?><div><?php echo moloni_bo_h($issue);?></div><?php }} ?>
+</div>
+<?php if(!$installed){?><form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><button name="action" value="install">Instalar tabelas da integra&ccedil;&atilde;o</button></form><?php }else{ ?>
+<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><button name="action" value="connect">Autorizar / voltar a ligar ao Moloni</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><input type="hidden" name="action" value="lookup"><select name="endpoint"><option value="companies/getAll">Empresas</option><option value="countries/getAll">Pa&iacute;ses</option><option value="documentSets/getAll">S&eacute;ries</option><option value="taxes/getAll">Impostos</option><option value="paymentMethods/getAll">Pagamentos</option><option value="maturityDates/getAll">Prazos de pagamento</option><option value="measurementUnits/getAll">Unidades</option><option value="productCategories/getAll">Fam&iacute;lias de artigos</option></select> <button>Consultar IDs Moloni</button></form>
+<?php } ?>
+<?php if($lookup){?><h2>Identificadores para configura&ccedil;&atilde;o</h2><table><tr><th>ID</th><th>Designa&ccedil;&atilde;o</th><th>Tipo</th><th>Valor</th></tr><?php foreach($lookup as $row){?><tr><?php foreach($row as $value){?><td><?php echo moloni_bo_h($value);?></td><?php }?></tr><?php }?></table><?php } ?>
+<h2>Acompanhamento das encomendas</h2>
+<div class="scroll"><table><thead><tr><th>Encomenda</th><th>Estado</th><th>Documento Moloni</th><th>Tentativas</th><th>Informa&ccedil;&atilde;o</th><th>A&ccedil;&atilde;o</th></tr></thead><tbody>
+<?php $labels=array('pending'=>'Pendente','retry'=>'A repetir','sending'=>'A aguardar confirma&ccedil;&atilde;o','uncertain'=>'Envio por confirmar','review'=>'Requer confer&ecirc;ncia','done'=>'Integrada'); foreach($jobs as $job){?>
+<tr><td><a href="edita.php?ID=<?php echo (int)$job['order_id'];?>"><?php echo (int)$job['order_id'];?></a></td><td><?php echo isset($labels[$job['status']])?$labels[$job['status']]:moloni_bo_h($job['status']);?></td><td><?php echo (int)$job['document_id']?(int)$job['document_id']:'&mdash;';?><small><?php echo moloni_bo_h($job['reference']);?></small></td><td><?php echo (int)$job['attempts'];?></td><td><?php echo moloni_bo_h($job['last_error']);?><small><?php echo moloni_bo_h($job['updated_at']);?></small></td><td><?php if(!$job['document_id'] && $job['status']!=='done'){?><form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><input type="hidden" name="order_id" value="<?php echo (int)$job['order_id'];?>"><button name="action" value="retry">Verificar novamente</button></form><?php }?></td></tr>
+<?php } if(!$jobs){?><tr><td colspan="6">Ainda n&atilde;o existem encomendas processadas. Conferir configura&ccedil;&atilde;o, autoriza&ccedil;&atilde;o e tarefa agendada.</td></tr><?php } ?>
+</tbody></table></div>
+<?php if($installed){?><p><?php if($page>1){?><a href="?p=<?php echo $page-1;?>">Anterior</a> &middot; <?php }?><a href="?p=<?php echo $page+1;?>">Seguinte</a></p><?php } ?>
+<p><small>Um envio sem confirma&ccedil;&atilde;o &eacute; pesquisado no Moloni antes de qualquer outra a&ccedil;&atilde;o. N&atilde;o repetir documentos manualmente sem conferir a refer&ecirc;ncia.</small></p>
+</main>
+<?php include '../layout/bottom.inc.php'; ?>
