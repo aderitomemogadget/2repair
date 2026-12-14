@@ -97,5 +97,5 @@ if(!defined('PROJETO')) define('PROJETO', 'Repair');
 
 // Layout RMA: camada exclusivamente visual; versao anterior em propostas/rmas/backup.
 echo '<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.css?v=20261214-3" onload="window.rmaLayoutBoot.stylesReady()" onerror="window.rmaLayoutBoot.failed()">
-<script src="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.js?v=20261214-3" onerror="window.rmaLayoutBoot.failed()" defer></script>';
+<link rel="stylesheet" href="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.css?v=20261214-4" onload="window.rmaLayoutBoot.stylesReady()" onerror="window.rmaLayoutBoot.failed()">
+<script src="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.js?v=20261214-4" onerror="window.rmaLayoutBoot.failed()" defer></script>';

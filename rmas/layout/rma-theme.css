@@ -126,6 +126,24 @@ body.rma-ui table[data-rma-filters] input:not([type=checkbox]),body.rma-ui table
 body.rma-ui table[data-rma-filters] .chosen-container,body.rma-ui table[data-rma-filters] .chzn-container{width:100%!important;max-width:100%}
 body.rma-ui [data-rma-caption]{display:table-caption;text-align:left;font-size:15px;line-height:1.5;font-weight:650;color:#2b4157;padding:18px 20px;background:#fff;border-bottom:1px solid var(--rma-line);caption-side:top}
 body.rma-ui table[data-rma-filters]>caption{display:block;padding:0 0 12px;font-size:14px}
+/* Filtros: as datas partilham duas colunas, sem invadir Pagamento. */
+body.rma-ui [data-rma-filter-wrap]{padding:0!important;border:0!important;background:transparent!important}
+body.rma-ui table[data-rma-filters]{padding:18px 20px 20px}
+body.rma-ui table[data-rma-filters]>tbody>tr{gap:16px;margin-top:18px;align-items:start}
+body.rma-ui table[data-rma-filters]>tbody>tr:has(>[data-rma-filter-empty]:only-child){display:none}
+body.rma-ui table[data-rma-filters]>tbody>tr>[data-rma-filter-empty]{display:none}
+body.rma-ui table[data-rma-filters]>tbody>tr[data-rma-filter-dates-row]{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.rma-ui table[data-rma-filters] td[data-rma-filter-dates]{grid-column:span 2}
+body.rma-ui td[data-rma-filter-dates]>table{width:100%;table-layout:fixed}
+body.rma-ui td[data-rma-filter-dates]>table>tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.rma-ui td[data-rma-filter-dates]>table>tbody>tr>td{display:block;min-width:0;padding:0;text-align:left}
+body.rma-ui td[data-rma-filter-dates] b{display:inline-block;font-size:11px;margin-bottom:7px;color:#6d8093}
+body.rma-ui table[data-rma-filters] input[type=date]{min-width:0;min-height:38px}
+body.rma-ui table[data-rma-filters] td[data-rma-filter-action]{grid-column:1;align-self:end}
+body.rma-ui table[data-rma-filters] td[data-rma-filter-action]~td[data-rma-filter-action]{grid-column:auto}
+body.rma-ui table[data-rma-filters] td[data-rma-filter-action] a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-right:6px;border:1px solid var(--rma-line);border-radius:7px}
+body.rma-ui table[data-rma-filters] td[data-rma-filter-action] img{width:26px;height:26px;object-fit:contain;vertical-align:middle!important}
+@media(max-width:1600px){body.rma-ui table[data-rma-filters]>tbody>tr[data-rma-filter-dates-row]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Ficha: permanece um unico formulario, com os separadores e seletores originais. */
 body.rma-ui[data-rma-detail] .new_quadros{padding:0!important;background:transparent!important;border:0!important;box-shadow:none}
 body.rma-ui[data-rma-detail] .new_quadros>tbody>tr>td{padding:0}

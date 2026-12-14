@@ -37,3 +37,9 @@ Para esta correção basta atualizar `rmas/layout/header.inc.php` e `rmas/layout
 As paginas `pagina_trata.php` dos modulos RMA, quando apresentam o cabecalho RMA sem menu lateral, recebem um estilo de confirmacao dedicado: cabecalho claro e cartoes de mensagem/impressao alinhados, com largura maxima de 720 px. A mensagem, o botao OK e as opcoes de uma/duas folhas mantem os destinos e eventos originais. Nao foi alterado `pagina_trata.php` nem o processamento da gravacao.
 
 Verificacao local com o HTML produzido pela funcao original `show_box_RMA`, dados ficticios e sem executar o processamento do pedido: os dois cartoes ficaram com a mesma largura/alinhamento e os tres eventos dos botoes mantiveram-se. Atualizar os tres ficheiros do tema/cabecalho por FTP. Backups desta fase: `propostas/rmas/backup/*.before-result-layout`.
+
+## Espacamentos dos filtros da listagem
+
+O tema identifica a celula das datas e as celulas vazias sem alterar campos ou eventos. As datas ocupam duas colunas, com intervalo proprio; os filtros passam a mais linhas quando a largura diminui. Foram removidos o contorno preto e os espacadores vazios do painel antigo, e uniformizadas as margens e as acoes de pesquisa/CSV.
+
+Verificado em pre-visualizacao local com dados ficticios, incluindo largura de 1669 px e ecra estreito de 390 px: datas sem sobreposicao com Pagamento e sem deslocacao horizontal da pagina. Sintaxe PHP/JavaScript validada. Atualizar header.inc.php, rma-theme.css e rma-theme.js; cache do tema 20261214-4.

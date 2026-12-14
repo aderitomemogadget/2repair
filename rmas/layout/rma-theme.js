@@ -138,7 +138,19 @@
             } });
         }
         var filter = document.querySelector('input[name="f_tracking"]');
-        if (filter) { var table = filter.closest('table'); mark(table, 'filters'); caption(table, 'Pesquisar assistências'); }
+        if (filter) {
+            var table = filter.closest('table'); mark(table, 'filters'); caption(table, 'Pesquisar assistências');
+            mark(table.parentElement, 'filter-wrap');
+            Array.prototype.forEach.call(table.rows, function (row) {
+                if (row.closest('table') !== table) return;
+                if (row.querySelector('input[name="f_data1"]')) mark(row, 'filter-dates-row');
+                Array.prototype.forEach.call(row.cells, function (cell) {
+                    if (!cell.textContent.trim() && !cell.querySelector('input,select,textarea,a,img,button')) mark(cell, 'filter-empty');
+                    if (cell.querySelector('input[name="f_data1"]')) mark(cell, 'filter-dates');
+                    if (cell.querySelector('a[onclick]') && !cell.querySelector('input,select,textarea')) mark(cell, 'filter-action');
+                });
+            });
+        }
         all('[data-rma-tools-cell] table').forEach(function (table) {
             if (table.querySelector('input[type="button"], input[type="submit"]')) mark(table, 'tools');
         });
