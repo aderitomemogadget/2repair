@@ -125,6 +125,7 @@
 							else{
 								$('#tabela-reparacao tr').eq(value + 1).remove();
 								reordenaLinhasTabela();
+								actualizaTotais();
 							}
 						}
 						function adicionaLinha() {
