@@ -1694,6 +1694,7 @@ function showMyOrdersPlataforma($dados)
 							    <td align="left" width="120" style="border-top:#ccc 1px solid"><i class="fas fa-truck"></i> Tracking:</td>
 							    <td align="left" style="border-top:#ccc 1px solid">
 							       <?php
+/* BACKUP NACEX: ligacao anterior escolhida pelo codigo postal.
 									$ctt_link = 'https://www.ctt.pt/particulares/encomendas/acompanhar.html';
 									$gls_link = 'https://gls-group.eu/PT/pt/seguimento-encomendas';
 
@@ -1711,6 +1712,8 @@ function showMyOrdersPlataforma($dados)
 									        echo '<div><i>Ainda não temos código de tracking disponível.</i></div>';
 									    }
 									}
+*/
+									echo expedicao_tracking_html(array('Metodo_envio'=>$Metodo_expedicao,'Tracking_code'=>$tracking_code,'IDGuia'=>$m_guia));
 									?>
 							    </td>
 							</tr>

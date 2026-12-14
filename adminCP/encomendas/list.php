@@ -50,7 +50,12 @@
 	{
 		$x_id = $_GET['x_id'];
 
-		if(isset($_GET['notify']) && $_GET['notify']==2)
+		// BACKUP: o reenvio antigo da expedicao tentava SMTP diretamente.
+		if(isset($_GET['notify']) && $_GET['notify']==2 && expedicao_legacy_aviso($x_id))
+		{
+			// Aviso em fila: nao alterar o estado da encomenda nem executar o envio antigo.
+		}
+		elseif(isset($_GET['notify']) && $_GET['notify']==2)
 		{
 			$rs=new DataObj;
 			$sql = "SELECT * FROM encomendas WHERE ID = '$x_id'";
@@ -178,8 +183,11 @@
 			$rs3=new DataObj;
 
 
-			if($x_estado=='7' || $x_estado=='16') $sql='UPDATE encomendas SET Estado="'.$x_estado.'", IDGuia="'.$_GET['x_guia'].'", Data_Limite="'.date('Y-m-d H:i:s').'", Data_expedicao="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
-			else $sql='UPDATE encomendas SET Estado="'.$x_estado.'", IDGuia="'.$_GET['x_guia'].'", Data_Limite="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
+// BACKUP NACEX: if($x_estado=='7' || $x_estado=='16') $sql='UPDATE encomendas SET Estado="'.$x_estado.'", IDGuia="'.$_GET['x_guia'].'", Data_Limite="'.date('Y-m-d H:i:s').'", Data_expedicao="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
+			if($x_estado=='16') $sql='UPDATE encomendas SET Estado="'.$x_estado.'", Data_Limite="'.date('Y-m-d H:i:s').'", Data_expedicao="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
+// BACKUP NACEX: else $sql='UPDATE encomendas SET Estado="'.$x_estado.'", IDGuia="'.$_GET['x_guia'].'", Data_Limite="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
+			else $sql='UPDATE encomendas SET Estado="'.$x_estado.'", Data_Limite="'.date('Y-m-d H:i:s').'" WHERE ID = "'.$x_id.'"';
+			if(isset($_GET['x_guia']) && trim($_GET['x_guia'])!=='') expedicao_guardar_tracking($x_id,$_GET['x_guia']);
 
 			$res = Runquery($db_link,$DB_name,$sql);
 			if(!$res) echo db_error($db_link).$sql."<br>";
@@ -190,7 +198,8 @@
 			atualizar_pagamento_estado_encomenda($x_id, $x_estado);
 
 			$enc_state = estado_encomenda($x_estado, $GLOBALS['admin_lang']);
-			$notify = $enc_state['envia_mail'];
+			// BACKUP NACEX: $notify = $enc_state['envia_mail'];
+			$notify = ((int)$x_estado===16 ? 0 : $enc_state['envia_mail']); // Expedicao usa a fila de avisos.
 
 
 			$sql="Select * from encomendas_produtos WHERE ID_PAI=$x_id And Apagar = 0 And Estado!=8";
@@ -284,6 +293,7 @@
 	<tr>
 		<td valign="top" align="left"><? ;
 			include "../layout/menus.inc.php";
+			if(!empty($GLOBALS['expedicao_aviso_bo'])) echo '<p>'.expedicao_h($GLOBALS['expedicao_aviso_bo']).' <a href="nacex.php">Gerir avisos</a></p>';
 
 
 			if(isset($_POST["env_email"])){envia_email();}
@@ -297,7 +307,7 @@
 			?>
 	            <form action="list.php" method="post" name="lista_paginas" onSubmit="return checkFields()"><?
 
-				echo '<p><a href="moloni.php" class="btn btn-primary">Integra&ccedil;&atilde;o Moloni</a></p>';
+				echo '<p><a href="moloni.php" class="btn btn-primary">Integra&ccedil;&atilde;o Moloni</a> <a href="nacex.php" class="btn btn-primary">NACEX / Tracking / Avisos</a></p>';
 				show_page_tools(filter);
 				if($reg || $pesq==1) show_content_list($reg);
 				else show_content_list();

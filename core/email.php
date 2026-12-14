@@ -70,6 +70,12 @@ function email_registar_erro($erro)
 function send_email($xmail='', $xassunto='', $xmsg='', $xheaders='', $xtype=1, $attach=array())
 {
     $GLOBALS['email_ultimo_erro'] = '';
+    // NACEX/avisos: manter envio central suspenso enquanto o SMTP nao for validado.
+    require_once __DIR__.'/expedicoes.php';
+    if (!expedicoes_emails_ativos()) {
+        $GLOBALS['email_ultimo_erro'] = 'Envio de emails desligado na configuracao de expedicoes.';
+        return false;
+    }
     $destinatarios = array_unique(array_filter(array_map('trim', explode(',', (string)$xmail)), 'strlen'));
     if (!$destinatarios) return email_registar_erro('Destinatario vazio.');
     $enviado = true;
@@ -98,6 +104,8 @@ function email_background($xmail, $xassunto, $message, $headers='', $xtype=1, $S
 
 function email_standard($xmail="",$xassunto="",$xmsg="",$xheaders="",$xtype=1)
 {
+    require_once __DIR__.'/expedicoes.php';
+    if (!expedicoes_emails_ativos()) return false;
 	global $default_folder,$email_sender;
 	if($xmail)
 	{
@@ -121,6 +129,12 @@ function email_standard($xmail="",$xassunto="",$xmsg="",$xheaders="",$xtype=1)
 }
 function send_phpmailer_v2($to, $subject, $message, $headers='', $xtype=1, $attach=array())
 {
+    // Impedir tambem chamadas diretas antigas de contornar o bloqueio central.
+    require_once __DIR__.'/expedicoes.php';
+    if (!expedicoes_emails_ativos()) {
+        $GLOBALS['email_ultimo_erro'] = 'Envio de emails desligado na configuracao de expedicoes.';
+        return false;
+    }
     $config = email_smtp_configuracao();
     try {
         if ($config['host'] === '' || $config['username'] === '' || $config['password'] === ''
@@ -341,6 +355,8 @@ END:VCALENDAR';
 
 function sendgrid_email($xmail, $xassunto, $message, $headers, $xtype=1, $SMTP_Email='', $attach=array())
 {
+    require_once __DIR__.'/expedicoes.php';
+    if (!expedicoes_emails_ativos()) return false;
 	$url = 'https://api.sendgrid.com/';
 	$user = 'yyyy';
 	$pass = 'xxxx';

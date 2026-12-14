@@ -74,15 +74,15 @@ include '../layout/header.inc.php';
 include '../layout/body.inc.php';
 ?>
 <style>
-.moloni-panel{max-width:1250px;margin:28px auto;padding:28px;background:#fff;border:1px solid #dce5ed;border-radius:12px;color:#273442}.moloni-panel h1{font-size:26px;margin:0 0 12px}.moloni-panel .notice{padding:14px;background:#eef6fc;margin:16px 0;border-radius:6px}.moloni-panel .error{background:#fff0ed}.moloni-panel form{display:inline-block;margin:5px 8px 5px 0}.moloni-panel button,.moloni-panel .link{padding:10px 16px;border:0;border-radius:5px;background:#0088dd;color:white;cursor:pointer}.moloni-panel button:hover{background:#273442}.moloni-panel table{width:100%;border-collapse:collapse}.moloni-panel th,.moloni-panel td{padding:12px;border-bottom:1px solid #e4ebf1;text-align:left;vertical-align:top}.moloni-panel .scroll{overflow:auto}.moloni-panel code{white-space:normal}.moloni-panel small{display:block;color:#657588}
+.moloni-panel{max-width:1250px;margin:28px auto;padding:28px;background:#fff;border:1px solid #dce5ed;border-radius:12px;color:#273442;font-size:14px;line-height:1.55}.moloni-panel h1{font-size:26px;margin:0 0 12px}.moloni-panel h2{font-size:20px;margin:26px 0 14px}.moloni-panel .moloni-notice{position:static;float:none;display:block;width:auto;box-sizing:border-box;padding:14px;background:#eef6fc;margin:16px 0;border-radius:6px}.moloni-panel .moloni-notice-error{background:#fff0ed}.moloni-panel button,.moloni-panel select{font-size:14px}.moloni-panel form{display:inline-block;margin:5px 8px 5px 0}.moloni-panel button,.moloni-panel .link{padding:10px 16px;border:0;border-radius:5px;background:#0088dd;color:white;cursor:pointer}.moloni-panel button:hover{background:#273442}.moloni-panel table{width:100%;border-collapse:collapse}.moloni-panel th,.moloni-panel td{padding:12px;border-bottom:1px solid #e4ebf1;text-align:left;vertical-align:top}.moloni-panel .scroll{overflow:auto}.moloni-panel code{white-space:normal}.moloni-panel small{display:block;color:#657588}
 </style>
 <main class="moloni-panel">
 <p><a href="list.php">&larr; Encomendas</a></p>
 <h1>Integra&ccedil;&atilde;o Moloni</h1>
 <p>Notas de encomenda em rascunho ap&oacute;s confirma&ccedil;&atilde;o do pagamento. O processamento &eacute; executado pela tarefa agendada.</p>
-<?php if($error){?><div class="notice error"><?php echo moloni_bo_h($error);?></div><?php } ?>
-<?php if($message || isset($_GET['connected'])){?><div class="notice"><?php echo moloni_bo_h($message?$message:'Conta autorizada. Conferir empresa e configuracoes antes de ativar.');?></div><?php } ?>
-<div class="notice">
+<?php if($error){?><div class="moloni-notice moloni-notice-error"><?php echo moloni_bo_h($error);?></div><?php } ?>
+<?php if($message || isset($_GET['connected'])){?><div class="moloni-notice"><?php echo moloni_bo_h($message?$message:'Conta autorizada. Conferir empresa e configuracoes antes de ativar.');?></div><?php } ?>
+<div class="moloni-notice">
 <strong>Envio: <?php echo !empty($config['enabled'])?'ativado na configura&ccedil;&atilde;o':'desligado';?></strong>
 <small>Tabelas: <?php echo $installed?'instaladas':'por instalar';?> &middot; Conta: <?php echo $connected?'autoriza&ccedil;&atilde;o guardada':'por autorizar';?></small>
 <?php if($config){foreach(moloni_2repair_errors($config) as $issue){?><div><?php echo moloni_bo_h($issue);?></div><?php }} ?>

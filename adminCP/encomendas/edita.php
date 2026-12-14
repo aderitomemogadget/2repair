@@ -999,6 +999,7 @@
 			$Data_entrega=$rs->db_data["Data_entrega"];
 			$Estado=$rs->db_data["Estado"];
 			$m_guia=$rs->db_data["IDGuia"];
+		$tracking_code=$rs->db_data["Tracking_code"];
 			$Encomenda_Paga = $rs->db_data["Encomenda_Paga"];
 			$enc_Fatura = $rs->db_data["enc_Fatura"];
 			$Encomenda_Status = $rs->db_data["Encomenda_Status"];
@@ -1485,7 +1486,7 @@ function send_pagamento()
                                 </tr>
                                 <tr>
                                      <td align="left" width="120" style="border-top:#ccc 1px solid"><i class="fas fa-truck"></i> Tracking:</td>
-                                    <td align="left" style="border-top:#ccc 1px solid"><?=$m_guia?></td>
+                                    <td align="left" style="border-top:#ccc 1px solid"><?php /* BACKUP NACEX: echo $m_guia; */ echo expedicao_tracking_html(array('Metodo_envio'=>$Metodo_expedicao,'IDGuia'=>$m_guia,'Tracking_code'=>$tracking_code)); ?> <a href="nacex.php?order_id=<?php echo (int)$ID;?>">Gerir envio</a></td>
                                 </tr>
                                 <tr>
                                 <tr>

@@ -51,6 +51,7 @@ require_once $path.'linguas.php';
 require_once $path.'gd.php';
 require_once $path.'cookies.php';
 require_once $path.'email.php';
+require_once $path.'expedicoes.php';
 require_once $path.'forms.php';
 require_once $path.'componentes.php';
 require_once $path.'rma.php';

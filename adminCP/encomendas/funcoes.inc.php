@@ -409,6 +409,7 @@ function show_content_list($reg='', $limit='')
 			$PHC 				= $rs->db_data["importado_phc"];
 			$ValorDesconto		= $rs->db_data["ValorDesconto"];
 			$IDGuia		=''; $IDGuia = $rs->db_data["IDGuia"];
+		$IDGuia=expedicao_codigo($rs->db_data['Tracking_code'])!==''?$rs->db_data['Tracking_code']:$IDGuia;
 			$Estado = $rs->db_data["Estado"];
 			$Lingua = $rs->db_data["Lingua"];
 			$enc_Fatura = $rs->db_data["enc_Fatura"];
@@ -575,6 +576,7 @@ function show_content_list_tasks($reg=null, $limit='')
 			$PHC 				= $rs->db_data["importado_phc"];
 			$ValorDesconto		= $rs->db_data["ValorDesconto"];
 			$IDGuia		=''; $IDGuia = $rs->db_data["IDGuia"];
+		$IDGuia=expedicao_codigo($rs->db_data['Tracking_code'])!==''?$rs->db_data['Tracking_code']:$IDGuia;
 			$Estado = $rs->db_data["Estado"];
 			$Lingua = $rs->db_data["Lingua"];
 			$enc_Fatura = $rs->db_data["enc_Fatura"];
@@ -804,6 +806,8 @@ function show_paginacao_bk($total,$qtd)
 
 function show_notify_area()
 {
+	if(!empty($GLOBALS['x_id']) && expedicao_legacy_aviso($GLOBALS['x_id'])) { echo '<p>'.expedicao_h($GLOBALS['expedicao_aviso_bo']).' <a href="nacex.php">Gerir avisos</a></p>'; return; }
+	// BACKUP: o editor generico anterior continua abaixo para os restantes estados.
 	global $x_id,$x_estado,$x_guia;
 
 	$x_estado = ((isset($_GET['x_estado']) && $_GET['x_estado']) ? $_GET['x_estado'] : 0);
@@ -842,6 +846,7 @@ function show_notify_area()
 		$Username=$rs->db_data["enc_Email"];
 		$email_cliente=$rs->db_data["email_cliente"];
 		$IDGuia=$rs->db_data["IDGuia"];
+		$IDGuia=expedicao_codigo($rs->db_data['Tracking_code'])!==''?$rs->db_data['Tracking_code']:$IDGuia;
 		$Telefone = $rs->db_data['enc_Telefone'];
 		$enc_Fatura = $rs->db_data['enc_Fatura'];
 		if(!$Contacto) $Contacto="N/A";
@@ -1016,6 +1021,8 @@ function submete_ficheiro($file_name, $nome_ficheiro_old='', $enc_id=0)
 
 function envia_email()
 {
+	if(!empty($_POST['ID']) && expedicao_legacy_aviso((int)$_POST['ID'])) { echo '<p>'.expedicao_h($GLOBALS['expedicao_aviso_bo']).' <a href="nacex.php">Gerir avisos</a></p>'; return; }
+	// BACKUP: envio generico anterior preservado para mensagens nao relacionadas com expedicao.
 	global $Default_SMTP_Email;
 	global $DB_host,$DB_user,$DB_pass,$DB_name;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);

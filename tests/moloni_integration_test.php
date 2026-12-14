@@ -132,6 +132,26 @@ verify($x->process($s->jobs[100])==='review' && !$a->payloads,'Documento existen
 $reflection=new ReflectionClass('Moloni2RepairStore');$rawStore=$reflection->newInstanceWithoutConstructor();
 verify($rawStore->quote("a' OR 1=1 --") === 'CONVERT(0x'.bin2hex("a' OR 1=1 --").' USING utf8)','Literais SQL independentes dos escapes antigos');
 
+// Regressao da deteccao inicial: SHOW TABLES LIKE nao aceita CONVERT(...).
+class MoloniInstallationTestStore extends Moloni2RepairStore {
+    public $count=0;
+    public $query='';
+    public function __construct() {}
+    public function one($sql) {
+        $this->query=$sql;
+        return array('installed_tables'=>$this->count);
+    }
+}
+$installation=new MoloniInstallationTestStore;
+verify(!$installation->installed(),'Sem tabelas deve permitir instalar');
+verify(strpos($installation->query,'SELECT COUNT(*) AS installed_tables FROM information_schema.tables')===0,'Consultar metadados com SELECT');
+verify(strpos($installation->query,'table_schema=DATABASE()')!==false,'Consultar apenas a BD atual');
+foreach(array('moloni_2repair_meta','moloni_2repair_jobs','moloni_2repair_entities') as $table) {
+    verify(strpos($installation->query,bin2hex($table))!==false,'Conferir todas as tabelas da integracao');
+}
+$installation->count=2;verify(!$installation->installed(),'Instalacao parcial permite completar instalacao');
+$installation->count=3;verify($installation->installed(),'Tres tabelas indicam instalacao completa');
+
 // Renovacao OAuth com transporte ficticio; nenhum pedido real.
 $s=new MoloniTestStore;$c=fixture();$c=$c[0];
 $s->meta('oauth:'.sha1($c['developer_id']),array('refresh_token'=>'old-refresh','access_token'=>'old-access','expires_at'=>0));

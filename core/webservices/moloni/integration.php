@@ -81,8 +81,15 @@ class Moloni2RepairStore
     }
     public function installed()
     {
-        $r = $this->one('SHOW TABLES LIKE '.$this->quote('moloni_2repair_jobs'));
-        return (bool)$r;
+        // BACKUP: SHOW TABLES LIKE nao aceita a expressao CONVERT usada por quote().
+        // $r = $this->one('SHOW TABLES LIKE '.$this->quote('moloni_2repair_jobs'));
+        // return (bool)$r;
+        $names=array('moloni_2repair_meta','moloni_2repair_jobs','moloni_2repair_entities');
+        $quoted=array();
+        foreach($names as $name) $quoted[]=$this->quote($name);
+        $r=$this->one('SELECT COUNT(*) AS installed_tables FROM information_schema.tables'
+            .' WHERE table_schema=DATABASE() AND table_name IN ('.implode(',',$quoted).')');
+        return $r && (int)$r['installed_tables']===count($names);
     }
     public function install()
     {

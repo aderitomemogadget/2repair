@@ -7115,6 +7115,8 @@ function showInfoEncomenda($enc_id,$width='100%',$external=0,$extramsg="")
 		$Metodo_expedicao=$rs->db_data["Metodo_envio"];
 		$enc_pagamento_dados=$rs->db_data["enc_pagamento_dados"];
 		$IDGuia=$rs->db_data["IDGuia"];
+		$tracking_envio=expedicao_info($rs->db_data);
+		$tracking_envio_html=expedicao_tracking_html($rs->db_data);
 		$Obs=$rs->db_data["Obs"];
 		$Pais=$rs->db_data["enc_Pais"];
 		$PaisEntrega=$rs->db_data["enc_Pais_ent"];
@@ -7131,11 +7133,17 @@ function showInfoEncomenda($enc_id,$width='100%',$external=0,$extramsg="")
 
 
 		$messagebody .= '</tr>';
+/* BACKUP NACEX: apresentacao anterior apenas de IDGuia.
 		if($IDGuia!='')
 		{
 			$messagebody .= '<tr style="border:1px solid #d6d5d5;">';
 			$messagebody .= '<td style="font-size:12px;font-weight:bold;padding:10px;background:#e7e7e7;" colspan="2">TRAKING NUMBER: '.$IDGuia.'</td>';
 			$messagebody .= '</tr>';
+		}
+*/
+		if($tracking_envio['tracking']!=='')
+		{
+			$messagebody .= '<tr><td colspan="2" style="padding:10px;background:#eef5fb">'.$tracking_envio_html.'</td></tr>';
 		}
 		$messagebody .= '<tr style="border:1px solid #d6d5d5;">';
 		$messagebody .= '<td style="font-size:12px;font-weight:bold;padding:10px;background:#e7e7e7;" colspan="2">Encomenda efetuada: '.date('Y-m-d',strtotime($Data_Criacao)).'</td>';
@@ -7956,6 +7964,7 @@ function atualizar_pagamento_estado_encomenda($id_enc, $estado)
 {
 	$id_enc=intval($id_enc); $estado=intval($estado);
 	if($id_enc <= 0 || $estado <= 0) return false;
+	if(function_exists('expedicao_registar_estado')) expedicao_registar_estado($id_enc,$estado);
 	if(in_array($estado,array(19,22,23,24,25,26),true)) return update_encomendas_nao_paga($id_enc);
 	// Devolucoes/RMA nao confirmam um novo pagamento nem libertam stock por si.
 	if(in_array($estado,array(18,20,21),true)) return true;
