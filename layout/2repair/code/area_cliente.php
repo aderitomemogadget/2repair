@@ -2299,9 +2299,11 @@ function personal_footer()
 
                                 <div class="footer-contacts"><a href="tel:+351919156956">+351 919156956</a><small>Chamada para rede móvel nacional</small><a href="mailto:info@2repair.pt">info@2repair.pt</a></div>
                                 <div class="social-icons social-icons-colored">
-                                    <a href="https://www.facebook.com/stagexito.pt" aria-label="Facebook da 2Repair" class="social-icon social-facebook w-icon-facebook"></a>
+                                    <a href="https://www.facebook.com/share/1AGKiGoVaQ/?mibextid=wwXIfr" aria-label="Facebook da 2Repair" class="social-icon social-facebook w-icon-facebook"></a>
+                                    <?php /* Redes sociais ocultas no rodape:
                                     <a href="https://www.instagram.com/stagexito/" aria-label="Instagram da 2Repair" class="social-icon social-instagram w-icon-instagram"></a>
                                     <a href="https://www.linkedin.com/company/stagexito/about/" aria-label="LinkedIn da 2Repair" class="social-icon social-linkedin"><i class="fab fa-linkedin"></i></a>
+                                    */ ?>
                                 </div>
                             </div>
                         </div>
