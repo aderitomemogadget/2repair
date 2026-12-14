@@ -263,6 +263,7 @@ function show_menu_login4()
 }
 function show_menu_login2($tp=0)
 {
+    echo '<div class="login-popup-card"><div class="login-popup-brand"><img src="'.htmlspecialchars(push_confs('LOGOTIPO_PRINCIPAL'), ENT_QUOTES, 'UTF-8').'" alt="2Repair" width="145" /></div><div class="login-popup-body">';
     /*-------------- Begin Social Network Login -----------*/
     global $DB_host,$DB_user,$DB_pass,$DB_name;
     $db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -323,32 +324,37 @@ function show_menu_login2($tp=0)
     }
     else
     {?>
-        <div id="login_frm" class="loginbox" style="width: 470px;">
-            <a href="<?=seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?registar=1'; ?>" class="link-register"><?=getLinguas('key_user_notregistadomsg',$GLOBALS['site_lang']); ?></a>
-            <br> <br>
+        <div id="login_frm" class="loginbox login-popup-form">
+            <h2 class="login-popup-title">Entrar na sua conta</h2>
+            <p class="login-popup-intro">Aceda às suas encomendas e reparações.</p>
+
             <form action="<?=seo('pages.php?page_id='.$GLOBALS['registo_page_id']) ?>" method="post" target="_top" name="login_form" id="login_form" onsubmit="return validarLogin('mobile');">
                 <input type="hidden" name="login" value="1"/> <input type="hidden" name="submit1" value="1"/>
                 <input type="hidden" name="redirect" value="<?php if(isset($_GET['redir']) && $_GET['redir'] !='' && $_GET['redir'] !='undefined') {echo urlencode($_GET['redir']); } ?>"/>
 				<input type="hidden" name="referer" value="<?php if(isset($_GET['redir']) && $_GET['redir'] !='' && $_GET['redir'] !='undefined') {echo urlencode($_GET['redir']); } ?>">
                 <div class="form-group">
-                    <input id="popm_email_mobile" class="form-control" type="text" name="m_email" value="" placeholder="<?=getLinguas('key_email',$GLOBALS['site_lang']); ?>*" autocomplete="off"/>
+                    <label for="popm_email_mobile">Email <span aria-hidden="true">*</span></label>
+                    <input id="popm_email_mobile" class="form-control" type="email" name="m_email" value="" placeholder="O seu email" autocomplete="username" required />
                 </div>
                 <div class="form-group">
-                    <input id="popm_password_mobile" class="form-control" type="password" name="m_password" value="" placeholder="<?=getLinguas('key_password',$GLOBALS['site_lang']); ?>*" autocomplete="off"/>
+                    <label for="popm_password_mobile">Palavra-passe <span aria-hidden="true">*</span></label>
+                    <input id="popm_password_mobile" class="form-control" type="password" name="m_password" value="" placeholder="A sua palavra-passe" autocomplete="current-password" required />
                 </div>
-                <div class="floatright" style="font-size:10px;">* <?=getLinguas('key_obrigatorio2',$GLOBALS['site_lang']); ?></div>
+                <p class="login-popup-required">* <?=getLinguas('key_obrigatorio2',$GLOBALS['site_lang']); ?></p>
                 <div class="c"></div>
-                <div class="row">
-                    <div class="col-xs-6">
-                        <input type="submit" class="button3-sub" value="OK"/>
+                <div class="login-popup-actions">
+                    <div>
+                        <input type="submit" class="button3-sub" value="Entrar"/>
                     </div>
-                    <div class="col-xs-6">
+                    <div>
                         <a href="<?=seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?recupera=1'; ?>" class="link-recuperate"><?=getLinguas('key_cliente_recuperar_pass',$GLOBALS['site_lang']); ?></a>
                     </div>
                 </div>
             </form>
+            <p class="login-popup-register">Ainda não tem conta? <a href="<?=seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?registar=1'; ?>" class="link-register">Criar conta</a></p>
         </div><?php
     }
+    echo '</div></div>';
 }
 function show_menu_login3($tp=0)
 {

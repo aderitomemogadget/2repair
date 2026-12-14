@@ -1910,10 +1910,11 @@ function ficha_p1($prods)
 		$array_ref=explode(';',$referencias);
 
 		if(count($array_ref) > 0){
-			$return .= '<div class="clear"></div><div style="padding:10px;margin-top:30px;margin-bottom:30px;display:table;box-shadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;">';
-			$return .= '<font style="font-size:16px">Outras peças do mesmo modelo: </font><br>';
+			$outras_pecas_html = '';
 
 			foreach ($array_ref as $ref) {
+				$ref = trim($ref);
+				if($ref === '') continue;
 				$ref_escaped = addslashes($ref);
 
 				$sql = "SELECT ID as idprod, Ref FROM products WHERE Ref LIKE '%$ref_escaped%';";
@@ -1943,13 +1944,17 @@ function ficha_p1($prods)
 					$prod2['u_i']=$prods2['u_imagetiq'];
 					$prod2['u_co']=$prods2['u_coretiq'];
 						
-					$return .= show_bloco_simples($prod2);		
+					$outras_pecas_html .= show_bloco_simples($prod2);
 
 					
 				}
 			}
 
-			$return .= '</div>';
+			if(trim($outras_pecas_html) !== '') {
+				$return .= '<div class="clear"></div><div style="padding:10px;margin-top:30px;margin-bottom:30px;display:table;box-shadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;">';
+				$return .= '<font style="font-size:16px">Outras peças do mesmo modelo: </font><br>';
+				$return .= $outras_pecas_html . '</div>';
+			}
 		}
 
 		$rs2->db_close();

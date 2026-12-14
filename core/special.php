@@ -1429,7 +1429,8 @@ function show_area_cliente_plataforma($class='PC')
 	$return = '';
 	if(!$rs->EOF())
 	{
-		echo '<div class="tabs" id="tabs-edit" style="width: 100%;max-width: 100%;">	';
+        echo '<section class="customer-portal"><header class="customer-portal-heading"><div><h1>Área de cliente</h1><p>Consulte os seus dados, encomendas e reparações.</p></div></header>';
+        echo '<div class="tabs" id="tabs-edit"><nav class="customer-nav" aria-label="Área de cliente">';
 		$tabs = 0;
 		while(!$rs->EOF())
 		{
@@ -1440,44 +1441,48 @@ function show_area_cliente_plataforma($class='PC')
 			$menu_tipo = $rs->db_data['TipoMenu']; // SELECT BOX BACKOFFICE 'Tipo Menu'
 			$menu_nome = $rs->db_data['URL_Nome2'];
 			$menu_url = seo($rs->db_data['URL_Link']);
-			if(isset($_GET['show_carteira']) && substr_count($menu_url,'show_carteira')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			elseif(isset($_GET['show_compras']) && substr_count($menu_url,'show_compras')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			elseif(isset($_GET['show_reparacoes']) && substr_count($menu_url,'show_reparacoes')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			elseif(isset($_GET['show_wishlist']) && substr_count($menu_url,'show_wishlist')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			elseif(isset($_GET['show_rmas']) && substr_count($menu_url,'show_rmas')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			elseif(!isset($_GET['show_carteira']) && !isset($_GET['show_compras']) && !isset($_GET['show_rmas']) && !isset($_GET['show_reparacoes']) && !isset($_GET['nova_reparacao']) && !isset($_GET['show_wishlist']) && !substr_count($menu_url,'show_wishlist') && !substr_count($menu_url,'show_compras') && !substr_count($menu_url,'nova_reparacao') && !substr_count($menu_url,'show_reparacoes') && !substr_count($menu_url,'show_carteira') && !substr_count($menu_url,'show_rmas')) echo '<div class="tab active" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
-			else echo '<div class="tab" id="tab'.$menu_id.'" onclick="window.open(\''.$menu_url.'\',\'_self\')"><div class="titulo-edit">'.$menu_nome.'</div></div>';
+            $menu_active = false;
+            if(isset($_GET['show_carteira'])) $menu_active = strpos($menu_url, 'show_carteira') !== false;
+            elseif(isset($_GET['show_compras'])) $menu_active = strpos($menu_url, 'show_compras') !== false;
+            elseif(isset($_GET['show_reparacoes']) || isset($_GET['nova_reparacao'])) $menu_active = strpos($menu_url, 'show_reparacoes') !== false;
+            elseif(isset($_GET['show_wishlist'])) $menu_active = strpos($menu_url, 'show_wishlist') !== false;
+            elseif(isset($_GET['show_rmas'])) $menu_active = strpos($menu_url, 'show_rmas') !== false;
+            else $menu_active = !preg_match('/show_carteira|show_compras|show_reparacoes|nova_reparacao|show_wishlist|show_rmas/', $menu_url);
+            echo '<a class="tab'.($menu_active ? ' active' : '').'" id="tab'.intval($menu_id).'" href="'.htmlspecialchars($menu_url, ENT_QUOTES, 'UTF-8').'"'.($menu_active ? ' aria-current="page"' : '').'><span class="titulo-edit">'.htmlspecialchars($menu_nome, ENT_QUOTES, 'UTF-8').'</span></a>';
 			$tabs = 1;
 			$rs->db_next();
 		}
 
 		//Agora vamos criar os tabs correspondentes a cada opção de menu:
-		echo '<div class="clear"></div>';
+		echo '</nav><div class="clear"></div>';
 		if(isset($tabs) && $tabs > 0)
 		{	
 
-			echo '<div class="tabs-content" style="width: 100%;">';
-			if(!isset($_GET['show_carteira']) && !isset($_GET['show_compras']) && !isset($_GET['show_rmas']) && !isset($_GET['show_wishlist']) && !isset($_GET['show_reparacoes'])&& !isset($_GET['nova_reparacao']) && !isset($_GET['show_domain']))
-				echo '<div class="tab-content active" id="tab-content1">'.showFormEditarPerfil($dados_cliente).'</div>';
-			elseif(isset($_GET['show_carteira']) && $_GET['show_carteira'] == 1)
-				echo '<div class="tab-content active" id="tab-content2">'.loadLivroEnderecos().'</div>';
-			elseif(isset($_GET['show_compras']) && $_GET['show_compras'] == 1)
-			{
-				if (isset($GLOBALS['show_area_cliente_personalizada']) && $GLOBALS['show_area_cliente_personalizada']==1)echo '<div class="tab-content active" id="tab-content3">'.showMenageOrders($dados_cliente).'</div>';
-				else echo '<div class="tab-content active" id="tab-content3">'.showMyOrdersPlataforma($dados_cliente).'</div>';
-			}
-			// elseif(isset($_GET['show_domain']) && $_GET['show_domain'] == 1)
-			// 	echo '<div class="tab-content active" id="tab-content4">'.showDomains($dados_cliente).'</div>';
-			elseif(isset($_GET['show_reparacoes']) && $_GET['show_reparacoes'] == 1)
-				echo '<div class="tab-content active" id="tab-content4">'.consultar_reparacoes().'</div>';
-			elseif(isset($_GET['nova_reparacao']) && $_GET['nova_reparacao'] == 1)
-				echo '<div class="tab-content active" id="tab-content4">'.nova_reparacao().'</div>';
-			elseif(isset($_GET['show_wishlist']) && $_GET['show_wishlist'] == 1)
-				echo '<div class="tab-content active" id="tab-content5">'.bloco_catalogo().'</div>';
+            echo '<div class="tabs-content"><div class="tab-content active customer-panel">';
+            ob_start();
+            if(!isset($_GET['show_carteira']) && !isset($_GET['show_compras']) && !isset($_GET['show_rmas']) && !isset($_GET['show_wishlist']) && !isset($_GET['show_reparacoes']) && !isset($_GET['nova_reparacao']) && !isset($_GET['show_domain']))
+                echo showFormEditarPerfil($dados_cliente);
+            elseif(isset($_GET['show_carteira']) && $_GET['show_carteira'] == 1)
+                echo loadLivroEnderecos();
+            elseif(isset($_GET['show_compras']) && $_GET['show_compras'] == 1) {
+                echo '<h2 class="customer-page-title">As minhas encomendas</h2><p class="customer-page-intro">Consulte o histórico e os detalhes das suas encomendas.</p>';
+                ob_start();
+                if(isset($GLOBALS['show_area_cliente_personalizada']) && $GLOBALS['show_area_cliente_personalizada'] == 1) echo showMenageOrders($dados_cliente);
+                else echo showMyOrdersPlataforma($dados_cliente);
+                $encomendas_html = ob_get_clean();
+                if(trim($encomendas_html) === '' && empty($_GET['id_enc'])) echo '<div class="customer-empty"><h3>Ainda não tem encomendas</h3><p>Quando fizer uma compra, poderá acompanhar aqui a sua encomenda.</p><a class="customer-primary" href="'.htmlspecialchars($GLOBALS['site_http_url'], ENT_QUOTES, 'UTF-8').'">Explorar a loja</a></div>';
+                else echo $encomendas_html;
+            }
+            elseif(isset($_GET['show_reparacoes']) && $_GET['show_reparacoes'] == 1) echo consultar_reparacoes();
+            elseif(isset($_GET['nova_reparacao']) && $_GET['nova_reparacao'] == 1) echo nova_reparacao();
+            elseif(isset($_GET['show_wishlist']) && $_GET['show_wishlist'] == 1) echo bloco_catalogo();
+            echo ob_get_clean();
+            echo '</div>';
+
 			echo '</div>';
 		}
 
-		echo '</div>';
+		echo '</div></section>';
 	}
 	$rs->db_close(1);
 }
@@ -3402,7 +3407,11 @@ function login_form($redir = 0)
             $error_message = show_alerta($error_message, 'erro');
         }
         ?>
-        <div class="titulo_d"><?php echo getLinguas('key_bem_vindo_auntentiquese',$GLOBALS['site_lang']) ?></div><?php
+        <section class="account-access" aria-labelledby="account-access-title">
+        <div class="account-access-heading">
+            <h1 id="account-access-title"><?php echo $GLOBALS['site_lang'] == 'pt' ? 'A sua conta 2Repair' : getLinguas('key_bem_vindo_auntentiquese',$GLOBALS['site_lang']); ?></h1>
+            <?php if ($GLOBALS['site_lang'] == 'pt') { ?><p>Entre para acompanhar as suas encomendas e reparações.</p><?php } ?>
+        </div><?php
 
 
         /*-------------- Begin Social Network Login -----------*/
@@ -3451,48 +3460,45 @@ function login_form($redir = 0)
 			}
 		}
 		$rs->db_close();?>
-		<div class="row">
-           <div class="col-md-5">
-                <div class="subtitulo_d"><?php echo getLinguas('key_cliente_novo',$GLOBALS['site_lang']) ?></div>
-                <div class="bloco_texto_d mbt"><?php echo getLinguas('key_cliente_novo_texto',$GLOBALS['site_lang']) ?></div>
-                <input type="button" value="REGISTAR" class="button3" onclick="window.open('<?=$registar_url ?>','_self')">
-
-                <div class="c"></div>
+        <div class="account-access-grid">
+            <div class="account-access-new">
+                <span class="account-access-kicker">2REPAIR</span>
+                <h2><?php echo $GLOBALS['site_lang'] == 'pt' ? 'Ainda não tem conta?' : getLinguas('key_cliente_novo',$GLOBALS['site_lang']); ?></h2>
+                <p><?php echo $GLOBALS['site_lang'] == 'pt' ? 'Crie a sua conta e tenha as informações das suas compras e reparações num só lugar.' : getLinguas('key_cliente_novo_texto',$GLOBALS['site_lang']); ?></p>
+                <?php if ($GLOBALS['site_lang'] == 'pt') { ?>
+                <ul>
+                    <li>Consulte as suas encomendas</li>
+                    <li>Crie e acompanhe pedidos de reparação</li>
+                    <li>Aceda aos seus dados de cliente</li>
+                </ul>
+                <?php } ?>
+                <input type="button" value="<?php echo $GLOBALS['site_lang'] == 'pt' ? 'Criar conta' : getLinguas('key_registar',$GLOBALS['site_lang']); ?>" class="button3 account-access-register" onclick="window.open('<?=$registar_url ?>','_self')">
             </div>
-            <div class="col-md-7">
-  			<div class="subtitulo_d"><?php echo getLinguas('key_cliente_registado',$GLOBALS['site_lang']) ?></div>
-                <div class="bloco_texto_d mbt"><?php echo getLinguas('key_cliente_auten_dados',$GLOBALS['site_lang']) ?></div>
-                <?php echo $error_message ?>
+            <div class="account-access-login">
+                <h2><?php echo $GLOBALS['site_lang'] == 'pt' ? 'Entrar na sua conta' : getLinguas('key_cliente_registado',$GLOBALS['site_lang']); ?></h2>
+                <p class="account-access-description"><?php echo getLinguas('key_cliente_auten_dados',$GLOBALS['site_lang']) ?></p>
+                <?php if ($error_message) { ?><div role="alert"><?php echo $error_message; ?></div><?php } ?>
                 <form action="<?php echo $form_action_url ?>" method="post" target="_top" name="login_form" id="login_form">
                     <input type="hidden" value="1" name="login"> <input type="hidden" name="submit1" value="1">
                     <input type="hidden" name="redirect" value="<?php echo $redir ?>">
                     <input type="hidden" size="90" name="referer" value="<?php echo $referer_dir ?>">
-
                     <div class="form-group">
-                        <label for="m_email"><?php echo getLinguas('key_email',$GLOBALS['site_lang']) ?>
-                            <span class="mandatory">*</span></label>
-                        <input id="m_email" autocomplete="off" type="email" value="" name="m_email" class="form-control <?php echo $x_email[3] ?>"/> 
+                        <label for="m_email"><?php echo getLinguas('key_email',$GLOBALS['site_lang']) ?> <span class="mandatory">*</span></label>
+                        <input id="m_email" autocomplete="username" type="email" value="" name="m_email" class="form-control <?php echo $x_email[3] ?>" required>
                     </div>
-
                     <div class="form-group">
-                        <label for="m_password"><?php echo getLinguas('key_password',$GLOBALS['site_lang']) ?>
-                            <span class="mandatory">*</span></label>
-                        <input id="m_password" autocomplete="off" type="password" value="" autocomplete="off" name="m_password" class="form-control <?php echo $x_password[3] ?>"/>
+                        <label for="m_password"><?php echo $GLOBALS['site_lang'] == 'pt' ? 'Palavra-passe' : getLinguas('key_password',$GLOBALS['site_lang']); ?> <span class="mandatory">*</span></label>
+                        <input id="m_password" autocomplete="current-password" type="password" value="" name="m_password" class="form-control <?php echo $x_password[3] ?>" required>
                     </div>
-
-                    <div class="form-group">
-                        <input type="submit" value="LOGIN" class="button3">
-
-                        <div class="login-registo pull-right">
-                            <div>
-                                <span class="mandatory">(*)</span> <?php echo getLinguas('key_cliente_camposobrigatorios',$GLOBALS['site_lang']); ?>
-                            </div>
-                            <a class="link-recuperar" href="<?php echo $recuperar_url ?>"><?php echo getLinguas('key_cliente_recuperar_pass',$GLOBALS['site_lang']) ?></a>
-                        </div>
+                    <div class="account-access-help">
+                        <span class="account-access-required">* <?php echo getLinguas('key_cliente_camposobrigatorios',$GLOBALS['site_lang']); ?></span>
+                        <a class="link-recuperar" href="<?php echo $recuperar_url ?>"><?php echo getLinguas('key_cliente_recuperar_pass',$GLOBALS['site_lang']) ?></a>
                     </div>
+                    <input type="submit" value="<?php echo $GLOBALS['site_lang'] == 'pt' ? 'Entrar' : 'Login'; ?>" class="button3 account-access-submit">
                 </form>
             </div>
         </div>
+        </section>
         <?php
     }
 }
@@ -3637,7 +3643,14 @@ function showFormRegisto()
 
     }
 	</script>
-    <div class="titulo_d"><?php echo getLinguas('key_registo_titulo',$GLOBALS['site_lang']); ?></div>
+    <section class="account-registration" aria-labelledby="account-registration-title">
+    <div class="account-registration-heading">
+        <div>
+            <h1 id="account-registration-title"><?php echo $site_lang == 'pt' ? 'Criar conta' : getLinguas('key_registo_titulo',$site_lang); ?></h1>
+            <?php if ($site_lang == 'pt') { ?><p>Preencha os seus dados para começar a utilizar a sua conta 2Repair.</p><?php } ?>
+        </div>
+        <a href="<?php echo seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>"><?php echo $site_lang == 'pt' ? 'Já tem conta? Entrar' : 'Login'; ?></a>
+    </div>
     <?php
     if ($GLOBALS['error_message']) {
         echo show_alerta($GLOBALS['error_message'],'erro');
@@ -3656,55 +3669,41 @@ function showFormRegisto()
 
         <input type="hidden" name="registar" value="1"/> <input type="hidden" name="submit1" value="1"/>
 
-        <div class="subtitulo_d margin-30"><?php echo getLinguas('key_registo_subtitulo',$GLOBALS['site_lang']); ?></div>
-        <div class="row">
+        <section class="registration-section">
+        <div class="registration-section-heading"><span>01</span><h2><?php echo $site_lang == 'pt' ? 'Dados de acesso' : getLinguas('key_registo_subtitulo',$site_lang); ?></h2></div>
+        <div class="row registration-fields">
             <div class="col-md-6">
                 <div class="form-group">
                     <label for="m_email"><?php echo getLinguas('key_email',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_email" maxlength="255" autocomplete="off" type="email" value="<?php if (isset($_POST['m_email']))
+                    <input id="m_email" maxlength="255" autocomplete="email" type="email" value="<?php if (isset($_POST['m_email']))
                         echo htmlentities($_POST['m_email']) ?>" name="m_email" class="form-control <?=$x_email[3] ?>" />
                 </div>
             </div>
-            <?php
-            if ($GLOBALS['subscribe_newsletter'] == 1) {
-                ?>
-                <div class="col-md-6">
-                    <div class="form-group" style="margin-bottom:0">
-                        <label><?php echo getLinguas('key_subscribe_newsletter2',$GLOBALS['site_lang']) ?></label>
-                    </div>
-                    <div class="checkbox" style="margin-top:5px;margin-bottom:25px;">
-                        <label for="m_newsletter"><input type="checkbox" name="m_newsletter" id="m_newsletter" value="1"> <?php echo getLinguas('key_subscribe_newsletter3',$GLOBALS['site_lang']) ?></label>
-                    </div>
-                </div>
-                <?php
-            } else {
-                ?>
-                <div class="col-md-6"></div><?php
-            }
-            ?>
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="m_password"><?php echo getLinguas('key_password',$GLOBALS['site_lang']) ?>
+                    <label for="m_password"><?php echo $site_lang == 'pt' ? 'Palavra-passe' : getLinguas('key_password',$site_lang); ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_password" minlength="8" maxlength="255" autocomplete="off" type="password" value="" name="m_password" class="form-control <?=$x_password[3] ?>" style=""/>
+                    <input id="m_password" minlength="8" maxlength="255" autocomplete="new-password" type="password" value="" name="m_password" class="form-control <?=$x_password[3] ?>" style="" aria-describedby="registration-password-help"/><small id="registration-password-help" class="registration-field-help"><?php echo $site_lang == 'pt' ? 'Utilize pelo menos 8 caracteres.' : '8+'; ?></small>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="m_password_repete"><?php echo getLinguas('key_repetepassword',$GLOBALS['site_lang']) ?>
+                    <label for="m_password_repete"><?php echo $site_lang == 'pt' ? 'Repetir palavra-passe' : getLinguas('key_repetepassword',$site_lang); ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_password_repete" maxlength="255" autocomplete="off" type="password" value="" name="m_password_repete" class="form-control <?=$x_password_repete[3] ?>" style=""/>
+                    <input id="m_password_repete" maxlength="255" autocomplete="new-password" type="password" value="" name="m_password_repete" class="form-control <?=$x_password_repete[3] ?>" style=""/>
                 </div>
             </div>
         </div>
-        <div class="subtitulo_d margin-30"><?php echo getLinguas('key_registo_subtitulo1',$GLOBALS['site_lang']); ?></div>
-        <div class="row">
+        </section>
+        <section class="registration-section">
+        <div class="registration-section-heading"><span>02</span><h2><?php echo getLinguas('key_registo_subtitulo1',$site_lang); ?></h2></div>
+        <div class="row registration-fields">
             <div class="col-md-6">
                 <div class="form-group">
                     <label for="m_nome"><?php echo getLinguas('key_nome',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_nome" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_nome'])) echo htmlentities($_POST['m_nome']) ?>" name="m_nome" class="form-control <?=$x_nome[3] ?>" style=""/>
+                    <input id="m_nome" maxlength="255" autocomplete="given-name" type="text" value="<?php if (isset($_POST['m_nome'])) echo htmlentities($_POST['m_nome']) ?>" name="m_nome" class="form-control <?=$x_nome[3] ?>" style=""/>
                 </div>
             </div>
 			<div class="col-md-6">
@@ -3712,14 +3711,14 @@ function showFormRegisto()
 
                     <label for="m_apelido"><?php echo getLinguas('key_apelido',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_apelido" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_apelido'])) echo htmlentities($_POST['m_apelido']) ?>" name="m_apelido" class="form-control <?=$x_apelido[3] ?>" style=""/>
+                    <input id="m_apelido" maxlength="255" autocomplete="family-name" type="text" value="<?php if (isset($_POST['m_apelido'])) echo htmlentities($_POST['m_apelido']) ?>" name="m_apelido" class="form-control <?=$x_apelido[3] ?>" style=""/>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
                     <label for="m_morada"><?php echo getLinguas('key_morada',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_morada" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_morada']))
+                    <input id="m_morada" maxlength="255" autocomplete="street-address" type="text" value="<?php if (isset($_POST['m_morada']))
                         echo htmlentities($_POST['m_morada']) ?>" name="m_morada" class="form-control <?=$x_morada[3] ?>" style=""/>
                 </div>
             </div>
@@ -3727,7 +3726,7 @@ function showFormRegisto()
                 <div class="form-group">
                     <label for="m_codpos"><?php echo getLinguas('key_codpos',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_codpos" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_codpos']))
+                    <input id="m_codpos" maxlength="255" autocomplete="postal-code" type="text" value="<?php if (isset($_POST['m_codpos']))
                         echo htmlentities($_POST['m_codpos']) ?>" name="m_codpos" class="form-control <?=$x_codpos[3] ?>" style=""/>
                 </div>
             </div>
@@ -3735,7 +3734,7 @@ function showFormRegisto()
                 <div class="form-group">
                     <label for="m_cidade"><?php echo getLinguas('key_cidade',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_cidade" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_cidade']))
+                    <input id="m_cidade" maxlength="255" autocomplete="address-level2" type="text" value="<?php if (isset($_POST['m_cidade']))
                         echo htmlentities($_POST['m_cidade']) ?>" name="m_cidade" class="form-control <?=$x_cidade[3] ?>" style=""/>
                 </div>
             </div>
@@ -3778,7 +3777,7 @@ function showFormRegisto()
                 <div class="form-group">
                     <label for="m_telefone"><?php echo getLinguas('key_tel',$GLOBALS['site_lang']) ?>
                         <span class="mandatory">*</span></label>
-                    <input id="m_telefone" maxlength="255" autocomplete="off" type="text" value="<?php if (isset($_POST['m_telefone']))
+                    <input id="m_telefone" maxlength="255" autocomplete="tel" type="text" value="<?php if (isset($_POST['m_telefone']))
                         echo htmlentities($_POST['m_telefone']) ?>" name="m_telefone" class="form-control <?=$x_telefone[3] ?>" style=""/>
                 </div>
             </div>
@@ -3786,28 +3785,26 @@ function showFormRegisto()
         </div>
 
 
-        <div class="checkbox">
-			<div class="row">
-				<label for="m_termos" style="width: max-content;"> 
-					<input type="checkbox" id="m_termos" name="m_termos" value="1"> 
-					<strong><?php echo getLinguas('key_termos',$GLOBALS['site_lang']); ?></strong>
-					<span class="mandatory">*</span> 
-				</label> 
-				<span style="width: max-content;padding: 5px;margin: 4px 0;">(<a href="<?php echo seo('pages.php?page_id='.$GLOBALS['termos_page_id_popup']).'?popup=1'?>" class="fancy_content"><?php echo getLinguas('key_termos_registo',$GLOBALS['site_lang']); ?></a>)</span>
-			</div>
-			<br/>
-            <div class="row">
-				<label for="m_termos1" style="width: max-content;"> 
-					<input type="checkbox" id="m_termos1" name="m_termos1" value="1"> 
-					<strong><?php echo getLinguas('key_termos1',$GLOBALS['site_lang']); ?></strong>
-					<span class="mandatory">*</span> 
-				</label> 
-				<span style="width: max-content;padding: 5px;margin: 4px 0;">(<a href="<?php echo seo('pages.php?page_id='.$GLOBALS['termosregisto_page_id_popup']).'?popup=1'?>" class="fancy_content"><?php echo getLinguas('key_termos_registo2',$GLOBALS['site_lang']); ?></a>)</span>
-			</div>
+        </section>
+        <section class="registration-section registration-consents">
+            <div class="registration-section-heading"><span>03</span><h2><?php echo $site_lang == 'pt' ? 'Preferências e consentimentos' : getLinguas('key_termos',$site_lang); ?></h2></div>
+            <?php if ($GLOBALS['subscribe_newsletter'] == 1) { ?>
+            <div class="registration-consent-row registration-newsletter">
+                <label for="m_newsletter"><input type="checkbox" name="m_newsletter" id="m_newsletter" value="1"><span><?php echo getLinguas('key_subscribe_newsletter3',$site_lang); ?></span></label>
+            </div>
+            <?php } ?>
+            <div class="registration-consent-row">
+                <label for="m_termos"><input type="checkbox" id="m_termos" name="m_termos" value="1"><span><?php echo getLinguas('key_termos',$site_lang); ?> <span class="mandatory">*</span></span></label>
+                <a href="<?php echo seo('pages.php?page_id='.$GLOBALS['termos_page_id_popup']).'?popup=1'?>" class="fancy_content"><?php echo getLinguas('key_termos_registo',$site_lang); ?></a>
+            </div>
+            <div class="registration-consent-row">
+                <label for="m_termos1"><input type="checkbox" id="m_termos1" name="m_termos1" value="1"><span><?php echo getLinguas('key_termos1',$site_lang); ?> <span class="mandatory">*</span></span></label>
+                <a href="<?php echo seo('pages.php?page_id='.$GLOBALS['termosregisto_page_id_popup']).'?popup=1'?>" class="fancy_content"><?php echo getLinguas('key_termos_registo2',$site_lang); ?></a>
+            </div>
             <input type="hidden" id="read" name="read" value="0">
-        </div>
+        </section>
         <br><?php /*
-        <div class="row">
+        <div class="row registration-fields">
             <div class="col-xs-12 col-md-3 col-md-3">
                 <div class="form-group">
                     <label for="captcha_code"><?php echo getLinguas('key_spam',$GLOBALS['site_lang']) ?><span class="mandatory">*</span></label>
@@ -3821,11 +3818,13 @@ function showFormRegisto()
             <div class="col-md-4"></div>
         </div>*/?>
 		<br>
-        <div class="form-group text-center">
+        <div class="registration-actions">
+            <p>* <?php echo getLinguas('key_cliente_camposobrigatorios',$site_lang); ?></p>
             <input type="submit" value="CRIAR CONTA" class="button3" />
         </div>
 
     </form>
+    </section>
     <script type="text/javascript">
         /* jQuery(document).ready(function ($) {
             $("#m_iniactividade").datepicker({format: 'yyyy-mm-dd',language: '<?=$GLOBALS["site_lang"];?>'});
@@ -3842,6 +3841,20 @@ function show_registo_news()
     global $error_message;
     global $x_email,$code;
 
+    ?>
+    <section class="newsletter-signup" aria-labelledby="newsletter-signup-title">
+        <div class="newsletter-signup-intro">
+            <span class="newsletter-signup-kicker">NEWSLETTER 2REPAIR</span>
+            <h1 id="newsletter-signup-title">As novidades da 2Repair no seu email</h1>
+            <p>Subscreva a nossa newsletter e acompanhe as novidades e os lançamentos de componentes e serviços.</p>
+            <ul>
+                <li>Novidades em componentes e acessórios</li>
+                <li>Lançamentos e informações da 2Repair</li>
+            </ul>
+            <p class="newsletter-signup-note">Pode cancelar a subscrição a qualquer momento.</p>
+        </div>
+        <div class="newsletter-signup-panel">
+    <?php
     $error_message = '';
     if (!isset($_POST['submit'])) {
         show_newsForm();
@@ -3933,108 +3946,52 @@ function show_registo_news()
             $rs->db_close();
         }
     }
+    echo '</div></section>';
 }
 
 function show_newsForm()
 {
-    $m_nome = '';
-    if (isset($_POST['m_nome'])) $m_nome = htmlentities($_POST['m_nome']);
+    $m_nome = isset($_POST['m_nome']) ? htmlspecialchars($_POST['m_nome'], ENT_QUOTES, 'UTF-8') : '';
     $m_email = '';
-    if (isset($_POST['m_email'])) $m_email = htmlentities($_POST['m_email']);
-    elseif (isset($_POST['m_email_newsletter'])) $m_email = htmlentities($_POST['m_email_newsletter']);
-
-	if(isset($GLOBALS['cor_border']) && $GLOBALS['cor_border'] != '' )$cor_border=$GLOBALS['cor_border'];
-    else $cor_border='#5a0a00';
-    if(isset($GLOBALS['cor_alerta_border']) && $GLOBALS['cor_alerta_border'] != '' )$cor_alerta_border=$GLOBALS['cor_alerta_border'];
-	else $cor_alerta_border='#e83b44';
-
+    if (isset($_POST['m_email'])) $m_email = htmlspecialchars($_POST['m_email'], ENT_QUOTES, 'UTF-8');
+    elseif (isset($_POST['m_email_newsletter'])) $m_email = htmlspecialchars($_POST['m_email_newsletter'], ENT_QUOTES, 'UTF-8');
     ?>
+    <h2>Subscreva a newsletter</h2>
+    <p class="newsletter-signup-form-intro">Preencha os seus dados para receber as nossas novidades.</p>
+    <form method="post" name="registo_newsletter" id="registo_newsletter" onsubmit="return validar_newsletter_total()">
+        <input type="hidden" name="newsletter" value="1">
+        <?php
+        if (!empty($GLOBALS['error_message'])) {
+            echo '<div role="alert">' . show_alerta($GLOBALS['error_message'],'erro') . '</div>';
+        }
+        ?>
+        <div class="form-group">
+            <label for="newsletter-name">Nome <span>(opcional)</span></label>
+            <input id="newsletter-name" type="text" class="form-control" placeholder="O seu nome" name="m_nome" autocomplete="name" maxlength="254" value="<?=$m_nome; ?>">
+        </div>
+        <div class="form-group <?php echo isset($GLOBALS['x_email'][3]) ? $GLOBALS['x_email'][3] : ''; ?>">
+            <label for="newsletter-email">Email <span>(obrigatório)</span></label>
+            <input id="newsletter-email" type="email" class="form-control" placeholder="O seu email" name="m_email" autocomplete="email" maxlength="254" value="<?=$m_email; ?>" required>
+        </div>
+        <div class="newsletter-signup-verification">
+            <label for="newsletter-captcha">Código de segurança <span>(obrigatório)</span></label>
+            <p id="newsletter-captcha-help">Introduza o código da imagem para confirmar que não é um envio automático.</p>
+            <div class="newsletter-signup-captcha">
+                <img id="captcha" src="external_api/captcha/contact-securimage_show.php" alt="Imagem com o código de segurança" width="120" height="40">
+                <button type="button" class="newsletter-captcha-refresh" onclick="document.getElementById('captcha').src='external_api/captcha/contact-securimage_show.php?' + Math.random();">Gerar novo código</button>
+            </div>
+            <div class="form-group <?php echo isset($GLOBALS['code'][3]) ? $GLOBALS['code'][3] : ''; ?>">
+                <input id="newsletter-captcha" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="newsletter-captcha-help" placeholder="Código da imagem" type="text" class="form-control" name="captcha_code" maxlength="255" value="" required>
+            </div>
+        </div>
+        <button type="submit" name="submit" value="1" id="submit_button" class="newsletter-signup-submit">Subscrever newsletter</button>
+        <p class="newsletter-signup-privacy">Os seus dados serão utilizados para o envio da newsletter.</p>
+    </form>
     <script type="text/javascript">
-
-
-		 function validar_newsletter_total() {
-            var cor = "<?=$cor_border?>";
-            var cor2 = "<?=$cor_alerta_border?>";
-            var campos_obrigatorios = ["m_email","captcha_code"];
-            var campos_preenchidos;
-            var form_name = "registo_newsletter";
-            var i = 0;
-            while (i < campos_obrigatorios.length) {
-                document.forms[form_name].elements[campos_obrigatorios[i]].style.background = cor2;
-                i = i + 1;
-            }
-            i = 0;
-            while (i < campos_obrigatorios.length) {
-                if (document.forms[form_name].elements[campos_obrigatorios[i]].value == "") {
-                    campos_preenchidos = 1;
-                    document.forms[form_name].elements[campos_obrigatorios[i]].style.background = cor;
-                }
-                i = i + 1;
-            }
-            if (campos_preenchidos == 1) {
-                new Apprise("<?php echo getLinguas('key_camposobr',$GLOBALS['site_lang'])?>");
-                return false;
-            }
-            return true;
+        function validar_newsletter_total() {
+            return document.getElementById('registo_newsletter').checkValidity();
         }
     </script>
-	<? //echo '<h1 class="text-center">'.getLinguas('key_newsletter_title',$GLOBALS['site_lang']).'</h1>'; ?>
-    <hr>
-    <div class="row">
-        <? //echo '<div class="col-md-4"></div>'; ?>
-        <div class="col-md-10">
-            <form method="post" name="registo_newsletter" id="registo_newsletter" onsubmit="return validar_newsletter_total()">
-                <input type="hidden" name="newsletter" value="1">
-
-                <?php
-                if ($GLOBALS['error_message'] != '') {
-                    echo show_alerta($GLOBALS['error_message'],'erro');
-                }
-			?>
-                <div class="form-group">
-					<label for="m_nome" style="font-weight: bold;color: #000;">Nome</label>
-                    <input type="text" class="form-control" placeholder="<?php //echo getLinguas('key_nome',$GLOBALS['site_lang']); ?>" name="m_nome" maxlength="254" value="<?=$m_nome; ?>">
-                </div>
-				<br>
-                <div class="form-group <?php echo isset($GLOBALS['x_email'][3]) ? $GLOBALS['x_email'][3] : ''; ?>">
-					<label for="m_email" style="font-weight: bold;color: #000;">Email</label>
-                    <input type="email" class="form-control" placeholder="<?php //echo getLinguas('key_email',$GLOBALS['site_lang']); ?>" name="m_email" maxlength="254" value="<?=$m_email; ?>">
-                </div>
-				<br>
-                <div class="form-group">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <img id="captcha" src="external_api/captcha/contact-securimage_show.php" alt="CAPTCHA Image"/>
-                        </div>
-                        <div class="col-md-8">
-                            <a href="javascript:;" style="color: #6E6E6E;text-decoration: none;" onclick="document.getElementById('captcha').src='external_api/captcha/contact-securimage_show.php?' + Math.random(); return false">
-                                <?php echo getLinguas('key_captcha1',$GLOBALS['site_lang']); ?>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-				<br>
-                <div class="form-group">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <?php echo getLinguas('key_spam2',$GLOBALS['site_lang']); ?>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group <?php echo isset($GLOBALS['code'][3]) ? $GLOBALS['code'][3] : ''; ?>">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <input autocomplete="off" placeholder="<?php echo getLinguas('key_spam',$GLOBALS['site_lang']); ?>" type="text" class="form-control" name="captcha_code" maxlength="255" value=""/>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <input type="submit" name="submit" value="<?php echo getLinguas('key_submeter_rec',$GLOBALS['site_lang']); ?>" id="submit_button" class="button3"/>
-                </div>
-            </form>
-        </div>
-        <? echo '<div class="col-xs-0 col-md-2"></div>'; ?>
-    </div>
     <?php
 }
 

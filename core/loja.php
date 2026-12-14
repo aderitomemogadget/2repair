@@ -1835,6 +1835,8 @@ function carrinho_purchase()
 									"'.$EAN.'"
 								)';
 							$res=Runquery($db_link,$GLOBALS['DB_name'],$sql);
+							// Recarregar o stock nas proximas leituras desta mesma pagina.
+							if($res) unset($GLOBALS['produtos_pagina'][intval($prod_id)]);
 						}
 
 
@@ -3228,6 +3230,7 @@ function getNomeMetodoPagamentoTipo($id)
 	$rs2->db_close();
 	return $Tipo;
 }
+/* BACKUP 2026-12-14: leitura anterior do stock (apenas a ultima reserva).
 function get_stock($prod_id=0)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name;
@@ -3268,6 +3271,29 @@ function get_stock($prod_id=0)
 
 	return $stock;
 }
+*/
+
+function get_stock($prod_id=0)
+{
+	global $DB_host,$DB_user,$DB_pass,$DB_name;
+	$prod_id=intval($prod_id);
+	if($prod_id <= 0) return 0;
+	$db_link=\db_opendb_conection($DB_host,$DB_user,$DB_pass);
+	$rs=new DataObj;
+	$stock=0;
+	$sql='SELECT obj_stock FROM products_objs WHERE obj_type="products" AND obj_type_id='.$prod_id;
+	$rs->db_open($db_link,$DB_name,$sql);
+	if(!$rs->EOF()) $stock=$rs->db_data['obj_stock'];
+	$rs->db_close();
+
+	// Somar todas as vendas ainda descontadas, nao apenas a ultima encomenda.
+	$sql='SELECT COALESCE(SUM(Qtd),0) AS Qtd FROM reserva_stocks WHERE ID_Produto='.$prod_id.' AND Qtd > 0';
+	$rs->db_open($db_link,$DB_name,$sql);
+	if(!$rs->EOF()) $stock-=$rs->db_data['Qtd'];
+	$rs->db_close();
+	return $stock;
+}
+
 function verifica_stock($prod_id=0)
 {
 	// PERMITE FAZER ENCOMENDA DE TODOS OS PRODUTO COM E SEM STOCK
@@ -7858,6 +7884,7 @@ function get_prod_custo_logistico($prod_id=0)
 }
 
 
+/* BACKUP 2026-12-14: logica anterior de baixa/libertacao por estado.
 function update_encomendas_paga($id_enc=0)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$log2,$site_lang;
@@ -7920,4 +7947,51 @@ echo $sql."<br>";
 	$sql='UPDATE reserva_stocks set Qtd = 0 WHERE ID_PAI='.$id_enc;
 echo $sql."<br>";
 	$res=Runquery($db_link,$GLOBALS['DB_name'],$sql);
+}
+*/
+
+// O checkout ja desconta as vendas ao stock disponivel atraves de reserva_stocks.
+// Manter Qtd nos estados pagos/enviados/entregues evita repor ou descontar duas vezes.
+// O stock base e o campo Sync continuam sob as regras existentes da importacao.
+function update_encomendas_paga($id_enc=0)
+{
+	global $DB_host,$DB_user,$DB_pass,$DB_name;
+	$id_enc=intval($id_enc);
+	if($id_enc <= 0) return false;
+	$db_link=\db_opendb_conection($DB_host,$DB_user,$DB_pass);
+	$sql='UPDATE encomendas SET Encomenda_Paga = 1 WHERE ID = '.$id_enc;
+	return Runquery($db_link,$DB_name,$sql);
+}
+
+function update_encomendas_nao_paga($id_enc=0)
+{
+	global $DB_host,$DB_user,$DB_pass,$DB_name,$site_lang,$produtos_pagina;
+	$id_enc=intval($id_enc);
+	if($id_enc <= 0) return false;
+	$db_link=\db_opendb_conection($DB_host,$DB_user,$DB_pass);
+	$rs=new Dataobj;
+	$produtos=array();
+	$sql='SELECT DISTINCT ID_Produto FROM reserva_stocks WHERE ID_PAI='.$id_enc.' AND Qtd > 0';
+	if(!$rs->db_open($db_link,$DB_name,$sql)) return false;
+	while(!$rs->EOF())
+	{
+		$prod_id=intval($rs->db_data['ID_Produto']);
+		if($prod_id > 0) $produtos[]=$prod_id;
+		$rs->db_next();
+	}
+	$rs->db_close();
+
+	// Libertar apenas esta encomenda, uma vez, preservando a quantidade em Qtd2.
+	// Uma unica instrucao impede que uma repeticao apague o historico de Qtd2.
+	$sql='UPDATE reserva_stocks SET Qtd2 = Qtd, Qtd = 0 WHERE ID_PAI='.$id_enc.' AND Qtd > 0';
+	if(!Runquery($db_link,$DB_name,$sql)) return false;
+
+	foreach($produtos as $prod_id)
+	{
+		unset($produtos_pagina[$prod_id]);
+		get_produtc_info($prod_id,'',1,0,$site_lang,1);
+	}
+
+	$sql='UPDATE encomendas SET Encomenda_Paga = 0 WHERE ID = '.$id_enc;
+	return Runquery($db_link,$DB_name,$sql);
 }

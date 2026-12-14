@@ -2034,11 +2034,11 @@ function nova_reparacao()
                 }
 
                 </script>
-                <h1 class="titulo_d">Nova Reparação</h1>
+                <h2 class="customer-page-title">Nova reparação</h2><p class="customer-page-intro">Identifique o equipamento e descreva a avaria para enviar o seu pedido à nossa equipa.</p>
                 <div class="">
                     <form action="<?php echo $form_action_url ?>" method="post" target="_top" name="reparacao_form" id="reparacao_form" onSubmit="return validar_reparacao()">
                         <input type="hidden" name="submit_reparacao" value="1">
-                        <div class="row">
+                        <h3 class="customer-section-title">Dados do equipamento</h3><div class="row customer-equipment-fields">
                             <div class="col-md-6 col-sm-6 col-xs-12">
                                 <div class="form-group">
                                     <label for="Marca"><?php echo getLinguas('key_marca',$GLOBALS['site_lang']) ?>
@@ -2076,23 +2076,23 @@ function nova_reparacao()
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
+                        <h3 class="customer-section-title">Avaria e informações adicionais</h3><div class="row customer-fault-fields">
                             <div class="col-xs-12">
                                 <div class="form-group">
                                     <label for="DescricaoAvaria"><?php echo getLinguas('key_descricao_avaria',$GLOBALS['site_lang']) ?></label>
-                                        <textarea title="" class="form-control" name="DescricaoAvaria" style="width:100%;resize:none; height:80px"></textarea>
+                                        <textarea title="" class="form-control" id="DescricaoAvaria" name="DescricaoAvaria" style="width:100%;resize:none; height:80px"></textarea>
                                 </div>
                             </div>
                             <div class="col-xs-12">
                                 <div class="form-group">
                                     <label for="EstadoGeralEquipamento"><?php echo getLinguas('key_estado_geral_equipamento',$GLOBALS['site_lang']) ?></label>
-                                        <textarea title="" class="form-control" name="EstadoGeralEquipamento" style="width:100%;resize:none; height:80px"></textarea>
+                                        <textarea title="" class="form-control" id="EstadoGeralEquipamento" name="EstadoGeralEquipamento" style="width:100%;resize:none; height:80px"></textarea>
                                 </div>
                             </div>
                             <div class="col-xs-12">
                                 <div class="form-group">
                                     <label for="Acessorios"><?php echo getLinguas('key_acessorios',$GLOBALS['site_lang']) ?></label>
-                                        <textarea title="" class="form-control" name="Acessorios" style="width:100%;resize:none; height:80px"></textarea>
+                                        <textarea title="" class="form-control" id="Acessorios" name="Acessorios" style="width:100%;resize:none; height:80px"></textarea>
                                 </div>
                             </div>
                             <div class="col-xs-12">
@@ -2461,10 +2461,11 @@ function consultar_reparacoes()
         else
         {
             ?>
-            <div class="table_row">
-                <div class='table_small'>
-                    <?php echo getLinguas('key_sem_resultados',$GLOBALS['site_lang']) ?>
-                </div>
+            <h2 class="customer-page-title">As minhas reparações</h2>
+            <div class="customer-empty">
+                <h3>Ainda não tem reparações</h3>
+                <p>Os seus pedidos e o acompanhamento das reparações aparecerão aqui.</p>
+                <a class="customer-primary" href="<?php echo htmlspecialchars(seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?nova_reparacao=1', ENT_QUOTES, 'UTF-8'); ?>">Pedir uma reparação</a>
             </div>
             <?php
         }

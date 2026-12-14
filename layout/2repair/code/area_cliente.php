@@ -113,7 +113,7 @@ function showFormEditarPerfil()
             function validar_editarperfil() {
                 var campos_obrigatorios = ["m_nome", "m_apelido", "m_email"];
                 var campos_preenchidos;
-                var form_name = "registo_cliente";
+                var form_name = "editarperfil_form";
                 var i = 0;
                 while (i < campos_obrigatorios.length) {
                     var $cmp = $('#' + form_name + ' input[name="' + campos_obrigatorios[i] + '"]');
@@ -147,11 +147,11 @@ function showFormEditarPerfil()
             }
         </script>
 
-        <div class="titulo_d">Perfil</div>
+        <h2 class="customer-page-title">Perfil</h2><p class="customer-page-intro">Mantenha os seus dados atualizados. Para conservar a palavra-passe atual, deixe os campos de nova palavra-passe vazios.</p>
 
         <div class="row">
             <div class="col-md-12">
-                <form class="editarperfil_form" method="post" name="editarperfil_form" onSubmit="return validar_editarperfil()">
+                <form id="editarperfil_form" class="editarperfil_form" method="post" name="editarperfil_form" onSubmit="return validar_editarperfil()">
                     <input type="hidden" name="registar_update" value="1"/>
                     <input type="hidden" name="submit1" value="1"/> 
 
@@ -183,22 +183,22 @@ function showFormEditarPerfil()
 						<div class="clear"></div>
 						<div class="col-md-6">
 							<div class="form-group">
-								<label for="m_password">Password Nova <span class="mandatory">*</span></label>
-								  <input type="password" name="m_password" id="m_password" value="" class="form-control" />
+								<label for="m_password">Nova palavra-passe</label>
+								  <input type="password" autocomplete="new-password" name="m_password" id="m_password" value="" class="form-control" />
 							</div>
 						</div>
 						<div class="col-md-6">
 							<div class="form-group">
-								<label for="m_password_repete">Repetir Password Nova <span class="mandatory">*</span></label>
-								 <input type="password" name="m_password_repete" id="m_password_repete" value="" class="form-control"/>
+								<label for="m_password_repete">Repetir nova palavra-passe</label>
+								 <input type="password" autocomplete="new-password" name="m_password_repete" id="m_password_repete" value="" class="form-control"/>
 							</div>
 						</div>
 					</div>
 
 					<p>
 
-                    <div class="form-group text-center">
-                        <input type="submit" value="SALVAR ALTERAÇÕES" class="button3">
+                    <div class="form-group text-center customer-form-actions">
+                        <input type="submit" value="GUARDAR ALTERAÇÕES" class="button3">
                     </div>
                     <br><br>
                 </form>
@@ -901,7 +901,7 @@ function showFormLivroEnderecos($idEndereco = 0, $apagar = 0, $dados=array())
         return true;
     }";
     $html .= '</script>';
-    $html .= '<form method="post" onsubmit="return validarEndereco();" name="enderecoform" action="' . $action . '">';
+    $html .= '<form class="customer-address-form" method="post" onsubmit="return validarEndereco();" name="enderecoform" action="' . $action . '">';
     $titulo = 'ADICIONAR NOVO ENDEREÇO';
     $nomeBtn = 'ADICIONAR ENDEREÇO';
     $showForm = 0;
@@ -1039,7 +1039,7 @@ function showFormLivroEnderecos($idEndereco = 0, $apagar = 0, $dados=array())
         $html .= '</div>';
 
         $html .= '<div class="col-md-12">';
-        $html .= '<div class="form-group"><label for="m_nome">'.getLinguas('key_morada').' <span class="mandatory">*</span></label>';
+        $html .= '<div class="form-group"><label for="m_morada">'.getLinguas('key_morada').' <span class="mandatory">*</span></label>';
         $html .= '<input type="text"class="form-control" id="m_morada" name="m_morada" value="' . $morada . '">';
         $html .= '</div>';
         $html .= '</div>';
