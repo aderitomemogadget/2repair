@@ -63,6 +63,20 @@ body.rma-ui #navigation_horiz>ul>li>a>img{width:22px;height:22px;object-fit:cont
 body.rma-ui #navigation_horiz>ul>li>a[data-rma-current]>img{opacity:1}
 body.rma-ui [data-rma-nav-footer]{margin-top:auto;padding:24px 12px 0;color:#90a8be;font-size:11px}
 body.rma-ui [data-rma-menu-toggle]{display:none}
+/* Confirmacoes de gravacao: mesmas mensagens e botoes, sem o menu lateral. */
+body.rma-ui[data-rma-result] .topo{width:100%;height:76px;margin:0;text-align:left}
+body.rma-ui[data-rma-result] .admint1{display:flex;align-items:center;gap:22px;min-width:0!important;width:100%;height:76px;padding:0 32px;background:#fff;border-bottom:1px solid var(--rma-line);color:#657b90}
+body.rma-ui[data-rma-result] .admint1::before{content:'2repair';font-size:25px;letter-spacing:2px;font-weight:750;color:#25394c;margin-right:auto}
+body.rma-ui[data-rma-result] .bemvindo{position:static;float:none;width:auto!important;height:auto;line-height:1.5!important;font-size:12px;font-weight:400;white-space:nowrap}
+body.rma-ui[data-rma-result] .logout{display:flex;align-items:center;gap:14px;position:static;float:none;width:auto!important;height:auto}
+body.rma-ui[data-rma-result] table.t3{width:calc(100% - 40px)!important;max-width:720px;margin:40px auto 18px!important}
+body.rma-ui[data-rma-result] table[data-rma-result-card]{width:calc(100% - 40px)!important;max-width:720px;min-width:0!important;margin:0 auto 24px;padding:24px;border-radius:12px}
+body.rma-ui[data-rma-result] table.t3 table[data-rma-result-card]{width:100%!important;margin:0;padding:32px 24px}
+body.rma-ui[data-rma-result] table[data-rma-result-card] table{width:100%!important}
+body.rma-ui[data-rma-result] table[data-rma-result-card] .preto{font-size:14px;line-height:1.7}
+body.rma-ui[data-rma-result] table[data-rma-result-card] b{font-size:14px;font-weight:650;letter-spacing:.1px}
+body.rma-ui[data-rma-result] table[data-rma-result-card] input.botao{min-width:105px;width:auto!important;min-height:40px;margin:4px;padding:10px 18px!important}
+@media(max-width:600px){body.rma-ui[data-rma-result] .admint1{padding:0 18px;gap:10px}body.rma-ui[data-rma-result] .bemvindo{display:none}body.rma-ui[data-rma-result] table.t3{margin-top:24px!important}body.rma-ui[data-rma-result] table[data-rma-result-card]{padding:18px}body.rma-ui[data-rma-result] table.t3 table[data-rma-result-card]{padding:24px 16px}}
 /* Zona principal e ferramentas: sem deslocar campos entre formularios. */
 body.rma-ui [data-rma-page-heading]{margin:30px 32px 24px 256px;max-width:1700px}
 body.rma-ui [data-rma-eyebrow]{font-size:10px;letter-spacing:1.8px;color:#8a9aab;font-weight:600}

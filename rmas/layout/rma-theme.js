@@ -17,6 +17,21 @@
         var nav = document.getElementById('navigation_horiz');
         // Janelas auxiliares e iframes sem menu recebem apenas o estilo dos controlos.
         document.body.classList.add('rma-ui');
+        // A confirmacao de gravacao nao inclui menu: tem apresentacao propria.
+        if (top && !nav && /\/rmas\/[^/]+\/pagina_trata\.php$/.test(location.pathname)) {
+            mark(document.body, 'result');
+            all('table.new_quadros').forEach(function (table) { mark(table, 'result-card'); });
+            all('.topo .logout > div').forEach(function (el) {
+                if (el.style.position === 'relative' && el.querySelector('div[style*="position:absolute"]')) mark(el, 'message-count');
+            });
+            all('.topo .logout > a').forEach(function (a) {
+                var label = text('span', a.getAttribute('title') || ''); mark(label, 'top-label'); a.appendChild(label);
+            });
+            all('input.botao').forEach(function (button) {
+                if ((button.value || '').trim() === 'OK') mark(button, 'primary');
+            });
+            return;
+        }
         if (!nav || !top) { mark(document.body, 'auxiliary'); return; }
         mark(document.body, 'workspace');
         var path = location.pathname;
@@ -162,9 +177,13 @@
             var value = (button.value || button.textContent || '').toLowerCase();
             if (/gravar|criar|inserir novo|nova marca|novo modelo/.test(value)) mark(button, 'primary');
         });
-        // A precedencia visual nao depende da versao de jQuery de cada modulo.
-        var css = document.querySelector('link[href*="rma-theme.css"]');
-        if (css) document.head.appendChild(css);
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    function start() {
+        try { init(); }
+        finally {
+            // Revelar apenas depois de preparar o aspeto e de carregar os estilos.
+            if (window.rmaLayoutBoot) window.rmaLayoutBoot.ready();
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 }());
