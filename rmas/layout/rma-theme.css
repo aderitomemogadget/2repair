@@ -117,6 +117,36 @@ body.rma-ui table[data-rma-list] img{max-width:24px;max-height:24px;object-fit:c
 body.rma-ui [data-rma-list] input:not([type=checkbox]){width:100%!important;min-width:60px}
 body.rma-ui [data-rma-list] td .lista_links{font-size:12px!important}
 /* Pesquisa existente, com campos alinhados e mais espaco. */
+/* Ficha de Localizacoes: retirar molduras e sombras desenhadas com imagens. */
+body.rma-ui[data-rma-location-editor] [data-rma-shell] img[src$="/bsh.png"],body.rma-ui[data-rma-location-editor] [data-rma-shell] img[src$="/s2.jpg"]{display:none}
+body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>.new_quadros{padding:20px}
+body.rma-ui[data-rma-location-editor] .titulo_janela{margin:12px 0 20px;height:auto!important;background:transparent!important}
+body.rma-ui[data-rma-location-editor] .titulo_janela td{padding:8px 0!important;font-size:13px}
+body.rma-ui[data-rma-location-editor] table[data-rma-location-field]{background:none!important;margin:0 0 16px;table-layout:fixed}
+body.rma-ui[data-rma-location-editor] table[data-rma-location-field]>tbody>tr>td{height:auto!important;vertical-align:middle;padding:4px 0!important;border:0!important;font-size:13px;line-height:1.5}
+body.rma-ui[data-rma-location-editor] table[data-rma-location-field]>tbody>tr>td:first-child,body.rma-ui[data-rma-location-editor] table[data-rma-location-field]>tbody>tr>td:last-child{display:none}
+body.rma-ui[data-rma-location-editor] table[data-rma-location-field] .new_preto{width:140px!important;padding-right:20px!important}
+body.rma-ui[data-rma-location-editor] input[name=zone_order]{width:90px!important}
+body.rma-ui[data-rma-location-editor] input[name=zone_name]{width:100%!important}
+body.rma-ui[data-rma-location-editor] table[data-rma-location-field] input:not([name=zone_order]){width:100%!important}
+body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>table.p1{margin-top:16px}
+body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>table.p1 td{padding:12px!important}
+body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>table.p1 td:empty{display:none}
+body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>table.p1 input{margin:0 8px 0 0}
+body.rma-ui[data-rma-location-editor] [data-rma-tools] td:has(>img[src$="/s2.jpg"]){display:none}
+@media(max-width:800px){body.rma-ui[data-rma-location-editor] [data-rma-main-cell]>.new_quadros{min-width:0!important;padding:14px}body.rma-ui[data-rma-location-editor] table[data-rma-location-field] .new_preto{width:85px!important;padding-right:12px!important}}
+/* Descricao de tecnico: campos alinhados, sem separador vazio nem linhas decorativas. */
+body.rma-ui[data-rma-technician-editor] [data-rma-main-cell]>.new_quadros{padding:20px}
+body.rma-ui[data-rma-technician-editor] #menutab1:empty{display:none}
+body.rma-ui[data-rma-technician-editor] #tab1{padding:20px 0!important}
+body.rma-ui[data-rma-technician-editor] table[data-rma-technician-fields]{table-layout:fixed}
+body.rma-ui[data-rma-technician-editor] [data-rma-technician-fields] tr[data-rma-spacer]{display:none}
+body.rma-ui[data-rma-technician-editor] [data-rma-technician-fields] td{padding:10px 0!important;vertical-align:middle;font-size:13px}
+body.rma-ui[data-rma-technician-editor] [data-rma-technician-fields] td:first-child{width:140px;padding-right:20px!important}
+body.rma-ui[data-rma-technician-editor] input[name=title]{width:100%!important}
+body.rma-ui[data-rma-technician-editor] input[name=ordem]{width:90px!important}
+body.rma-ui[data-rma-technician-editor] #slidebottom input{margin-right:8px}
+@media(max-width:800px){body.rma-ui[data-rma-technician-editor] [data-rma-main-cell]>.new_quadros{min-width:0!important;padding:14px}body.rma-ui[data-rma-technician-editor] [data-rma-technician-fields] td:first-child{width:85px;padding-right:12px!important}}
 /* Paginacao: os numeros e destinos continuam a ser produzidos pelo PHP legado. */
 body.rma-ui table[data-rma-pagination-panel]>tbody>tr>td{padding:14px!important}
 body.rma-ui table[data-rma-pagination]{display:block;width:100%;border:0;border-spacing:0;background:transparent}

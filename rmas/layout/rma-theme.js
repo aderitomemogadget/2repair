@@ -184,6 +184,23 @@
                 table.parentNode.insertBefore(wrap, table); wrap.appendChild(table);
             }
         });
+        if (/\/rmas\/(localizacoes|rma_lojas)\/pagina\.php$/.test(location.pathname)) {
+            mark(document.body, 'location-editor');
+            all('input.new_input[name^="zone_"]').forEach(function (input) {
+                mark(input.closest('table'), 'location-field');
+            });
+        }
+        if (/\/rmas\/sa_descricao_tecnico\/pagina\.php$/.test(location.pathname)) {
+            mark(document.body, 'technician-editor');
+            var technicianOrder = document.querySelector('input[name="ordem"]');
+            if (technicianOrder) {
+                var technicianTable = technicianOrder.closest('table');
+                mark(technicianTable, 'technician-fields');
+                all('tr', technicianTable).forEach(function (row) {
+                    if (!row.textContent.trim() && !row.querySelector('input,select,textarea,button,a')) mark(row, 'spacer');
+                });
+            }
+        }
         // Paginacao original: conserva os onclick e todos os filtros dos destinos.
         all('td[onclick*="list.php"][onclick*="pagina="]').forEach(function (cell) {
             var pager = cell.closest('table');
