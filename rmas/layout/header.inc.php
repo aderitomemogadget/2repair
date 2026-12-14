@@ -76,4 +76,7 @@ function checkFields(){if(document.lista_paginas.flag.value==1){var r=confirm("C
 
 if(!defined('PROJETO')) define('PROJETO', 'Repair');
 
-//
+// Layout RMA: camada exclusivamente visual; versao anterior em propostas/rmas/backup.
+echo '<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.css?v=20261214-1">
+<script src="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.js?v=20261214-1" defer></script>';
