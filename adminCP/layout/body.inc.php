@@ -167,6 +167,14 @@ echo comprime('</div></div></div>');
 		$m++;
 	}
 	
+	if(isset($dados['Permissoes'][10]) && $dados['Permissoes'][10]==1)
+	{
+		$tabs[$m][0]="Popups";
+		$tabs[$m][1]=$site_http_url."adminCP/popups/list.php";
+		$tabs[$m][2]='fas fa-bullhorn';
+		$tabs[$m][3]='';
+		$m++;
+	}
 	if(isset($GLOBALS['tem_marketing']) && $GLOBALS['tem_marketing']==1)
 	{
 		if(isset($dados['Permissoes'][10]) && $dados['Permissoes'][10]==1)

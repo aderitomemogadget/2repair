@@ -194,5 +194,12 @@
     <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/vendor/photoswipe/photoswipe-ui-default.min_v_<?=dumpcache?>.js"></script>
     <script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/js/main_v_<?=dumpcache?>.js?v=<?=filemtime(__DIR__.'/assets/js/main.js')?>"></script>
     <? include $path.'../cookies/memogadgetcookiebot.php'; ?>
+<?php
+    require_once dirname(dirname(__DIR__)).'/core/site_popups.php';
+    if (site_popups_homepage(isset($page_id) ? $page_id : 0)) {
+?>
+    <link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/2repair/css/site-popups.css?v=1">
+    <script defer src="<?=SITE_HTTP_URL?>layout/2repair/js/site-popups.js?v=1" data-popup-endpoint="<?=htmlspecialchars(SITE_HTTP_URL.'ajax/site_popup.php', ENT_QUOTES, 'UTF-8')?>"></script>
+<?php } ?>
 </body>
 </html>

@@ -1,0 +1,48 @@
+.popup-admin{width:100%;max-width:none;margin:0;padding:24px 28px 36px;color:#304454;font:14px/1.5 Arial,sans-serif;text-align:left}
+.popup-admin *,.popup-admin *::before,.popup-admin *::after{box-sizing:border-box}
+.popup-admin,.popup-admin *{font-family:Arial,sans-serif}
+.popup-admin h1{font-size:28px;margin:8px 0 12px}.popup-admin .popup-note{color:#607787;margin-bottom:24px}
+.popup-admin .popup-panel{background:#fff;border:1px solid #dfe7ed;border-radius:10px;padding:24px;margin-bottom:20px}
+.popup-admin .popup-toolbar,.popup-admin .popup-toolbar form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.popup-admin .popup-toolbar{justify-content:space-between}
+.popup-admin input:not([type=checkbox]):not([type=hidden]):not([type=file]),.popup-admin textarea,.popup-admin select{border:1px solid #cdd9e2;border-radius:6px;min-height:40px;padding:9px 12px;background:#fff;color:#304454;font-size:14px;max-width:100%}
+.popup-admin .popup-form input:not([type=checkbox]):not([type=hidden]):not([type=file]),.popup-admin textarea,.popup-admin select{width:100%}
+.popup-admin label{display:block;font-weight:600;margin-bottom:8px}.popup-admin .popup-field{margin-bottom:22px}.popup-admin small{display:block;color:#607787;line-height:1.6;margin-top:8px}
+.popup-admin .popup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.popup-admin .popup-check{display:flex;align-items:center;gap:9px;min-height:40px}.popup-admin input[type=checkbox]{margin:0;width:17px;height:17px}
+.popup-admin .popup-image{display:block;max-width:360px;max-height:260px;object-fit:contain;margin:16px 0;border-radius:6px}
+.popup-admin .popup-actions{border-top:1px solid #e4ebf0;padding-top:20px;display:flex;gap:10px}.popup-admin .popup-scroll{overflow-x:auto;padding:0}.popup-admin .popup-table{width:100%;min-width:800px;border-collapse:collapse}.popup-admin .popup-table th,.popup-admin .popup-table td{padding:16px;text-align:left;border-bottom:1px solid #e4ebf0}.popup-admin .popup-table th{background:#f5f8fa}.popup-admin .popup-badge{display:inline-block;background:#edf3f7;padding:5px 9px;border-radius:5px;white-space:nowrap}.popup-admin .popup-pages{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.popup-admin .popup-grid{grid-template-columns:1fr}.popup-admin .popup-panel{padding:16px}.popup-admin .popup-scroll{padding:0}.popup-admin .popup-image{max-width:100%}.popup-admin .popup-toolbar form{align-items:stretch;width:100%}}
+/* Medidas explicitas para evitar herdar fontes e alturas do BO antigo. */
+.popup-admin .popup-test{min-width:0;border:1px solid #dfe7ed;border-radius:8px;padding:18px 20px 0;margin:0 0 24px;background:#f7fafc}
+.popup-admin .popup-test legend{width:auto;border:0;padding:0 8px;font-size:15px;font-weight:600;margin:0 0 4px;color:#304454}
+.popup-admin h1{line-height:1.25;font-weight:600;letter-spacing:-.4px;margin:4px 0 10px;color:#253b4c}
+.popup-admin .popup-note{font-size:13px;line-height:1.6;margin:0 0 22px}
+.popup-admin .popup-toolbar{align-items:flex-end;gap:20px}
+.popup-admin .popup-toolbar form{display:grid;grid-template-columns:minmax(180px,320px) auto auto;align-items:center;gap:8px 12px;margin:0;max-width:100%}
+.popup-admin .popup-toolbar label{grid-column:1/-1;margin:0!important}
+.popup-admin input:not([type=checkbox]):not([type=hidden]):not([type=file]),.popup-admin select{height:42px;min-height:42px;min-width:0;line-height:22px;box-shadow:none}
+.popup-admin textarea{height:150px;min-height:120px;resize:vertical;line-height:1.6}
+.popup-admin label{color:#304454;font-size:14px;line-height:1.5;margin:0 0 8px!important}
+.popup-admin .popup-field{margin:0 0 20px;min-width:0}
+.popup-admin small{font-size:12px}
+.popup-admin .popup-grid{align-items:start}
+.popup-admin .popup-check{min-height:42px;margin:0!important;gap:10px}
+.popup-admin .popup-grid>.popup-field:has(>.popup-check){padding-top:29px}
+.popup-admin input[type=checkbox]{flex:0 0 17px;accent-color:#008cdb}
+.popup-admin input[type=file]{display:block;width:100%;max-width:100%;height:auto;min-height:60px;overflow:visible;border:1px dashed #cdd9e2;border-radius:6px;padding:12px;background:#f7fafc;font-size:13px;color:#496273;line-height:1.6}
+.popup-admin input[type=file]::file-selector-button{border:1px solid #cdd9e2;border-radius:5px;padding:7px 12px;margin-right:12px;background:#fff;color:#304454;font:inherit;cursor:pointer}
+.popup-admin .popup-actions{flex-wrap:wrap}
+.popup-admin .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 18px;font-size:14px;font-weight:600;line-height:22px;text-decoration:none!important;border-radius:6px;box-shadow:none;white-space:nowrap;cursor:pointer}
+.popup-admin .btn-primary{background:#008cdb;border:1px solid #008cdb;color:#fff!important}
+.popup-admin .btn-primary:hover{background:#007abd;border-color:#007abd}
+.popup-admin .btn-default{background:#fff;border:1px solid #cdd9e2;color:#304454!important}
+.popup-admin .btn-default:hover{background:#f0f7fc;border-color:#9fc6e1}
+.popup-admin a:not(.btn){color:#267cae;font-size:14px;text-decoration:none}
+.popup-admin a:not(.btn):hover{text-decoration:underline}
+.popup-admin input:focus-visible,.popup-admin textarea:focus-visible,.popup-admin select:focus-visible,.popup-admin a:focus-visible,.popup-admin button:focus-visible{outline:2px solid #008cdb;outline-offset:2px}
+.popup-admin .popup-table{font-size:13px;line-height:1.6;margin:0}
+.popup-admin .popup-table th,.popup-admin .popup-table td{font-size:13px;line-height:1.6;color:#304454}
+.popup-admin .popup-table th{font-weight:600;white-space:nowrap}
+.popup-admin .popup-table tbody tr:last-child td{border-bottom:0}
+.popup-admin .popup-table td[colspan]{text-align:center;color:#607787;padding:30px 20px}
+.popup-admin .alert{font:inherit;border-radius:6px;padding:14px 18px}
+@media(max-width:700px){.popup-admin{padding:18px 8px 28px}.popup-admin h1{font-size:25px}.popup-admin .popup-grid>.popup-field:has(>.popup-check){padding-top:0}.popup-admin .popup-toolbar form{grid-template-columns:minmax(0,1fr) auto}.popup-admin .popup-toolbar form input{grid-column:1/-1;width:100%}.popup-admin .popup-toolbar>a.btn{width:100%}}
