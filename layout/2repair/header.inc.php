@@ -797,42 +797,42 @@
 
 
 
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/geral_v_<?=dumpcache?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/geral_v_<?=public_asset_version('external_api/geral.css')?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/font-awesome4/css/fontawesome.css">
 
     <!-- Default CSS -->
-    <link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/css/style.min.css?d=<?=dumpcache?>">
-    <link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/css/demo15.min.css?d=<?=dumpcache?>">
+    <link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/css/style.min.css?d=<?=public_asset_version('layout/' . PROJETO . '/assets/css/style.min.css')?>">
+    <link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/assets/css/demo15.min.css?d=<?=public_asset_version('layout/' . PROJETO . '/assets/css/demo15.min.css')?>">
 
     
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/filtros/filtros_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/filtros/filtros.css')?>">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/global_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/css/css_external/global.css')?>">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocktags_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocksearch_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/reveal/jquery.fancybox_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/blurred-menu_v_<?=dumpcache?>.css">
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/push2/powerlistmenu_v_<?=dumpcache?>.css?v=<?=filemtime(__DIR__.'/../../external_api/site/mobile_menu/push2/powerlistmenu.css')?>">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/filtros/filtros_v_<?=public_asset_version('layout/' . PROJETO . '/filtros/filtros.css')?>.css?v=<?=filemtime(__DIR__.'/filtros/filtros.css')?>">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/global_v_<?=public_asset_version('layout/' . PROJETO . '/css/css_external/global.css')?>.css?v=<?=filemtime(__DIR__.'/css/css_external/global.css')?>">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocktags_v_<?=public_asset_version('layout/' . PROJETO . '/css/css_external/blocktags.css')?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/css_external/blocksearch_v_<?=public_asset_version('layout/' . PROJETO . '/css/css_external/blocksearch.css')?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/reveal/jquery.fancybox_v_<?=public_asset_version('external_api/site/reveal/jquery.fancybox.css')?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/blurred-menu_v_<?=public_asset_version('external_api/site/mobile_menu/blurred-menu.css')?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/push2/powerlistmenu_v_<?=public_asset_version('external_api/site/mobile_menu/push2/powerlistmenu.css')?>.css?v=<?=filemtime(__DIR__.'/../../external_api/site/mobile_menu/push2/powerlistmenu.css')?>">
 	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/OverlayScrollbars-master/css/OverlayScrollbars.min.css">
 	<link rel="stylesheet" href="<?=SITE_HTTP_URL?>core/media/slides/js3/jquery.bxslider.css" type="text/css" media="all">
-	<link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_cart_v_<?=dumpcache?>.css" type="text/css" media="all">
-	<link href="<?=SITE_HTTP_URL?>external_api/site/tabs/css/easy-responsive-tabs_v_<?=dumpcache?>.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_cart_v_<?=public_asset_version('layout/' . PROJETO . '/css/template_cart.css')?>.css" type="text/css" media="all">
+	<link href="<?=SITE_HTTP_URL?>external_api/site/tabs/css/easy-responsive-tabs_v_<?=public_asset_version('external_api/site/tabs/css/easy-responsive-tabs.css')?>.css" rel="stylesheet" type="text/css">
 	<link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>external_api/site/jquery/jquery.accordion.css" />
-	<link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>external_api/site/megamenu/css/style_v_<?=dumpcache?>.css">
+	<link rel="stylesheet" type="text/css" href="<?=SITE_HTTP_URL?>external_api/site/megamenu/css/style_v_<?=public_asset_version('external_api/site/megamenu/css/style.css')?>.css">
 	
 
 
 
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/menu/menu_drop_v_<?=dumpcache?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/menu/menu_drop_v_<?=public_asset_version('layout/' . PROJETO . '/menu/menu_drop.css')?>.css">
 
-	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/apprise/apprise-v2_v_<?=dumpcache?>.css">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/chosen/chosen_v_<?=dumpcache?>.css">
+	<link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/apprise/apprise-v2_v_<?=public_asset_version('external_api/site/apprise/apprise-v2.css')?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/chosen/chosen_v_<?=public_asset_version('external_api/site/chosen/chosen.css')?>.css">
     <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>external_api/site/slider_precos/nouislider.css">
-    <link rel="stylesheet" type="text/css" media="all"  href="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/css/lightslider_v_<?=dumpcache?>.css">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/template.css')?>">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_blocos_v_<?=dumpcache;?>.css">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_geradas_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/template_geradas.css')?>">
-    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/catalogo_v_<?=dumpcache;?>.css?v=<?=filemtime(__DIR__.'/css/catalogo.css')?>">
+    <link rel="stylesheet" type="text/css" media="all"  href="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/css/lightslider_v_<?=public_asset_version('external_api/site/slider_blocos/css/lightslider.css')?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_v_<?=public_asset_version('layout/' . PROJETO . '/css/template.css')?>.css?v=<?=filemtime(__DIR__.'/css/template.css')?>">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_blocos_v_<?=public_asset_version('layout/' . PROJETO . '/css/template_blocos.css')?>.css">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/template_geradas_v_<?=public_asset_version('layout/' . PROJETO . '/css/template_geradas.css')?>.css?v=<?=filemtime(__DIR__.'/css/template_geradas.css')?>">
+    <link rel="stylesheet" type="text/css" media="all" href="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/css/catalogo_v_<?=public_asset_version('layout/' . PROJETO . '/css/catalogo.css')?>.css?v=<?=filemtime(__DIR__.'/css/catalogo.css')?>">
 
 	<script type="text/javascript">
 		var memogadgetcookiebot_path= "<?=$_SERVER["HTTP_HOST"]?>";
@@ -846,23 +846,23 @@
 	<script src="<?=SITE_HTTP_URL?>external_api/site/jquery/jquery-migrate-1.3.0.min.js"></script>
     <? echo $pesquisaTxt; ?>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/jquery-ui-1.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/blurry-menu_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/blurry-menu_v_<?=public_asset_version('external_api/site/mobile_menu/blurry-menu.js')?>.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/mobile_menu/push2/powerlistmenu.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/jquery/jquery.accordion.js"></script>
 
-	<script src="<?=SITE_HTTP_URL?>files/linguas/linguas_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap.min_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-datepicker_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-slider.min_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-select.min.js?d=<?=dumpcache?>"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/i18n/<?=$GLOBALS['site_lang'];?>.min_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/chosen/chosen.jquery.min2_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/apprise/apprise-v2_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/tooltipster/js/tooltipster.bundle_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/reveal/jquery.fancybox-min_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/placeholder_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>files/linguas/linguas_v_<?=public_asset_version('files/linguas/linguas.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap.min_v_<?=public_asset_version('external_api/site/bootstrap/js/bootstrap.min.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-datepicker_v_<?=public_asset_version('external_api/site/bootstrap/js/bootstrap-datepicker.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-slider.min_v_<?=public_asset_version('external_api/site/bootstrap/js/bootstrap-slider.min.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/bootstrap-select.min.js?d=<?=public_asset_version('external_api/site/bootstrap/js/bootstrap-select.min.js')?>"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/bootstrap/js/i18n/<?=$GLOBALS['site_lang'];?>.min_v_<?=public_asset_version('external_api/site/bootstrap/js/i18n/' . $GLOBALS['site_lang'] . '.min.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/chosen/chosen.jquery.min2_v_<?=public_asset_version('external_api/site/chosen/chosen.jquery.min2.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/apprise/apprise-v2_v_<?=public_asset_version('external_api/site/apprise/apprise-v2.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/tooltipster/js/tooltipster.bundle_v_<?=public_asset_version('external_api/site/tooltipster/js/tooltipster.bundle.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/reveal/jquery.fancybox-min_v_<?=public_asset_version('external_api/site/reveal/jquery.fancybox-min.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/placeholder_v_<?=public_asset_version('external_api/site/placeholder.js')?>.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/jquery/jquery.easing.min.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/jquery.cookies.2.2.0.min_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/jquery.cookies.2.2.0.min_v_<?=public_asset_version('external_api/site/filtros/jquery.cookies.2.2.0.min.js')?>.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/jquery.easing.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/tools.js"></script>
 	<script src="layout/<?=PROJETO?>/css/css_external/global.js?v=<?=filemtime(__DIR__.'/css/css_external/global.js')?>"></script>
@@ -873,8 +873,8 @@
 	<script src="<?=SITE_HTTP_URL?>external_api/isotope/isotope.pkgd.min.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/slider-revolution/js/jquery.themepunch.plugins.min.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/slider-revolution/js/jquery.themepunch.revolution.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/js/lightslider_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/carouFredSel/jquery.carouFredSel-6.2.1_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/slider_blocos/js/lightslider_v_<?=public_asset_version('external_api/site/slider_blocos/js/lightslider.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/carouFredSel/jquery.carouFredSel-6.2.1_v_<?=public_asset_version('external_api/site/carouFredSel/jquery.carouFredSel-6.2.1.js')?>.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/thenBy.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/OverlayScrollbars-master/js/OverlayScrollbars.min.js"></script>
 
@@ -915,23 +915,23 @@
 	if(isset($gera_cache) && $gera_cache!=''){ echo $gera_cache; }
 	if(isset($f_json) && $f_json!='' || isset($_GET["pesquisa"]) || isset($_GET["show_wishlist"])){
 	?>
-		<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/filter_v_<?=dumpcache?>.js"></script>
-		<script src="<?=SITE_HTTP_URL?>layout/<?= PROJETO?>/js/bloco_produto_v_<?=dumpcache?>.js"></script>
+		<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/filter_v_<?=public_asset_version('external_api/site/filtros/filter.js')?>.js"></script>
+		<script src="<?=SITE_HTTP_URL?>layout/<?= PROJETO?>/js/bloco_produto_v_<?=public_asset_version('layout/' . PROJETO . '/js/bloco_produto.js')?>.js"></script>
 	<?php }?>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/filter_destroy_v_<?=dumpcache?>.js"></script>
-	<script src="layout/<?=PROJETO?>/js/funcoes_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/filtros/filter_destroy_v_<?=public_asset_version('external_api/site/filtros/filter_destroy.js')?>.js"></script>
+	<script src="layout/<?=PROJETO?>/js/funcoes_v_<?=public_asset_version('layout/' . PROJETO . '/js/funcoes.js')?>.js"></script>
 	<script src="<?=SITE_HTTP_URL?>core/media/slides/js3/jquery.bxslider.js"></script>
 	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/menu/menu_drop.js"></script>
 	<script src="<?=SITE_HTTP_URL?>external_api/site/tabs/js/easy-responsive-tabs.js"></script>
 
-	<script src="<?=SITE_HTTP_URL?>external_api/site/wNumb/wNumb_v_<?=dumpcache?>.js"></script>
-	<script src="<?=SITE_HTTP_URL?>external_api/site/slider_precos/nouislider_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/wNumb/wNumb_v_<?=public_asset_version('external_api/site/wNumb/wNumb.js')?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>external_api/site/slider_precos/nouislider_v_<?=public_asset_version('external_api/site/slider_precos/nouislider.js')?>.js"></script>
 
-	<?php if(isset($GLOBALS['tem_menu_top']) && $GLOBALS['tem_menu_top'] == 1){?><script src="layout/<?=PROJETO?>/menu/menu_topo_v_<?=dumpcache?>.js"></script><?php }?>
-	<?php if(stream_resolve_include_path(SITE_SHELL_URL.'files/promos/promos.js')){?><script src="<?=SITE_HTTP_URL?>files/promos/promos.js?dp=<?=dumpcache?>"></script><?php }?>
+	<?php if(isset($GLOBALS['tem_menu_top']) && $GLOBALS['tem_menu_top'] == 1){?><script src="layout/<?=PROJETO?>/menu/menu_topo_v_<?=public_asset_version('layout/' . PROJETO . '/menu/menu_topo.js')?>.js"></script><?php }?>
+	<?php if(stream_resolve_include_path(SITE_SHELL_URL.'files/promos/promos.js')){?><script src="<?=SITE_HTTP_URL?>files/promos/promos.js?dp=<?=public_asset_version('files/promos/promos.js')?>"></script><?php }?>
 	<!-- MEGAMENU -->
 	<script src="<?=SITE_HTTP_URL?>external_api/site/megamenu/js/megamenu.js"></script>
 	<!-- FICHEIRO QUE CHAMA TODAS AS FUNCOES -->
-	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/site_v_<?=dumpcache?>.js?v=<?=filemtime(__DIR__.'/js/site.js')?>"></script>
+	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/site_v_<?=public_asset_version('layout/' . PROJETO . '/js/site.js')?>.js?v=<?=filemtime(__DIR__.'/js/site.js')?>"></script>
 	<!-- MODULOS HTML5 -->
-	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/theme_v_<?=dumpcache?>.js"></script>
+	<script src="<?=SITE_HTTP_URL?>layout/<?=PROJETO?>/js/theme_v_<?=public_asset_version('layout/' . PROJETO . '/js/theme.js')?>.js"></script>

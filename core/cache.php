@@ -1,6 +1,12 @@
 <?php
 if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__ ) exit();
 
+function public_asset_version(string $path): string
+{
+    $modifiedAt = @filemtime(dirname(__DIR__) . '/' . $path);
+    return $modifiedAt === false ? dumpcache : (string) $modifiedAt;
+}
+
 function get_cache($f_original='')
 {
 	$return='';

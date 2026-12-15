@@ -181,8 +181,8 @@ $(function()
 </script>
 <?php if(!$script){?><script type="text/javascript" src="../editor/ckeditor_4_5_1/ckeditor.js"></script>
 <script type="text/javascript" src="../editor/ckeditor_4_5_1/ckfinder/ckfinder.js"></script><?php }?>
-<link rel="stylesheet" type="text/css" href="sa.css?dp=<?php echo dumpacache?>" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="sa.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 
 <script type="text/javascript">
 	if(document.getElementById){document.write('<style type="text/css">\n');document.write('.subm{display:none;}\n');document.write('</style>\n');}

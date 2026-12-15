@@ -495,8 +495,6 @@ function show_content_list($ID_PAI=0,$ID_instituicao=0,$ID_departamento=0)
 		$IDb=$rs->db_data['ID'];
 		$Grupo_ID=$rs->db_data["Grupo_ID"];
 		$designacao=$rs->db_data["Nome"].' '.$rs->db_data["Apelido"];
-		$username=$rs->db_data['Username'];
-		$password=$rs->db_data['Password'];
 		$Visivel=$rs->db_data['Estado'];//registou-se
 		$Visivel2=$rs->db_data['Ativo'];//recebeu email e confirmou registo
 		$Afiliado=$rs->db_data['Afiliado'];
@@ -598,7 +596,7 @@ function show_content_list($ID_PAI=0,$ID_instituicao=0,$ID_departamento=0)
             <td align="center" width=80 class="preto"><?php echo $Newsletter?></td>
             <td width="30" align="center"><img src="<? if($Visivel || $Visivel2) echo "../images/ok.png"; else echo "../images/del.png";?>" border=0 align="absmiddle"></td>
             <?php if($Visivel || $Visivel2){?>
-            	<td width="30" align="center" title="Autenticar-se como cliente" onclick="LoginCliente('<?php echo $username?>', '<?php echo $password?>')"><img style="cursor:pointer;" src="key.png" border=0 align="absmiddle"></td>
+            <td aria-hidden="true"></td>
 			<?php }else{?>
 				<td width="30" align="center"></td>
 			<? }?>
@@ -734,7 +732,7 @@ function InsertNewRecord()
 	$Img_peq1["temp"] = $_FILES['img_peq1']['tmp_name'];
 	$altera_img=0;if($Img_peq1["name"]){$altera_img=1;$pos=strrpos($Img_peq1["name"],".");$img_ext=substr($Img_peq1["name"],$pos+1,strlen($Img_peq1["name"])+1-$pos);}
 
-	if($_POST["m_password"])
+	if(!empty($_POST["m_password"]))
 	{
 		$m_password = encripta(clean_var($_POST["m_password"]));
 		$sql =
@@ -1029,7 +1027,7 @@ function ChangeRecord()
 		$Privilegios = clean_var($_POST["Privilegios"]);
 		$Desconto = clean_var($_POST["Desconto"]);
 
-		if($_POST["m_password"])
+		if(!empty($_POST["m_password"]))
 		{
 			$m_password = encripta(clean_var($_POST["m_password"]));
 			$sql = 'UPDATE

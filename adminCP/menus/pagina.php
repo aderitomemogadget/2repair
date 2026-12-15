@@ -115,7 +115,7 @@
 	include "../layout/body.inc.php";
 ?>
 <link rel="stylesheet" type="text/css" href="chosen/sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen/chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen/chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 
 <script type="text/javascript">
 $(document).ready(function()

@@ -1296,7 +1296,7 @@ function get_produtc_info($prod_id=0,$prod_obj_id='',$gera_images=1,$id_fam=0,$l
                     $i_small=unserialize(IMG_SMALL);
                     $i_thum=unserialize(IMG_THUM);
                     $i_prod=unserialize(IMG_PROD);
-					$i_zoom=unserialize(IMG_ZOOM);
+					$i_zoom=defined('IMG_ZOOM') ? unserialize(IMG_ZOOM) : array('ativo' => 0, 'crop' => 0, 'm_trans' => 0, 'c_white' => 0);
 
                     for ($i=0; $i < count($arr_imagens); $i++)
                     {
@@ -1669,7 +1669,7 @@ function get_produtc_info_essentials($prod_id=0,$ignore_img=0)
 						$i_small=unserialize(IMG_SMALL);
 						$i_thum=unserialize(IMG_THUM);
 						$i_prod=unserialize(IMG_PROD);
-						$i_zoom=unserialize(IMG_ZOOM);
+						$i_zoom=defined('IMG_ZOOM') ? unserialize(IMG_ZOOM) : array('ativo' => 0, 'crop' => 0, 'm_trans' => 0, 'c_white' => 0);
 						$i=0;
 
 						for ($i=0; $i < count($arr_imagens); $i++)
@@ -2051,13 +2051,14 @@ function get_product_families($id_pai)
 function get_product_families_Margem_formula($id_pai)
 {
     $db_link=\db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
-    $rs=new Dataobj; $margem=0;
+    $rs=new Dataobj; $margem='';
     //$sql='SELECT pf.ID,pf.ID_ORG,pf.Margem_formula FROM products_families pf WHERE pf.visivel=1 AND pf.ID='.$id_pai;
     $sql='SELECT pf.ID,pf.ID_ORG,pf.Margem_formula FROM products_families pf WHERE pf.ID='.$id_pai;
     $rs->db_open($db_link,$GLOBALS['DB_name'],$sql);
     if(!$rs->EOF())
 	{
-		if(trim($rs->db_data['Margem_formula']) != '') $margem=$rs->db_data['Margem_formula'];
+		$formula=(string)$rs->db_data['Margem_formula'];
+		if(trim($formula) !== '') $margem=$formula;
 		else $margem=get_product_families_Margem_formula($rs->db_data['ID_ORG']);
     }
     $rs->db_close();

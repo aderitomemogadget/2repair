@@ -133,7 +133,7 @@ function totext2(v, txt, txt2){if(v > 0){$('#fam'+v).val(txt);$('#fam_'+v).html(
 <table class="t3" align="center" border=0 cellpadding=0 cellspacing=0>
 <tr>
     <td valign="top" align="left"><?
-		show_page_tools(filter);?>
+		show_page_tools();?>
         <form action="reordena.php" name="lista_produtos" method="post"><?
 		show_content_list();
         show_page_bottom_tools();?>

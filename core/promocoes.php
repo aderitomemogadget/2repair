@@ -3,9 +3,10 @@ if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__
 
 function getSalesPromotions()
 {		
+	$cmp_res=null;
 	// INFORMAÇÃO DO CARRINHO
 	$cart=cart_info();
-	$cprds=implode(',',$cart['cartprods']);
+	$cprds=implode(',',isset($cart['cartprods']) ? $cart['cartprods'] : array());
 
 	if($cprds != '')
 	{
@@ -79,7 +80,7 @@ function getSalesPromotionsOffers($PROMO_ID=0,$TIPOCAMPANHA=0,$desc='')
 {		
 	// INFORMAÇÃO DO CARRINHO
 	$cart=cart_info();
-	$cprds=implode(',',$cart['cartprods']);
+	$cprds=implode(',',isset($cart['cartprods']) ? $cart['cartprods'] : array());
 	$db_link=db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
 	$rs=new DataObj;$rs2=new DataObj;
 	$sql='SELECT PROD_ID, DESIGNACAO FROM sales_promotions_offers WHERE promo_id="'.$PROMO_ID.'" ORDER BY DESIGNACAO';
@@ -1080,9 +1081,9 @@ function cart_info($id_prod=0)
 {
 	global $n_enc, $enc, $shop;	
 	$total=0;
+	$i=1;
 	if($n_enc > 0 && $id_prod==0)
 	{
-		$i=1;	
 		while($i<=$n_enc)
 		{
 			$prod_id=$shop[$i][1];

@@ -48,13 +48,6 @@
 	include "../layout/header.inc.php";
 	include "../layout/body.inc.php";?>
 	<script>
-		function LoginCliente(username, password){
-			$.post("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>", { login: "1", submit1: "1", redirect: "0", referer: "", m_email: username, m_password: password, admin: 1})
-			.done(function (data){
-				window.open("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>");
-			});
-
-		}
 		$(function()
 		{
 			$('.dropdata').datepicker({showOn: "button", buttonImage: "../../external_api/datepicker/images/calendar.png", buttonImageOnly: true, dateFormat: 'yy-mm-dd', changeMonth: true, changeYear: true});
@@ -66,7 +59,7 @@
 	<tr>
 		<td valign="top" align="left"><?
 			include "../layout/menus.inc.php";
-			show_page_tools(filter);
+			show_page_tools();
 			show_content_list();
 			show_page_bottom_tools();
 			?>

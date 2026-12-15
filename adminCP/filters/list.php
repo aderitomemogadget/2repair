@@ -12,7 +12,7 @@
 	<tr>
 		<td valign="top" align="left"><?php
 			include "../layout/menus.inc.php";
-			show_page_tools(filter);
+			show_page_tools();
 			?>
 			<form action="list.php" method="post" name="lista_paginas" onSubmit="return checkFields()">
 			<?php

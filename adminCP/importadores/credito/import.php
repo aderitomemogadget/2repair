@@ -145,7 +145,8 @@ $prazos = array();
 //echo $insert;
 if(isset($_POST) && $_POST['btn']=='Upload' ){
 	if(isset($_FILES['excel']) && $_FILES['excel']['error']==0) {
-		require_once dirname(__FILE__) . '/import_xls2/PHPExcel-1.8/Classes/PHPExcel.php';
+		require_once __DIR__ . '/../../../core/spreadsheet_reader.php';
+		spreadsheetLoadLibrary(__DIR__ . '/import_xls2/PHPExcel-1.8/Classes/PHPExcel.php');
 		$v = 1;
 		$tmpfname = $_FILES['excel']['tmp_name'];
 		/**/
@@ -187,7 +188,7 @@ if(isset($_POST) && $_POST['btn']=='Upload' ){
 		//$thefile = dirname(__FILE__) .'/../../../files/importar/'.$filename.'.csv';
 
 
-		$excelReader = PHPExcel_IOFactory::createReaderForFile($thefile);
+		$excelReader = spreadsheetCreateReaderForFile($thefile);
 		$excelObj = $excelReader->load($thefile);
 		$worksheet = $excelObj->getSheet(0);
 		$lastRow = $worksheet->getHighestRow();

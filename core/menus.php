@@ -952,15 +952,7 @@ function getCategoriesRec($id_org)
 
 	if(empty($arvore2)) $arvore2[]=$id_org;
 
-	$output="";
-	$t=(count($arvore2)-1);
-	for($a=0;$a<count($arvore2);$a++)
-	{
-		$output[$t]=$arvore2[$a];
-		$t--;
-	}
-	ksort($output);
-	return $output;
+	return array_reverse($arvore2);
 }
 function show_menu_fams($ID_ORG=0,$tipobanner=0,$menu_nome='')
 {

@@ -1,6 +1,12 @@
 <?php
+	$pdfOutputLevel = ob_get_level();
+	ob_start();
 	include "settings.inc.php";
-	require_once('mpdf/mpdf.php');
+	if (PHP_VERSION_ID >= 80000) {
+    require_once '/var/lib/2repair-rma-pdf/vendor/autoload.php';
+} else {
+    require_once('mpdf/mpdf.php');
+}
 
 
 	error_reporting(E_ALL);
@@ -475,15 +481,23 @@
 die();*/
 
 	// ESCREVE E IMPRIME
-	$mpdf = new mPDF('c', 'A4');
+	if (PHP_VERSION_ID >= 80000) {
+    $mpdf = new \Mpdf\Mpdf(array(
+        'mode' => 'c',
+        'format' => 'A4',
+        'tempDir' => '/var/lib/2repair-rma-pdf/tmp',
+    ));
+} else {
+    $mpdf = new mPDF('c', 'A4');
+}
 	$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 
 	$mpdf->AddPageByArray([
-	    'margin-left' 	=> '9mm',
-	    'margin-right'	=> '9mm',
-	    'margin-top' 	=> '9mm',
-	    'margin-bottom' => '9mm',
+	    'margin-left' 	=> 9,
+	    'margin-right'	=> 9,
+	    'margin-top' 	=> 9,
+	    'margin-bottom' => 9,
 	]);
 
 
@@ -497,5 +511,7 @@ die();*/
 
 
 
+	while (ob_get_level() > $pdfOutputLevel && ob_end_clean()) {
+	}
 	$mpdf->Output('ENC-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
 ?>

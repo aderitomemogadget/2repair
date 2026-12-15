@@ -5,7 +5,8 @@
     require_once('../layout/header.inc.php');
     require_once('../layout/body.inc.php');
 
-	require_once dirname(__FILE__) . '/import_xls2/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php';
+	require_once __DIR__ . '/../../core/spreadsheet_reader.php';
+	spreadsheetLoadLibrary(__DIR__ . '/import_xls2/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php');
 
 	?>
 	<style>
@@ -44,14 +45,14 @@
 						$totalObrigatorios = 0;
 						$camposIgnorados = array();
 
-						$objReader = PHPExcel_IOFactory::createReader('Excel2007');
+						$objReader = spreadsheetCreateReader('Excel2007');
 
 						$inputFileType = 'Excel2007';
 						$inputFileName = FILE_PATH.$filename.'.'.$ext;
 						$sheetIndex = 0;
 						$myRow = 1; // LINHA COM OS CABECALHOS
 
-						$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+						$objReader = spreadsheetCreateReader($inputFileType);
 						$sheetnames = $objReader->listWorksheetNames($inputFileName);
 						$objReader->setLoadSheetsOnly($sheetnames[$sheetIndex]);
 						$objPHPExcel = $objReader->load($inputFileName);
@@ -61,7 +62,7 @@
 						$names = array();
 						foreach($sheetData[0] as $field){ if(trim($field) != '')$names[] = trim($field); }
 
-						$CAMPOS_PERMITIDOS = array_map("CAMPOS", $GLOBALS['arr_campos_importar']);
+						$CAMPOS_PERMITIDOS = array();
 
 						foreach($GLOBALS['arr_campos_importar'] as $campos)
 						{

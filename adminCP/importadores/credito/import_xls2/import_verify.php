@@ -1,10 +1,11 @@
 <?php
 	header('Content-Type: text/html; charset=utf-8');
-	$path = dirname( __FILE__ ) . '/../../../../core/';
+	$path = __DIR__ . '/../../../../core/';
 	require_once $path . 'core_files.php';
-	require_once dirname( __FILE__ ).'/../../../../adminCP/products/funcoesfiltros.inc.php';
-	require_once dirname( __FILE__ ).'/../../../../adminCP/products/filtros/funcoes.inc.php';
-	require_once dirname(__FILE__) . '/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php';
+	require_once __DIR__ . '/../../../products/funcoesfiltros.inc.php';
+	require_once __DIR__ . '/../../../products/filtros/funcoes.inc.php';
+	require_once __DIR__ . '/../../../../core/spreadsheet_reader.php';
+	spreadsheetLoadLibrary(__DIR__ . '/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php');
 
 
 	error_reporting(E_ALL);
@@ -67,14 +68,14 @@
 			chmod($myFile, 0755);
 
 
-			$objReader = PHPExcel_IOFactory::createReader('Excel2007');
+			$objReader = spreadsheetCreateReader('Excel2007');
 
 			$inputFileType = 'Excel2007';
 			$inputFileName = $file_path;
 			$sheetIndex = 0;
 			$myRow = 1; // LINHA COM OS CABECALHOS
 
-			$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+			$objReader = spreadsheetCreateReader($inputFileType);
 			$sheetnames = $objReader->listWorksheetNames($inputFileName);
 			$objReader->setLoadSheetsOnly($sheetnames[$sheetIndex]);
 			$objPHPExcel = $objReader->load($inputFileName);
@@ -97,7 +98,7 @@
 			if(empty($names)){ log_error('Não foi especificado o nome das colunas'); exit; }
 
 
-			$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+			$objReader = spreadsheetCreateReader($inputFileType);
 			$sheetnames = $objReader->listWorksheetNames($inputFileName);
 			$objReader->setLoadSheetsOnly($sheetnames[$sheetIndex]);
 			$objPHPExcel = $objReader->load($inputFileName);

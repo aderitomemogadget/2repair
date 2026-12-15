@@ -20,6 +20,7 @@
 <td valign="top">
 <?php
 	$arr_cat = getFiltros1();
+	$prd_fltrs = array();
 	if(isset($_GET['ID']) && $_GET['ID'] > 0) $prd_fltrs = getFiltrosProd($ID_Fam);
 ?>
 <table border="0" cellpadding="2" cellspacing="0" id="tablefiltros">

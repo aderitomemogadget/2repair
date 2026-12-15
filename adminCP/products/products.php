@@ -693,7 +693,7 @@ function get_precos(a)
 		<td align="center">
 			<input class="btn btn-primary" type="button" name="Submit" onclick="verify_fields()" value=" <?php echo $task_button;?> " />
 			<input class="btn btn-info" type="button" name="cancelar" value=" Pré-visualizar " onclick="javascript:window.open('<?php echo $GLOBALS['site_http_url'].'index.php?page_id='.$GLOBALS['products_page_id'].'&prod_id='.$ID.'&site_lingua='.$GLOBALS['admin_lang'].'&site_prev=1';?>','_blank');" />
-			<input class="btn btn-secondary" type="button" name="cancelar" value=" Cancelar " onMouseUp="javascript:window.open('products_families.php?ID=<?php echo (isset($ID_Fam) && $ID_Fam > 0) ? $ID_Fam : (isset($_GET['ID_ORG']) && $_GET['ID_ORG'] > 0) ? $_GET['ID_ORG'] : 0 ?>','_self')" />
+			<input class="btn btn-secondary" type="button" name="cancelar" value=" Cancelar " onMouseUp="javascript:window.open('products_families.php?ID=<?php echo (isset($ID_Fam) && $ID_Fam > 0) ? $ID_Fam : ((isset($_GET['ID_ORG']) && $_GET['ID_ORG'] > 0) ? $_GET['ID_ORG'] : 0) ?>','_self')" />
 		</td>
 		</tr>
 		</table>

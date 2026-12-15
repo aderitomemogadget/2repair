@@ -84,7 +84,7 @@
 ?>
 	<script>$(function(){ $('.result').hide();$('.result2').hide();});</script>
 	<link rel="stylesheet" href="sa.css" type="text/css" media="all" />
-	<link rel="stylesheet" type="text/css" href="chosen/chosen.css?dp=<?php echo dumpacache?>" />
+	<link rel="stylesheet" type="text/css" href="chosen/chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 
 	<div class="center">
 		<form name="form" method="post" action="pagina_trata.php?id_metodo=<?php echo $id_metodo?>&task_form=<?php echo $task_form?>&dump=<?php echo uniqID("")?>" enctype="multipart/form-data">

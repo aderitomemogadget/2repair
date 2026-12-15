@@ -82,6 +82,6 @@ require_once $path.'modulos.php';
 if(isset($GLOBALS['tem_chat']) && $GLOBALS['tem_chat'] == 1)require_once $path.'ebook.php';
 require_once $path.'cache.php';
 require_once $path.'return_filtros.php';
-if($prod_id > 0 && (isset($prod_servicos_extra_id)) && (isset($GLOBALS['carrinho_conf']) && $GLOBALS['carrinho_conf']['tem_servicos_extra'] == 1))require_once $path.'servicos_extra.php';
+if(($prod_id ?? 0) > 0 && (isset($prod_servicos_extra_id)) && (isset($GLOBALS['carrinho_conf']) && $GLOBALS['carrinho_conf']['tem_servicos_extra'] == 1))require_once $path.'servicos_extra.php';
 
 //$browser = browser_detect();

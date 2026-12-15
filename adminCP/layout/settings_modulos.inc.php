@@ -107,10 +107,11 @@ function definicoes_plataforma_admin()
 	if((isset($DB_host_db) && $DB_host_db != '') && (isset($DB_user_db) && $DB_user_db != '') && (isset($DB_pass_db) && $DB_pass_db != '') && (isset($DB_name_db) && $DB_name_db != ''))
 	{
 		$db_error_connection = false;
-		$link = mysql_connect($DB_host_db, $DB_user_db, $DB_pass_db);
+		$link = db_opendb_conection($DB_host_db, $DB_user_db, $DB_pass_db, false);
 		if (!$link) {
 			$db_error_connection = true;
 		}else{
+			db_closedb_conection($link);
 			$DB_host =  $DB_host_db;
 			$DB_user =  $DB_user_db;
 			$DB_pass =  $DB_pass_db;

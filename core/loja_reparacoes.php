@@ -19,8 +19,8 @@ if (!isset($d_rep)) { $d_rep = '';}
 if (!$d_rep) { $d_rep = uniqid("");}
 
 
-$aprovar = intval($_GET['aprovar']);
-if ($aprovar != '') 
+$aprovar = filter_var($_GET['aprovar'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($aprovar !== false) 
 {
     $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
     $sql = "UPDATE rmas set m_estado = 7 where ID=$aprovar";
@@ -32,8 +32,8 @@ if ($aprovar != '')
     echo '<script>window.location.href="'.$GLOBALS['site_http_url'] . seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1";</script>';
 }
 
-$recusar = intval($_GET['recusar']);
-if ($recusar != '') 
+$recusar = filter_var($_GET['recusar'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($recusar !== false) 
 {
     $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
     $sql = "UPDATE rmas set m_estado = 8 where ID=$recusar";

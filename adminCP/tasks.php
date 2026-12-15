@@ -112,7 +112,7 @@
 
 								$dt=date('Y-m-d');
 								$myFile=$site_shell_url."files/kk".$dt.".txt"; 
-								$no_of_lines = count(file($myFile));
+								$no_of_lines = count(@file($myFile) ?: []);
 								echo number_format($no_of_lines,2);
 								
 								?></div>
@@ -131,7 +131,7 @@
 
 							$dt=date('Y-m-d');
 							$myFile=$site_shell_url."files/artigos_desativados".$dt.".txt"; 
-							$no_of_lines = count(file($myFile));
+							$no_of_lines = count(@file($myFile) ?: []);
 							echo number_format($no_of_lines,2);
 							
 							?></div>
@@ -149,7 +149,7 @@
 
 							$dt=date('Y-m-d');
 							$myFile=$site_shell_url."files/artigos_sem_stock".$dt.".txt"; 
-							$no_of_lines = count(file($myFile));
+							$no_of_lines = count(@file($myFile) ?: []);
 							echo number_format($no_of_lines,2);
 							
 							?></div>

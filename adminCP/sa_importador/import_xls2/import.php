@@ -1,10 +1,11 @@
 <?php
 	header('Content-Type: text/html; charset=utf-8');
-	$path = dirname( __FILE__ ) . '/../../../core/';
+	$path = __DIR__ . '/../../../core/';
 	require_once $path . 'core_files.php';
-	require_once dirname( __FILE__ ).'/../../../admin_/products/funcoesfiltros.inc.php';
-	require_once dirname( __FILE__ ).'/../../../admin_/products/filtros/funcoes.inc.php';
-	require_once dirname(__FILE__) . '/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php';
+	require_once __DIR__ . '/../../products/funcoesfiltros.inc.php';
+	require_once __DIR__ . '/../../products/filtros/funcoes.inc.php';
+	require_once __DIR__ . '/../../../core/spreadsheet_reader.php';
+	spreadsheetLoadLibrary(__DIR__ . '/PHPExcel-1.8/Classes/PHPExcel/IOFactory.php');
 
 
 	error_reporting(E_ALL);

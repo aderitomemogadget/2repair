@@ -2297,13 +2297,8 @@ function carrinho_purchase()
 				{
 					$Promos_ID .= $value.';';
 				}
-				$result_prom=@array_filter(array_flatten($DATAFIMCMP_arr));
-				$min_key=@array_search(min($result_prom),$result_prom);
-				$data_limite='';
-				if(isset($result_prom[$min_key]) && is_array($result_prom) && !empty($result_prom[$min_key]))
-				{
-					$data_limite=$result_prom[$min_key];
-				}
+				$result_prom=array_filter(array_flatten(isset($DATAFIMCMP_arr) ? $DATAFIMCMP_arr : array()));
+				$data_limite=empty($result_prom) ? '' : min($result_prom);
 
 				$tot=$totalEncomenda['TOTALCIVA'] + $totalEncomenda['TOTAL_GARANTIA'] + $totalEncomenda['TOTAL_EXTRAS'] - $totalEncomenda['DESCONTOS'] + $PortesCarrinho + $taxas;
 
@@ -6333,9 +6328,9 @@ function getPortesArtigo($metodo_expedicao,$pais,$prod_id)
 	// if($pais==432 && $enc_total > 200) $portes=0;
 	return $portes;
 }
-function getLinhasPortes($metodo_expedicao='',$pais)
+function getLinhasPortes($metodo_expedicao,$pais)
 {
-	if(!$metodo_expedicao)return 0;
+	if(!$metodo_expedicao)return array();
 
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$site_http_url,$iva_default;
 	$db_link=\db_opendb_conection($DB_host,$DB_user,$DB_pass);

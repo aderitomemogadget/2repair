@@ -1,4 +1,16 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE && empty($_COOKIE[session_name()])) {
+    http_response_code(403);
+    exit;
+}
+$path = __DIR__ . '/../../core/';
+require_once $path . 'core_files.php';
+if (empty($admin_id) || !seguranca_admin_autenticado()) {
+    http_response_code(403);
+    exit;
+}
+?>
+<?php
 
 	error_reporting(E_ALL);
 	ini_set('display_errors',1);
@@ -96,6 +108,26 @@ $(this).css('background-color',$( this ).attr('bgcolor'));
 </script>
 <?php
 
+function memomonitor_optional_metric($program, $command)
+{
+    if (!function_exists('shell_exec') || (!is_executable('/usr/bin/' . $program) && !is_executable('/bin/' . $program))) {
+        return '';
+    }
+    return (string) shell_exec($command);
+}
+
+function memomonitor_capacity($total, $available)
+{
+    if (!is_numeric($total) || !is_numeric($available) || $total <= 0 || $available < 0 || $available > $total) {
+        return null;
+    }
+    return [
+        'total' => round((float) $total / 1048576, 2),
+        'available' => round((float) $available / 1048576, 2),
+        'used_percent' => round(((float) $total - (float) $available) * 100 / (float) $total, 0),
+    ];
+}
+
 //LINUX
 //PROCESSADOR
 $cpu_cores = shell_exec('cat /proc/cpuinfo | grep processor');
@@ -109,13 +141,13 @@ $cpu_speed = shell_exec('cat /proc/cpuinfo | grep "cpu MHz"');
 $cpu_speed = explode(':', $cpu_speed);
 $cpu_flags = shell_exec('cat /proc/cpuinfo | grep "flags"');
 $cpu_flags = explode(':', $cpu_flags);
-$cpu_x64 = strpos($cpu_flags['1'],'ln');
-$cpu_hyper_thred = strpos($cpu_flags['1'],'ht');
-$cpu_load_average = shell_exec('procinfo | grep "Load average"');
+$cpu_x64 = strpos($cpu_flags[1] ?? '','ln');
+$cpu_hyper_thred = strpos($cpu_flags[1] ?? '','ht');
+$cpu_load_average = memomonitor_optional_metric('procinfo', 'procinfo | grep "Load average"');
 $cpu_load_average = explode('Load average:', $cpu_load_average);
-$cpu_load_average = explode(' ', $cpu_load_average['1']);
+$cpu_load_average = explode(' ', $cpu_load_average[1] ?? '');
 //MEMÓRIA
-$mem_mem = shell_exec('procinfo | grep RAM:');
+$mem_mem = memomonitor_optional_metric('procinfo', 'procinfo | grep RAM:');
 while (strpos($mem_mem,'  ') !== false)
 {
   $mem_mem = str_replace('  ',' ',$mem_mem);
@@ -132,21 +164,30 @@ $disco_total = explode(" ", $disco_disco);
 $sis_operativo = shell_exec('cat /etc/issue');
 $sis_operativo = str_replace('\n','',$sis_operativo);
 $sis_operativo = str_replace('\l','',$sis_operativo);
-$sis_mem_virt = shell_exec('procinfo | grep Swap:');
+$sis_mem_virt = memomonitor_optional_metric('procinfo', 'procinfo | grep Swap:');
 while (strpos($sis_mem_virt,'  ') !== false)
 {
   $sis_mem_virt = str_replace('  ',' ',$sis_mem_virt);
 }
 $sis_mem_virt = explode(" ", $sis_mem_virt);
-$sis_processos = shell_exec('top -b -n1 | grep Task');
+$sis_processos = memomonitor_optional_metric('top', 'top -b -n1 | grep Task');
 while (strpos($sis_processos,'  ') !== false)
 {
   $sis_processos = str_replace('  ',' ',$sis_processos);
 }
 $sis_processos = explode(" ", $sis_processos);
-$sis_last_boot = shell_exec('who -b');
+$sis_last_boot = memomonitor_optional_metric('who', 'who -b');
 preg_match('/[a-zA-Z]{3} [0-9]+ [0-9]+:[0-9]+/', $sis_last_boot,$sis_last_boot);
-$sis_last_boot = explode(" ", $sis_last_boot['0']);
+$sis_last_boot = explode(" ", $sis_last_boot[0] ?? '');
+$monitorLoad = is_numeric($cpu_load_average[1] ?? null) ? (float) $cpu_load_average[1] : null;
+$monitorRam = memomonitor_capacity($mem_detalhes[1] ?? null, $mem_detalhes[3] ?? null);
+$monitorDiskTotal = is_numeric($disco_total[2] ?? null) && is_numeric($disco_total[3] ?? null)
+    ? (float) $disco_total[2] + (float) $disco_total[3] : null;
+$monitorDisk = memomonitor_capacity($monitorDiskTotal, $disco_total[3] ?? null);
+$monitorSwap = memomonitor_capacity($sis_mem_virt[1] ?? null, $sis_mem_virt[3] ?? null);
+$monitorBoot = count($sis_last_boot) >= 3
+    ? $sis_last_boot[1] . ' de ' . $sis_last_boot[0] . ' pelas ' . $sis_last_boot[2] . ' horas'
+    : 'Indispon&iacute;vel';
 
 ?>
 
@@ -222,7 +263,7 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
 
 						function sys_getloadavg_hack()
 						{
-						    $str = substr(strrchr(shell_exec("uptime"),":"),1);
+						    $str = substr(strrchr(memomonitor_optional_metric("uptime", "uptime"),":"),1);
 						    $avs = array_map("trim",explode(",",$str));
 						    return $avs;
 						}
@@ -230,8 +271,7 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
 						$free = ((disk_free_space('/')));
 						$total = ((disk_total_space('/')));
 
-						$disk_percent=$free*100/$total;
-						$disk_percent=number_format($disk_percent,2,".","");
+						$disk_percent = $total > 0 && $free !== false ? number_format($free * 100 / $total, 2, '.', '') : 'Indispon&iacute;vel';
 
 						function shapeSpace_system_cores()
 						{
@@ -272,7 +312,7 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
 	                </li>
 	                <li>
 	                    <h4>NUMBER OF RUNNING PROCESS</h4>
-	                    <?=$sis_processos['1']; ?>
+	                    <?= $sis_processos[1] ?? 'Indispon&iacute;vel' ?>
 	                </li>
 	                <li>
 	                    <h4>DISK SPEED IO: 159 MB/s</h4>
@@ -294,20 +334,16 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
 		<!-- begin col-6 -->
         <div class="col-lg-12"><?
 
-		$path = '../../core/';
-		require_once $path . 'core_files.php';
 		global $DB_host,$DB_user,$DB_pass,$DB_name,$site_http_url,$site_lang;
 
         $host=$DB_host;
         $user=$DB_user;
         $pass=$DB_pass;
 
-		$link = mysql_connect($host,$user,$pass);
-		if (!$link) {
-		    die('Could not connect: ' . mysql_error());
-		}
-		$ver=mysql_get_server_info();
-		$mysql_status = explode('  ', mysql_stat($link));
+		$link = db_opendb_conection($host, $user, $pass);
+		$ver = mysqli_get_server_info($link);
+		$status = mysqli_stat($link);
+		$mysql_status = is_string($status) && $status !== '' ? explode('  ', $status) : [];
         ?>
 
         				<!-- begin widget -->
@@ -338,7 +374,7 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
                                                 	<tr>
 	                                                    <td><?=$i+1?></td>
 	                                                    <td><?=$dados[0]?>:</td>
-	                                                    <td><?=$dados[1]?></td>
+	                                                    <td><?=($dados[1] ?? '')?></td>
                                                 	</tr><?
                                                 	$i++;
                                                 }?>
@@ -346,8 +382,8 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
                                                     <td colspan="3"><b>RESUMO:</b></td>
                                             	</tr><?
 
-												$result = mysql_query("show variables like '%open%'", $link);
-												while ($row = mysql_fetch_assoc($result))
+												$result = mysqli_query($link, "show variables like '%open%'");
+												while ($result instanceof mysqli_result && ($row = mysqli_fetch_assoc($result)))
 												{
 													$var_name=$row['Variable_name'];
 
@@ -366,8 +402,8 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
                                             	</tr><?
 
 
-												$result = mysql_query("show global status like 'open_%'", $link);
-												while ($row = mysql_fetch_assoc($result))
+												$result = mysqli_query($link, "show global status like 'open_%'");
+												while ($result instanceof mysqli_result && ($row = mysqli_fetch_assoc($result)))
 												{
 													$var_name=$row['Variable_name'];
 
@@ -385,8 +421,8 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
                                             	<tr>
                                                     <td colspan="3"><a href="https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html" target="_new"><b>LIMITES:</b><a></b></td>
                                             	</tr><?
-												$result = mysql_query("show variables like '%limit%'", $link);
-												while ($row = mysql_fetch_assoc($result))
+												$result = mysqli_query($link, "show variables like '%limit%'");
+												while ($result instanceof mysqli_result && ($row = mysqli_fetch_assoc($result)))
 												{
 													$var_name=$row['Variable_name'];
 
@@ -408,8 +444,8 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
 												    $i++;
 												}
 
-												$result = mysql_query("show variables like '%timeout%'", $link);
-												while ($row = mysql_fetch_assoc($result))
+												$result = mysqli_query($link, "show variables like '%timeout%'");
+												while ($result instanceof mysqli_result && ($row = mysqli_fetch_assoc($result)))
 												{
 													$var_name=$row['Variable_name'];
 
@@ -431,8 +467,8 @@ $sis_last_boot = explode(" ", $sis_last_boot['0']);
                                             	</tr><?
 
 
-												$result = mysql_query('SHOW STATUS', $link);
-												while ($row = mysql_fetch_assoc($result))
+												$result = mysqli_query($link, 'SHOW STATUS');
+												while ($result instanceof mysqli_result && ($row = mysqli_fetch_assoc($result)))
 												{
 													$var_name=$row['Variable_name'];
 													$var_name=str_replace('Opened_files','Opened_files (how many times you have opened a table since the last time you restarted mysqld)',$var_name);
@@ -503,11 +539,11 @@ $MODULO['detalhes']		= 'Informações do servidor e estado do sistema.';
 				<td>
 					<b>Processadores:</b><br />
 						<br />
-						<?= trim($cpu_modelo['1']); ?> @ <?=$cpu_speed['1']; ?>Mhz (<?=$cpu_load_average['1']; ?>%)<br />
+						<?= trim($cpu_modelo[1] ?? 'Indispon&iacute;vel'); ?> @ <?php if (isset($cpu_speed[1])) { echo $cpu_speed[1] . 'Mhz'; } else { echo 'Indispon&iacute;vel'; } ?> (<?= $monitorLoad === null ? 'Indispon&iacute;vel' : $monitorLoad . '%' ?>)<br />
         <small>Endereçamento Actual</small> <? if($cpu_x64 = 1)  echo "64"; else echo "32"; ?>bit<br />
         <small>Nº de Núcleos</small> <?=$cpu_ncores; ?> | <small>Núcleos Lógicos</small> <? if($cpu_hyper_thred == "")  echo $cpu_ncores; else echo $cpu_ncores*2; ?><br />
         <div class="ui-progressbar ui-widget ui-widget-content ui-corner-all" style="height:15px;">
-							 <div style="width: <?=$cpu_load_average['1']; ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div>
+							 <?php if ($monitorLoad !== null) { ?><div style="width: <?= max(0, min(100, $monitorLoad)) ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div><?php } ?>
 						</div>
 				</td>
 			</tr>
@@ -518,9 +554,9 @@ $MODULO['detalhes']		= 'Informações do servidor e estado do sistema.';
 				<td width="55" valign="top"><img src="./pictures/memory.png?w=48&amp;h=48" alt="RAM" /></td>
 				<td>
 					<b>Memória:</b><br />
-						<small>Disponível</small> <?= round($mem_detalhes['3'] / 1048576, 2); ?>GB | <small>Capacidade</small> <?= round($mem_detalhes['1'] / 1048576, 2); ?>GB<br />
+						<?php if ($monitorRam === null) { ?><small>Indispon&iacute;vel</small><?php } else { ?><small>Disponível</small> <?= $monitorRam['available'] ?>GB | <small>Capacidade</small> <?= $monitorRam['total'] ?>GB<?php } ?><br />
 						<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all" style="height:15px;">
-							 <div style="width: <?= round(($mem_detalhes['1'] - $mem_detalhes['3']) * 100 / $mem_detalhes['1'], 0); ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div>
+							 <?php if ($monitorRam !== null) { ?><div style="width: <?= $monitorRam['used_percent'] ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div><?php } ?>
 						</div>
 				</td>
 			</tr>
@@ -533,9 +569,9 @@ $MODULO['detalhes']		= 'Informações do servidor e estado do sistema.';
 				<td>
 					<b>Discos Rígidos:</b><br />
 						<br />
-						<?= trim($obj->Name); ?> <small>Disponível</small> <?= round($disco_total['3'] / 1048576, 2); ?>GB | <small>Capacidade</small> <?= round(($disco_total['2'] + $disco_total['3']) / 1048576, 2); ?>GB<br />
+						<?= trim($obj->Name ?? ''); ?> <?php if ($monitorDisk === null) { ?><small>Indispon&iacute;vel</small><?php } else { ?><small>Disponível</small> <?= $monitorDisk['available'] ?>GB | <small>Capacidade</small> <?= $monitorDisk['total'] ?>GB<?php } ?><br />
 						<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all" style="height:15px;">
-							 <div style="width: <?= round((($disco_total['2'] + $disco_total['3']) - $disco_total['3']) * 100 / ($disco_total['2'] + $disco_total['3']), 0); ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div>
+							 <?php if ($monitorDisk !== null) { ?><div style="width: <?= $monitorDisk['used_percent'] ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div><?php } ?>
 						</div>
 				</td>
 			</tr>
@@ -546,15 +582,15 @@ $MODULO['detalhes']		= 'Informações do servidor e estado do sistema.';
 				<td width="55" valign="top"><img src="./pictures/ubuntu.png" width="48" alt="HDD" /></td>
 				<td>
 					<b>Sistema:</b><br />
-						<?=$sis_operativo; ?> <small><?=$obj->CSDVersion; ?></small><br /><br />
+						<?=$sis_operativo; ?> <small><?= $obj->CSDVersion ?? '' ?></small><br /><br />
 						<b>Memória Virtual:</b><br />
-						<small>Disponível</small> <?= round($sis_mem_virt['3'] / 1048576, 2); ?>GB | <small>Capacidade</small> <?= round($sis_mem_virt['1'] / 1048576, 2); ?>GB<br />
+						<?php if ($monitorSwap === null) { ?><small>Indispon&iacute;vel</small><?php } else { ?><small>Disponível</small> <?= $monitorSwap['available'] ?>GB | <small>Capacidade</small> <?= $monitorSwap['total'] ?>GB<?php } ?><br />
 						<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all" style="height:15px;">
-							 <div style="width: <?= round(($sis_mem_virt['1'] - $sis_mem_virt['3']) * 100 / $sis_mem_virt['1'], 0); ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div>
+							 <?php if ($monitorSwap !== null) { ?><div style="width: <?= $monitorSwap['used_percent'] ?>%;" class="ui-progressbar-value ui-widget-header ui-corner-left"></div><?php } ?>
 						</div>
 						<br />
 						<b>Outras Informações:</b><br />
-						<small>Processos</small> <?=$sis_processos['1']; ?> | <small>Último Boot</small> <?=$sis_last_boot['1'].' de '.$sis_last_boot['0'].' pelas '.$sis_last_boot['2'].' horas'; ?><br />
+						<small>Processos</small> <?= $sis_processos[1] ?? 'Indispon&iacute;vel' ?> | <small>Último Boot</small> <?= $monitorBoot ?><br />
 						<small>Arquitectura</small> <? if($cpu_x64 == "") echo "32-bit"; else echo "64-bit"; ?>
 				</td>
 			</tr>

@@ -51,7 +51,6 @@
 				$IDb=$rs->db_data['ID'];
 				//Dados para fatura
 				$m_nome=$rs->db_data['Nome'];
-				$Password=$rs->db_data['Password'];
 				$m_apelido=$rs->db_data['Apelido'];
 				$m_empresa=$rs->db_data['Empresa'];
 				$Desconto=$rs->db_data['Desconto'];
@@ -81,8 +80,6 @@
 				if(!$m_carteira) $m_carteira=0;
 				$m_totalgasto=$rs->db_data['TotalGasto'];
 				if(!$m_totalgasto) $m_totalgasto=0;
-				$Club_data_ini1 = explode(' ',$rs->db_data['Club_data_ini']);
-				$Club_data_fim1 = explode(' ',$rs->db_data['Club_data_fim']);
 				$Afiliado=$rs->db_data['Afiliado'];
 				$Afiliado_Perc=$rs->db_data['Afiliado_Perc'];
 				$m_cidade=$rs->db_data['Cidade'];
@@ -90,23 +87,15 @@
 				$m_num=$rs->db_data['Num'];
 				$obs=stripslashes($rs->db_data['obs']);
 
-				$Club_data_ini = $Club_data_ini1[0];
-				$Club_data_fim = $Club_data_fim1[0];
-
-
-				$data_hora1 = explode(' ',$Club_data_ini);
-				$data1 = explode('-',$data_hora1[0]);
-				$hora1 = explode(':',$data_hora1[1]);
-
-				$data_hora2 = explode(' ',$Club_data_fim);
-				$data2 = explode('-',$data_hora2[0]);
-				$hora2 = explode(':',$data_hora2[1]);
-
-
-				$d_ini = mktime($hora1[0],$hora1[1],$hora1[2],$data1[1],$data1[2],$data1[0]);
-				$d_fim = mktime($hora2[0],$hora2[1],$hora2[2],$data2[1],$data2[2],$data2[0]);
-
-				if($d_ini<=strtotime("now") && $d_fim>=strtotime("now")) $club_on = 1;
+				$club_start = trim((string) ($rs->db_data['Club_data_ini'] ?? ''));
+				$club_end = trim((string) ($rs->db_data['Club_data_fim'] ?? ''));
+				$club_date_format = '/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?: [0-9]{2}:[0-9]{2}:[0-9]{2})?$/D';
+				$d_ini = preg_match($club_date_format, $club_start) ? strtotime($club_start) : false;
+				$d_fim = preg_match($club_date_format, $club_end) ? strtotime($club_end) : false;
+				$now = time();
+				if ($d_ini !== false && $d_fim !== false && $d_ini <= $now && $d_fim >= $now) {
+					$club_on = 1;
+				}
 
 				//Dados para entrega
 				$m2_nome=$rs->db_data['Nome_ent'];
@@ -166,13 +155,6 @@
 	global $admin_lang;
 ?>
 <script>
-function LoginCliente(username, password){
-		$.post("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>", { login: "1", submit1: "1", redirect: "0", referer: "", m_email: username, m_password: password, admin: 1})
-		.done(function (data){
-			window.open("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>");
-		});
-
-	}
 function mostra_dados(obj)
 {
 	if(document.getElementById)
@@ -407,12 +389,10 @@ $(function()
                         <div style="clear:both"></div>
                         <div class="ct" style="width:100%">
                         	<div class="f_txt"><?=$GLOBALS['key_password'][$admin_lang]?></div>
-                        	<div class="f_ipt"><input type="password" placeholder="Password" autocomplete="off" class="form-control" title="" name="m_password" autocomplete="off" maxlength="255" value="" /></div>
+                        	<div class="f_ipt"><input type="password" autocomplete="new-password" placeholder="<?=!empty($ID) ? 'Deixar vazio para manter' : 'Palavra-passe'?>" class="form-control" title="" name="m_password" maxlength="255" value="" /></div>
                         </div>
-						<div title="Autenticar-se como cliente" onclick="LoginCliente('<?php echo $m_email?>', '<?php echo $Password?>')">&nbsp;<img style="cursor:pointer;" src="key.png" border=0 align="absmiddle"></div>
 
 
-                        <?php /*if(isset($_GET['ID']) && $_GET['ID'] > 0){?><div class="ct" style="width:100%"><div class="f_txt" onclick="document.getElementById('pass_show').style.display='block'" style="cursor:pointer;text-decoration:underline">mostrar:</div><div class="f_ipt" id="pass_show" style="display:none;font-weight:bold;"><?=$Password?></div></div><? } */?>
                         <div style="clear:both"></div>
                         <?php
                         if(isset($GLOBALS['tem_desconto_cliente']) && $GLOBALS['tem_desconto_cliente'] == 1)

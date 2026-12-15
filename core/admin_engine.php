@@ -9,7 +9,7 @@
 	function write_lang($str,$str2='')
 	{
 		global $site_lang,$key_linguas,$lingua_admin;
-		$key_file=$key_linguas[$str][$lingua_admin];
+		$key_file=$key_linguas[$str][$lingua_admin ?? ''] ?? '';
 		if($key_file=='')
 		{
 			$key_file=$str2;

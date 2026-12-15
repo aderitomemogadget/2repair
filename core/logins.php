@@ -112,8 +112,9 @@ function encripta($db_password)
     */
 
 
-   if(_AUTH_METHOD_ == 'cookie_key')return md5(_COOKIE_KEY_.$db_password);
-   if(_AUTH_METHOD_ == 'md5')return md5($db_password);
+   $authMethod = defined('_AUTH_METHOD_') ? constant('_AUTH_METHOD_') : '_AUTH_METHOD_';
+   if($authMethod == 'cookie_key')return md5(_COOKIE_KEY_.$db_password);
+   if($authMethod == 'md5')return md5($db_password);
    return base64_encode($db_password);
 }
 function desencripta($ss_passwd)

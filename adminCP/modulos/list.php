@@ -4,7 +4,7 @@
 	include "../layout/body.inc.php";
 	acoes_selecionados();
 	?>
-	<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?=dumpacache?>" />
+	<link rel="stylesheet" type="text/css" href="chosen.css?dp=dumpacache" />
 	<script language="JavaScript" src="sa.js"></script>
 	<form action="list.php" method="post" name="lista_paginas" id="lista_paginas">
 	<table class="t3" align="center" border="0" cellpadding="0" cellspacing="0">

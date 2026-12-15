@@ -1,5 +1,5 @@
 <?php
-$path = dirname( __FILE__ ) . '/../../../../core/';
+$path = dirname( __FILE__ ) . '/../../../core/';
 require_once $path . 'core_files.php';
 	
 $path = dirname( __FILE__ ) . '/import_verify.php';

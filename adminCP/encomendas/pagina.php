@@ -187,7 +187,7 @@
 			$TaxasSemIva=$rs->db_data["TaxasSemIva"];
 			$Cobrar=$rs->db_data["Cobrar"];
 			$TaxasPaypal=$rs->db_data["TaxasPaypal"];
-			$PercDesconto=$rs->db_data["PercDesconto="];
+			$PercDesconto=$rs->db_data["PercDesconto"] ?? 0;
 			$ValorDesconto=$rs->db_data["ValorDesconto"];
 			$ID_Vendedor=$rs->db_data["ID_Vendedor"];
 			$ID_Distribuidor=$rs->db_data["ID_Distribuidor"];
@@ -252,8 +252,8 @@
 
 			$enc_Nif = $rs->db_data['enc_Nif'];
 			$enc_Nif_ent = $rs->db_data['enc_Nif_ent'];
-			$enc_empresa = $rs->db_data['enc_empresa'];
-			$enc_empresa_ent = $rs->db_data['enc_empresa_ent'];
+			$enc_empresa = $rs->db_data['enc_empresa'] ?? '';
+			$enc_empresa_ent = $rs->db_data['enc_empresa_ent'] ?? '';
 
 			$taxas = $rs->db_data['Taxas'];
 
@@ -306,7 +306,7 @@
 
 ?>
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 <script>
 function Imprime(strid)
 {
@@ -849,9 +849,9 @@ function update_status(n)
 									$Ref = $rs->db_data["Ref"];
 									$Nomes = explode('|', $rs->db_data["Nome"]);
 									$Nome = $Nomes[0];
-									$Nome_opcoes = str_replace('[br]', '<br>', $rs->db_data["Nome_opcoes"]);
-									$Email_opcoes = ''; $Email_opcoes = $rs->db_data["Email_opcoes"];
-									$Texto_opcoes = ''; $Texto_opcoes = $rs->db_data["Texto_opcoes"];
+									$Nome_opcoes = str_replace('[br]', '<br>', $rs->db_data["Nome_opcoes"] ?? '');
+									$Email_opcoes = $rs->db_data["Email_opcoes"] ?? '';
+									$Texto_opcoes = $rs->db_data["Texto_opcoes"] ?? '';
 									$Qtd = $rs->db_data["Qtd"];
 									$Tamanho = $rs->db_data["Tamanho"];
 									$Cor = $rs->db_data["Cor"];
@@ -874,7 +874,7 @@ function update_status(n)
 									$Obs = $rs->db_data["Obs"];
 									$voucher_id=$rs->db_data["voucher_id"];
 									$Apagar=$rs->db_data["Apagar"];
-									$voucher_gift=$rs->db_data["voucher_gift"];
+									$voucher_gift=$rs->db_data["voucher_gift"] ?? '';
 
 
 									// if($voucher_id>0) $ID_Produto='';

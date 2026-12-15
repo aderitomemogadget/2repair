@@ -7,7 +7,7 @@
 <table class="t3" align="center" border=0 cellpadding=0 cellspacing=0>
 <tr>
 	<td valign="top" align="left"><?
-		show_page_tools(filter);
+		show_page_tools();
 		show_content_list();?>
 	</td>
 	<td width="10px">&nbsp;</td>

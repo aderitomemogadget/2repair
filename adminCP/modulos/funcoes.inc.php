@@ -17,7 +17,8 @@ function mostra_estilos($estilo)
 		echo str_replace('.', '. ', str_replace('#', '# ', $rs->db_data['Nome'])).'</option>';
         $rs->db_next();
     }
-    $rs->db_close(1);
+    // Release this result. The request keeps the shared DB connection.
+    $rs->db_close();
 }
 function gera_lista_grupos_users($users)
 {
@@ -37,7 +38,8 @@ function gera_lista_grupos_users($users)
 		echo $rs->db_data['Nome'].'</option>';
         $rs->db_next();
     }
-    $rs->db_close(1);
+    // Release this result. The request keeps the shared DB connection.
+    $rs->db_close();
 	echo '</select>';
 }
 function show_menupath($id_org,$table="pages",$pagina="pagina.php",$tipo=0)
@@ -108,7 +110,8 @@ function gera_lista_path($id_org=0,$T=null,$Tlang=null,$tipo='')
 	    gera_lista_path2($rs->db_data['ID'],$id_org,$T,$Tlang);
         $rs->db_next();
     }
-    $rs->db_close(1);
+    // Release this result. The request keeps the shared DB connection.
+    $rs->db_close();
     echo '</select>';
 }
 function gera_lista_path2($id_start=0,$id_org=0,$T,$Tlang,$c=5)
@@ -241,7 +244,7 @@ function gera_lista_brands_cat($arr_familias,$arr_brd,$t=0)
 				echo '<div style="width:100px;height:20px;font-size:8px;text-align:center">'.$arr_familias[$a]['marca_nome'].'</div>';
 				echo '<div style="width:100px;height:10px;font-size:8px;text-align:center">';
 				echo '<input value="'.$arr_familias[$a]['brand_id'].'" type="radio" name="listademarcas[]"';
-				if(in_array($arr_familias[$a]['brand_id'],$arr_brd)) echo ' checked ';
+				if(is_array($arr_brd) && in_array($arr_familias[$a]['brand_id'],$arr_brd)) echo ' checked ';
 				if($a==0 && !$arr_brd) echo ' checked ';
 				echo '>';
 				echo '</div>';
@@ -257,7 +260,7 @@ function gera_lista_brands_cat($arr_familias,$arr_brd,$t=0)
 	    for($a=0; $a<count($arr_familias); $a++)
 		{
 			echo '<option value="'.$arr_familias[$a]['brand_id'].'"';
-			if(in_array($arr_familias[$a]['brand_id'],$arr_brd)) echo ' selected="selected">'.$arr_familias[$a]['marca_nome'].'</option>';
+			if(is_array($arr_brd) && in_array($arr_familias[$a]['brand_id'],$arr_brd)) echo ' selected="selected">'.$arr_familias[$a]['marca_nome'].'</option>';
 			else echo '>'.$arr_familias[$a]['marca_nome'].'</option>';
 	    }
 	    echo '</select>';
@@ -1277,7 +1280,8 @@ function GET_BLOCO_USERS($ID=0)
 	$return='';
 	$rs->db_open($db_link,$GLOBALS['DB_name'],'SELECT bl.users FROM modulos bl WHERE bl.ID="'.$ID.'"');
 	if(!$rs->EOF())$return=explode(';',$rs->db_data['users']);
-	$rs->db_close(1);
+	// Release this result. The request keeps the shared DB connection.
+	$rs->db_close();
 	return $return;
 }
 function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)

@@ -34,7 +34,7 @@
 <script type="text/javascript" src="../editor/ckeditor/ckeditor.js"></script>
 <script type="text/javascript" src="../editor/ckeditor/ckfinder/ckfinder.js"></script>
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 <script>var tabsel = '<?php echo (isset($_GET['tab']) && $_GET['tab'] > 0) ? $_GET['tab'] : '1';?>';</script>
 <script>var tabsel2 = '<?php echo (isset($_GET['tab2']) && $_GET['tab2'] > 0) ? $_GET['tab2'] : '1';?>';</script>
 <script>var tabsel3 = '<?php echo (isset($_GET['tab3']) && $_GET['tab3'] > 0) ? $_GET['tab3'] : '1';?>';</script>

@@ -34,7 +34,6 @@
 							while(!$rs2->EOF())
 							{
 								$iva=$rs2->db_data['iva'];
-								$pc=$rs2->db_data['pc'];
 								$pvp=$rs2->db_data['pvp'];
 								$pvp=$pvp/1.23;
 								$Stock=$rs2->db_data['Stock'];

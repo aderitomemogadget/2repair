@@ -350,6 +350,7 @@ function getFiltrosProd($ID_Fam=0)
 			Order By fp.filtro_id asc';
 
 	$obj2->db_open($db_link,$DB_name,$sql2);
+	$temp=array();
 	$a=0;
 	while(!$obj2->EOF())
 	{
@@ -1904,6 +1905,7 @@ function products_objs_standard($obj_id=0,$sync=0,$preco_custo_custom=0)
 	//FIM
 	//
 	//
+	$obj_desc=array();
 	while(!$rs->EOF())
 	{
 		$t=$rs->db_data['obj_val2'];

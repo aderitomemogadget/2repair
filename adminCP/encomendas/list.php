@@ -287,7 +287,7 @@
 	include "../layout/body.inc.php";
 	?>
 	<link rel="stylesheet" type="text/css" href="sa.css" />
-	<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+	<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo defined('dumpacache') ? dumpacache : 'dumpacache' ?>" />
 	<script language="JavaScript" src="sa.js"></script>
     <table class="t3" align="center" border=0 cellpadding=0 cellspacing=0>
 	<tr>
@@ -308,7 +308,7 @@
 	            <form action="list.php" method="post" name="lista_paginas" onSubmit="return checkFields()"><?
 
 				echo '<p><a href="moloni.php" class="btn btn-primary">Integra&ccedil;&atilde;o Moloni</a> <a href="nacex.php" class="btn btn-primary">NACEX / Tracking / Avisos</a></p>';
-				show_page_tools(filter);
+				show_page_tools(defined('filter') ? filter : 'filter');
 				if($reg || $pesq==1) show_content_list($reg);
 				else show_content_list();
 

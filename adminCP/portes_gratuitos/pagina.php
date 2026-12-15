@@ -26,7 +26,7 @@
 		<form name="form" method="post" action="pagina_trata.php" >
 			<table class="t3" align="center" border="0" cellpadding="0" cellspacing="0">
             <tr>
-                <td valign="top" align="left"><? include "../layout/menus.inc.php"; show_page_tools(filter);?>
+                <td valign="top" align="left"><? include "../layout/menus.inc.php"; show_page_tools(defined('filter') ? filter : 'filter');?>
 					<table class="new_quadros" width="100%" border=0 cellspacing=0 cellpadding="4" align="center">
                     <tr>
 						<td align="left" valign="top" class="preto">

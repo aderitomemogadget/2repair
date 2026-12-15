@@ -67,7 +67,7 @@
 	include "../layout/body.inc.php";
 ?>
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 <link rel="stylesheet" href="../../external_api/codemirror/lib/codemirror.css" />
 <link rel="stylesheet" href="../../external_api/codemirror/addon/dialog/dialog.css">
 <link rel="stylesheet" href="../../external_api/codemirror/addon/search/matchesonscrollbar.css">

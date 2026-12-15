@@ -4097,6 +4097,8 @@
 	    	$prods=array();
 			$f_json='var products=[';
 			$j=0;
+			$categoryRows = count($prods2) >= 8 ? getSearchProductCategoryRows(array_keys($prods2)) : null;
+			$categoryValueNames = [];
 
 			foreach($prods2 as $prodId => $prodNome)
 			{
@@ -4120,7 +4122,9 @@
 				}
 				//-------------------------------------
 				$families_prod='{}';					
-				$categories_prod = \getCategoriesProds($m_id);
+				$categories_prod = $categoryRows === null
+					? \getCategoriesProds($m_id)
+					: formatProductFilterCategories($categoryRows[$m_id] ?? '', $categoryValueNames);
 				if(!$families_prod)$families_prod='{}';
 				if(!$categories_prod)$categories_prod='{}';
 				

@@ -259,7 +259,7 @@
 		<script src="../../external_api/codemirror/addon/search/matchesonscrollbar.js"></script>
 
 		<!-- <link rel="stylesheet" type="text/css" href="sa.css" /> -->
-		<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+		<link rel="stylesheet" type="text/css" href="chosen.css?dp=dumpacache" />
 		<link rel="stylesheet" href="../layout/font-awesome/css/font-awesome.css">
 
 		<script>

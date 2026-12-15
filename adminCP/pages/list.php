@@ -304,7 +304,7 @@
 	<tr>
 		<td valign="top" align="left"><?
 			include '../layout/menus.inc.php';
-			show_page_tools(filter);
+			show_page_tools();
 			if($reg || $_POST['m_pesquisa']) show_content_from_search($reg,$tipo); else show_content_list('0','-5','0','0','0',$tipo);
 			show_page_bottom_tools($tipo);?>
 		</td>

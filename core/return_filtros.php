@@ -1452,33 +1452,64 @@ function getCategoriesProds($prod_id=0)
 {
     global $DB_host,$DB_user,$DB_pass,$DB_name;
     $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
-    $rs = new DataObj;    
+    $rs = new DataObj;
     $sql = "SELECT filtros_rel as filtros_rel2 FROM filters_products_fast WHERE prod_id = $prod_id";
 
     $rs->db_open($db_link,$DB_name,$sql);
-    if(!$rs->EOF())
-    {
-        $combo = $rs->db_data["filtros_rel2"];
-        $combos_separados=explode(";",$combo);
-        $return='';
-        foreach($combos_separados as $values)
-        {
-            $componentes=explode("_",$values);
-            $id_cat=$componentes[0];
-            $id_value=$componentes[1];
-            
-            if($id_cat!='' && $id_value!='')
-            {
-                $valor_name=buscavalorfiltros($id_value);
-                $valor_name=str_replace('"','',$valor_name);
-                if($return != '') $return .= ',{ "cat" : "'.$valor_name.'","c_id" : "'.$id_cat.'_'.$id_value.'" }';
-                else $return .= '{ "cat" : "'.$valor_name.'","c_id" : "'.$id_cat.'_'.$id_value.'" }';
-            }
-        }
-    }
+    $return = $rs->EOF() ? null : formatProductFilterCategories($rs->db_data['filtros_rel2']);
     $rs->db_close();
     return $return;
 }
+
+function getSearchProductCategoryRows(array $productIds): ?array
+{
+    global $DB_host,$DB_user,$DB_pass,$DB_name;
+    $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
+    $rs = new DataObj;
+    $rowsByProduct = [];
+
+    foreach (array_chunk($productIds, 500) as $ids) {
+        $idList = implode(',', array_map('intval', $ids));
+        $sql = "SELECT prod_id, filtros_rel FROM filters_products_fast WHERE prod_id IN ($idList)";
+        if (!$rs->db_open($db_link, $DB_name, $sql)) {
+            $rs->db_close();
+            return null;
+        }
+        while (!$rs->EOF()) {
+            $rowsByProduct[$rs->db_data['prod_id']] = $rs->db_data['filtros_rel'];
+            $rs->db_next();
+        }
+        $rs->db_close();
+    }
+
+    return $rowsByProduct;
+}
+
+function formatProductFilterCategories($combo, ?array &$valueNames = null): string
+{
+    $categories = [];
+    foreach (explode(';', (string) $combo) as $value) {
+        $components = explode('_', $value);
+        $categoryId = $components[0];
+        $valueId = $components[1] ?? '';
+        if ($categoryId === '' || $valueId === '') {
+            continue;
+        }
+
+        if ($valueNames === null) {
+            $name = str_replace('"', '', (string) buscavalorfiltros($valueId));
+        } else {
+            if (!array_key_exists($valueId, $valueNames)) {
+                $valueNames[$valueId] = str_replace('"', '', (string) buscavalorfiltros($valueId));
+            }
+            $name = $valueNames[$valueId];
+        }
+        $categories[] = '{ "cat" : "'.$name.'","c_id" : "'.$categoryId.'_'.$valueId.'" }';
+    }
+
+    return implode(',', $categories);
+}
+
 function getCategoriesProds______($prod_id=0)
 {
     global $DB_host,$DB_user,$DB_pass,$DB_name;
@@ -1540,6 +1571,8 @@ function getCategoriesProds_($prod_id=0)
 }
 function getFamiliesProds($families=array())
 {
+    if ($families === null) return '';
+
     $return='';
     for($a=0; $a < count($families); $a++)
     {

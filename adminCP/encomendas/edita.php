@@ -12,8 +12,8 @@
 	$rs2=new DataObj;
 	$rs_paises=new DataObj;
 
-	$nova=intval($_GET['nova']);
-	$grava_nova=intval($_POST['grava_nova']);
+	$nova=intval($_GET['nova'] ?? 0);
+	$grava_nova=intval($_POST['grava_nova'] ?? 0);
 
 	include "../layout/header.inc.php";
 	include "../layout/body.inc.php";
@@ -1034,8 +1034,8 @@
 
 			$enc_Nif = $rs->db_data['enc_Nif'];
 			$enc_Nif_ent = $rs->db_data['enc_Nif_ent'];
-			$enc_empresa = $rs->db_data['enc_empresa'];
-			$enc_empresa_ent = $rs->db_data['enc_empresa_ent'];
+			$enc_empresa = $rs->db_data['enc_empresa'] ?? '';
+			$enc_empresa_ent = $rs->db_data['enc_empresa_ent'] ?? '';
 
 			$taxas = $rs->db_data['Taxas'];
 
@@ -1160,7 +1160,7 @@
 
 ?>
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo defined('dumpacache') ? dumpacache : 'dumpacache' ?>" />
 <script>
 function Imprime(strid)
 {
@@ -2070,9 +2070,9 @@ function send_pagamento()
 									}
 									$Nomes = explode('|', $rs->db_data["Nome"]);
 									$Nome = $Nomes[0];
-									$Nome_opcoes = str_replace('[br]', '<br>', $rs->db_data["Nome_opcoes"]);
-									$Email_opcoes = ''; $Email_opcoes = $rs->db_data["Email_opcoes"];
-									$Texto_opcoes = ''; $Texto_opcoes = $rs->db_data["Texto_opcoes"];
+									$Nome_opcoes = str_replace('[br]', '<br>', $rs->db_data["Nome_opcoes"] ?? '');
+									$Email_opcoes = $rs->db_data["Email_opcoes"] ?? '';
+									$Texto_opcoes = $rs->db_data["Texto_opcoes"] ?? '';
 									$Qtd = $rs->db_data["Qtd"];
 									$Tamanho = $rs->db_data["Tamanho"];
 									$Cor = $rs->db_data["Cor"];
@@ -2090,7 +2090,7 @@ function send_pagamento()
 									$Obs = $rs->db_data["Obs"];
 									$voucher_id=$rs->db_data["voucher_id"];
 									$Apagar=$rs->db_data["Apagar"];
-									$voucher_gift=$rs->db_data["voucher_gift"];
+									$voucher_gift=$rs->db_data["voucher_gift"] ?? '';
 
 
 									// if($voucher_id>0) $ID_Produto='';

@@ -894,7 +894,7 @@ function altera_codigo_flash($str)
 }
 function comprime($str)
 {
-	$str=str_replace("\r"," ",$str);
+	$str=str_replace("\r"," ",$str ?? '');
 	$str=str_replace("\n"," ",$str);
 	$str=str_replace("	"," ",$str);
 	$str=str_replace("Verdana,Arial,Helvetica,sans-serif","Verdana",$str);

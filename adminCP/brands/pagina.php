@@ -50,7 +50,7 @@
 	}
 </script>
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo (defined('dumpacache') ? constant('dumpacache') : 'dumpacache'); ?>" />
 <div class="center">
 <form name="form" method="post" action="pagina_trata.php?task_form=<? echo $task_form?>&dump=<? echo uniqID("")?>" enctype="multipart/form-data">
 <input type="hidden" name="ID" value="<? echo $ID;?>" />

@@ -63,27 +63,19 @@ function BuscarArvoreFams_exp($id_org)
 	$hConn = db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
 	$obj = new DataObj;
 
+	$arvore2 = array();
 	$pai = $id_org;
 	while($pai > 0)
 	{
-		$id_org = $pai;
 		$sql = "SELECT ID, ID_ORG FROM products_families WHERE ID=$pai";
 		$obj->db_open($hConn,$GLOBALS['DB_name'],$sql);
+		if ($obj->EOF()) break;
 		$pai = $obj->db_data["ID_ORG"];
 		$arvore2[] = $obj->db_data["ID"];
 	}
-	$output = '';
-	$t = (count($arvore2)-1);
-	for($a=0; $a<count($arvore2); $a++)
-	{
-		$output[$t] = $arvore2[$a];
-		$t--;
-	}
-	ksort($output);
 	$obj->db_close();
 
-
-	return $output;
+	return array_reverse($arvore2);
 }
 function verifica_expe($prod_id, $expedicao_id)
 {

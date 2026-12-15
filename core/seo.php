@@ -181,7 +181,7 @@ function limpa_special($s)
 	$v=array("Ñ"); 		$s=str_replace($v,'N',$s);
 	$v=array("Ç"); 		$s=str_replace($v,'C',$s);
 	$s = preg_replace('/[^a-zA-Z0-9-_]/', '', $s);
-	if(mb_strlen($s,"UTF-8") > 100) $s=substr($s,0,100,"UTF-8");
+	if(mb_strlen($s,"UTF-8") > 100) $s=mb_substr($s,0,100,"UTF-8");
 	return $s;
 }
 function lower_str($s)
