@@ -19,7 +19,7 @@
 			$modelo = stripslashes($rs->db_data["modelo"]);
 			$marca_id = stripslashes($rs->db_data["marca_id"]);
 		}
-		$rs->db_close(1);
+		$rs->db_close();
 	}
 	include "../layout/header.inc.php";	
 	include "../layout/body.inc.php";	

@@ -4,11 +4,23 @@ include $path.'core_files.php';
 include $path.'admin_globals.php';
 global $user_cliente;
 
-$x_login = trim($_POST['login']);
-$password = trim($_POST['password']);
+if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: index.php');
+    exit;
+}
 
+$token = isset($_POST['seguranca_token']) ? $_POST['seguranca_token'] : null;
+if (!seguranca_limitar_acesso('admin_login', 10) || !seguranca_validar_token('rma_login', $token)) {
+    header('Location: index.php?show_erro=3');
+    exit;
+}
 
-if(trim($x_login)=='') echo '<meta http-equiv="refresh" content="0; URL="index.php?show_erro=1" />';
+$x_login = isset($_POST['login']) && is_string($_POST['login']) ? trim($_POST['login']) : '';
+$password = isset($_POST['password']) && is_string($_POST['password']) ? trim($_POST['password']) : '';
+if ($x_login === '' || $password === '') {
+    header('Location: index.php?show_erro=3');
+    exit;
+}
 
 global $DB_host,$DB_user,$DB_pass,$DB_name;
 $db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -37,6 +49,8 @@ if(!$logins_rs->EOF())
 
 
 
+				session_regenerate_id(true);
+				unset($_SESSION['seguranca_tokens']['rma_login']);
 				$_SESSION['ss_admin'] = 1;
 				$_SESSION['ss_admin_id'] = $logins_rs->db_data['ID'];
 				$_SESSION['ss_admin_user'] = $x_login;

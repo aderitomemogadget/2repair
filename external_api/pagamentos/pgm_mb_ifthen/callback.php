@@ -11,8 +11,8 @@ https://www.2repair.pt/external_api/pagamentos/pgm_mb_ifthen/callback.php?chave=
 
 $ifthen = new IFTHENCallback();
 
-if ( ! is_null(filter_input(INPUT_GET, 'entidade')) && ! is_null(filter_input(INPUT_GET,
-        'referencia')) && ! is_null(filter_input(INPUT_GET, 'valor')) && ! is_null(filter_input(INPUT_GET, 'chave'))) {
+if ( is_string(filter_input(INPUT_GET, 'entidade')) && is_string(filter_input(INPUT_GET,
+        'referencia')) && is_string(filter_input(INPUT_GET, 'valor')) && is_string(filter_input(INPUT_GET, 'chave'))) {
     $key        = filter_input(INPUT_GET, 'chave');
     $entidade   = filter_input(INPUT_GET, 'entidade');
     $referencia = filter_input(INPUT_GET, 'referencia');

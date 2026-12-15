@@ -98,7 +98,7 @@
 					include "../layout/menus.inc.php";
 
 					// LISTAGEM DE RMAS
-					$list = show_content_list_emp();
+					$list = show_content_list_emp(null);
 					?>				
 				</td>
 			</tr>

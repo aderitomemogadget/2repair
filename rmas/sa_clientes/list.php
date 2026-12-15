@@ -13,7 +13,7 @@
 	acoes_selecionados();
 ?>
 	<link rel="stylesheet" type="text/css" href="sa.css" />
-	<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+	<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo defined('dumpacache') ? dumpacache : filemtime(__DIR__ . '/chosen.css');?>" />
 
 	<script language="JavaScript" src="sa.js"></script>
 	<form action="list.php" method="post" name="lista_paginas" id="lista_paginas">

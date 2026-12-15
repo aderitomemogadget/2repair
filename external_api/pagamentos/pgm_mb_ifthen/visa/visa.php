@@ -51,7 +51,7 @@
 			$responseData = json_decode($response, TRUE);
 
 			// Close the cURL handler
-			curl_close($ch);
+			unset($ch);
 
 			$sql="UPDATE ifthen_visa_logs set Erros='".addslashes($response)."' WHERE ID = '$ID_Log' ";
 			$rs=Runquery($db_link, $GLOBALS['DB_name'], $sql);

@@ -11,6 +11,7 @@
 
 	$path =  dirname( __FILE__ ) . '/../../../../core/';
 	include $path.'core_files.php';
+require_once __DIR__ . '/response_compat.php';
 
 	ini_set('display_errors', 1);
 	ini_set('display_startup_errors',1);
@@ -20,6 +21,7 @@
 
     function request($MbWayKey='', $canal='03', $idspagamento='')
     {
+	$response = '';
     	if (!is_null($MbWayKey) && !is_null($canal) && !is_null($idspagamento))
 		{
 			$soapUrl = 'https://www.ifthenpay.com/mbwayws/IfthenPayMBW.asmx';
@@ -50,6 +52,7 @@
             $url = $soapUrl;
             // PHP cURL for http connection with auth
             $ch = curl_init();
+            if ($ch === false) return '';
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
             curl_setopt($ch, CURLOPT_URL, $url);
@@ -63,9 +66,9 @@
             if(curl_errno($ch)) {
 		        return curl_error($ch);
 		    }
-		    curl_close($ch);
+		    unset($ch);
 		}
-		return $response;
+		return is_string($response) ? $response : '';
 	}
 
 
@@ -99,10 +102,9 @@
 
 		// echo '<br>'.$ID_Encomenda.'<br>';
 
-		$dados=substr($Erros,strpos($Erros,'<IdPedido>')+10, strlen($Erros));
+		$id_retorno = ifthen_mbway_pedido_id($Erros);
 		// $dados=substr($Erros,'<EstadoPedidos>', strlen($Erros));
 		// var_dump($dados);
-		$id_retorno=substr($dados,0,strpos($dados,'</IdPedido>'));
 
 		//$dados = json_decode($Erros, true);
 		//$id_retorno = $dados["IdPedido"];

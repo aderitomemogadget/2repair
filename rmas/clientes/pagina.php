@@ -36,7 +36,6 @@
 					$IDb=$rs->db_data['ID'];
 					//Dados para fatura
 					$m_nome=$rs->db_data['Nome'];
-					$Password = desencripta($rs->db_data['Password']);
 					$m_apelido=$rs->db_data['Apelido'];
 					$m_empresa=$rs->db_data['Empresa'];
 					$m_morada=$rs->db_data['Morada'];
@@ -69,21 +68,11 @@
 					$Club_data_fim = $Club_data_fim1[0];
 					
 					
-					$data_hora1 = explode(' ',$Club_data_ini);					
-					$data1 = explode('-',$data_hora1[0]);
-					$hora1 = explode(':',$data_hora1[1]);
-					
-					$data_hora2 = explode(' ',$Club_data_fim);					
-					$data2 = explode('-',$data_hora2[0]);
-					$hora2 = explode(':',$data_hora2[1]);
-					
-					
-					$d_ini = mktime($hora1[0],$hora1[1],$hora1[2],$data1[1],$data1[2],$data1[0]);
-					$d_fim = mktime($hora2[0],$hora2[1],$hora2[2],$data2[1],$data2[2],$data2[0]);
-					
-					if($d_ini<=strtotime("now") && $d_fim>=strtotime("now")) $club_on = 1;
-					
-					//Dados para entrega
+					$d_ini = strtotime((string)$Club_data_ini);
+                    $d_fim = strtotime((string)$Club_data_fim);
+                    if ($d_ini !== false && $d_fim !== false && $d_ini <= time() && $d_fim >= time()) $club_on = 1;
+
+                    //Dados para entrega
 					$m2_nome=$rs->db_data['Nome_ent'];
 					$m2_apelido=$rs->db_data['Apelido_ent'];
 					$m2_empresa=$rs->db_data['Empresa_ent'];
@@ -218,8 +207,7 @@ $(function()
                         <div style="clear:both"></div>
                         <div class="ct"><div class="f_txt"><? echo $GLOBALS['key_email'][$GLOBALS['admin_lang']]?></div><div class="f_ipt"><input type="text" class="textx" autocomplete="off" title="<? echo $GLOBALS['key_email'][$GLOBALS['admin_lang']]?>" name="m_email" maxlength="255" value="<? echo $m_email?>" /> <span style="color:#FF0000;font-size:14px">*</span></div></div>
                         <div style="clear:both"></div>
-                        <div class="ct" style="width:800px;"><div class="f_txt"><? echo $GLOBALS['key_password'][$admin_lang]?></div><div class="f_ipt"><input type="password" autocomplete="off" class="textx" title="" name="m_password" autocomplete="off"  maxlength="255" value="" /> </div></div>
-                        <? if(isset($_GET['ID']) && $_GET['ID'] > 0){?><div class="ct" style="width:800px;"><div class="f_txt" onclick="document.getElementById('pass_show').style.display='block'" style="cursor:pointer;text-decoration:underline">mostrar:</div><div class="f_ipt" id="pass_show" style="display:none;font-weight:bold;"><? echo $Password?></div></div><? }?>
+                        <div class="ct" style="width:800px;"><div class="f_txt"><? echo $GLOBALS['key_password'][$admin_lang]?></div><div class="f_ipt"><input type="password" autocomplete="new-password" placeholder="<?=!empty($ID) ? 'Deixar vazio para manter' : 'Palavra-passe'?>" class="textx" title="" name="m_password"  maxlength="255" value="" /> </div></div>
                         <div style="clear:both"></div>
                         <? 
                         if($subscribe_newsletter == 1)

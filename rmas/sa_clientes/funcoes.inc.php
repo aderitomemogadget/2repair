@@ -1,39 +1,4 @@
 <?php
-function enviaEmail($id, $tipo)
-{
-	global $DB_host,$DB_user,$DB_pass,$DB_name,$and_loja;
-	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
-	$rs = new DataObj;
-
-	$Estado = '';
-
-
-	$sql = 'SELECT * FROM clientes WHERE ID="'.$id.'" '.$and_loja;
-	$rs->db_open($db_link,$DB_name,$sql);
-	if(!$rs->EOF())
-	{
-		$username = $rs->db_data['Username'];
-		$password = base64_decode($rs->db_data['Password']);
-		$p_seo = $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']);
-
-		$m_email = $rs->db_data['Username'];
-
-		$body .= 'Dados da sua conta no site repair.pt para que possa aceder ao estado de reparação do seu equipamento:<br><br>';
-		$body .= 'Nome: '.$rs->db_data['Nome'].' '.$rs->db_data['Apelido'];
-		$body .= '<br>';
-		$body .= 'Username: '.$username;
-		$body .= '<br><br>';
-		$body .= 'Password: '.$password;
-		$body .= '<br><br>';
-		$body .= '<a href="'.$p_seo.'?show_rmas=1">Clique aqui para aceder à sua área reservada</a>';
-
-		$message = template_email_rmas($GLOBALS['template_rma_novouser'], $body);
-		send_email($m_email, 'Dados de conta em repair.pt ', $message['body']);
-	}
-	$rs->db_close();
-
-}
-
 function template_email_rmas($template_id, $body=array(''),$width="800px", $align=0, $body2='', $logo_off = 0, $assunto='')
 {
 	$template_img  = '';
@@ -584,7 +549,7 @@ function show_menupath($id_org,$table="pages",$pagina="pagina.php",$tipo=0)
 	return $str;
 }
 
-function gera_lista_path($id_org=0,$T,$Tlang,$tipo='')
+function gera_lista_path($id_org,$T,$Tlang,$tipo='')
 {
     global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_lang;
 	$db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -608,7 +573,7 @@ function gera_lista_path($id_org=0,$T,$Tlang,$tipo='')
     $rs->db_close(1);
     echo '</select>';
 }
-function gera_lista_path2($id_start=0,$id_org=0,$T,$Tlang,$c=5)
+function gera_lista_path2($id_start,$id_org,$T,$Tlang,$c=5)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_lang;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -629,7 +594,7 @@ function gera_lista_path2($id_start=0,$id_org=0,$T,$Tlang,$c=5)
     $rs->db_close();
 }
 
-function gera_lista_path_open($id_org=0,$T,$Tlang,$tipo='')
+function gera_lista_path_open($id_org,$T,$Tlang,$tipo='')
 {
     global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_lang;
 	$db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -656,7 +621,7 @@ function gera_lista_path_open($id_org=0,$T,$Tlang,$tipo='')
     $rs->db_close(1);
     echo '</select>';
 }
-function gera_lista_path_open2($id_start=0,$id_org=0,$T,$Tlang,$c=5)
+function gera_lista_path_open2($id_start,$id_org,$T,$Tlang,$c=5)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_lang;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -1663,17 +1628,19 @@ function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)
 	$rs = new DataObj; $rs2 = new DataObj;
 
 	$pesq = '';
-	if(isset($_GET['p']) && $_GET['p']==1)
-	{
-		if(isset($_GET['Nome']) && $_GET['Nome']!='') $pesq .= ' AND b.Nome like "%'.trim($_GET['Nome']).'%"';
-		if(isset($_GET['Apelido']) && $_GET['Apelido']!='') $pesq .= ' AND b.Apelido like "%'.trim($_GET['Apelido']).'%"';
-		if(isset($_GET['Nif']) && $_GET['Nif']!='') $pesq .= ' AND b.Nif like "%'.trim($_GET['Nif']).'%"';
-		if(isset($_GET['Email']) && $_GET['Email']!='') $pesq .= ' AND b.Username like "%'.trim($_GET['Email']).'%"';
-		if(isset($_GET['Telefone']) && $_GET['Telefone']!='') $pesq .= ' AND b.Telefone like "%'.trim($_GET['Telefone']).'%"';
-		if(isset($_GET['Telefone2']) && $_GET['Telefone2']!='') $pesq .= ' AND b.Telefone2 like "%'.trim($_GET['Telefone2']).'%"';
-		if(isset($_GET['Empresa']) && $_GET['Empresa']!='') $pesq .= ' AND b.Empresa like "%'.trim($_GET['Empresa']).'%"';
-	}
-	$sql = 'SELECT
+    $filtros = [];
+    $campos = ['Nome'=>'Nome','Sobrenome'=>'Sobrenome','Apelido'=>'Apelido','Nif'=>'Nif','Email'=>'Username','Telefone'=>'Telefone','Telefone2'=>'Telefone2','Empresa'=>'Empresa'];
+    if (isset($_GET['p']) && $_GET['p'] == 1) {
+        foreach ($campos as $param => $campo) {
+            $valor = isset($_GET[$param]) && is_string($_GET[$param]) ? trim($_GET[$param]) : '';
+            if ($valor === '') continue;
+            $filtros[$param] = $valor;
+            $like = '%' . $valor . '%';
+            $literal = $db_link instanceof PDO ? $db_link->quote($like) : "'" . mysqli_real_escape_string($db_link, $like) . "'";
+            $pesq .= " AND b.$campo LIKE " . $literal;
+        }
+    }
+    $sql = 'SELECT
 				*
 			FROM
 				'.TBMODULO.' b
@@ -1690,7 +1657,7 @@ function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)
 	// echo $sql;
 	$n_pags = ceil($total / N_PAGINAS);
 	if(!isset($_GET['pagina'])) $pagina = 1;
-	else $pagina = $_GET['pagina'];
+	else $pagina = max(1, min((int)$_GET['pagina'], max(1, (int)$n_pags)));
 
 	$inicio = $pagina - 1;
 	$inicio = $inicio * N_PAGINAS;
@@ -1719,14 +1686,14 @@ function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)
 		<tr bgcolor="#FFFFFF">
 		<td height="35" align="center"><label class="label_check2" for="chk_all"><input type="checkbox" name="chk_all" id="chk_all" value="1" class="cb" /></label></td>
 
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Nome" id="Nome" class="box" value="<?php if(isset($_GET['Nome'])) echo trim($_GET['Nome']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Sobrenome" id="Sobrenome" class="box" value="<?php if(isset($_GET['Sobrenome'])) echo trim($_GET['Sobrenome']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Apelido" id="Apelido" class="box" value="<?php if(isset($_GET['Apelido'])) echo trim($_GET['Apelido']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Empresa" id="Empresa" class="box" value="<?php if(isset($_GET['Empresa'])) echo trim($_GET['Empresa']); ?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Nif" id="Nif" class="box" value="<?php if(isset($_GET['Nif'])) echo trim($_GET['Nif']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Email" id="Email" class="box" value="<?php if(isset($_GET['Email'])) echo trim($_GET['Email']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Telefone" id="Telefone" class="box" value="<?php if(isset($_GET['Telefone'])) echo trim($_GET['Telefone']);?>" /></td>
-		<td valign="middle" align="left"><input type="text" style="width:90%" name="Telefone2" id="Telefone2" class="box" value="<?php if(isset($_GET['Telefone2'])) echo trim($_GET['Telefone2']);?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Nome" id="Nome" class="box" value="<?php echo htmlspecialchars($filtros['Nome'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Sobrenome" id="Sobrenome" class="box" value="<?php echo htmlspecialchars($filtros['Sobrenome'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Apelido" id="Apelido" class="box" value="<?php echo htmlspecialchars($filtros['Apelido'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Empresa" id="Empresa" class="box" value="<?php echo htmlspecialchars($filtros['Empresa'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Nif" id="Nif" class="box" value="<?php echo htmlspecialchars($filtros['Nif'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Email" id="Email" class="box" value="<?php echo htmlspecialchars($filtros['Email'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Telefone" id="Telefone" class="box" value="<?php echo htmlspecialchars($filtros['Telefone'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
+		<td valign="middle" align="left"><input type="text" style="width:90%" name="Telefone2" id="Telefone2" class="box" value="<?php echo htmlspecialchars($filtros['Telefone2'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');?>" /></td>
 		<td valign="middle" align="center" colspan="2" width="50"><img src="img/reload.png" title="Pesquisar" border="0" onclick="pesquisa('<?php echo ((isset($_GET[TBID]) && $_GET[TBID] > 0) ? 'pagina.php?'.TBID.'='.$_GET[TBID] : '')?>'); return false;" style="cursor:pointer" /></td>
 		</tr>
 
@@ -1785,10 +1752,17 @@ function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)
 		if($n_pags > 1)
 		{
 
-			if(isset($_GET[TBID]) && $_GET[TBID] > 0)  $url_pages = 'pagina.php?'.TBID.'='.$_GET[TBID].'&DESIGNACAO='.urlencode($_GET['DESIGNACAO']).'&bloco_ativo='.urlencode($_GET['bloco_ativo']);
-			else $url_pages = 'list.php?DESIGNACAO='.urlencode($_GET['DESIGNACAO']).'&bloco_ativo='.urlencode($_GET['bloco_ativo']);
+			$params = ['DESIGNACAO'=> (string)($_GET['DESIGNACAO'] ?? ''), 'bloco_ativo'=> (string)($_GET['bloco_ativo'] ?? '')];
+        if ($filtros) $params += ['p'=>1] + $filtros;
+        if (!empty($_GET[TBID]) && (int)$_GET[TBID] > 0) {
+            $params[TBID] = (int)$_GET[TBID];
+            $url_pages = 'pagina.php?';
+        } else {
+            $url_pages = 'list.php?';
+        }
+        $url_pages .= http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 
-			$return = '<table width="100%" class="new_quadros" border=0 cellspacing=2 cellpadding=1><tr>';
+        $return = '<table width="100%" class="new_quadros" border=0 cellspacing=2 cellpadding=1><tr>';
 			if($pagina > 6)
 			{
 				$pgn = 'onclick=window.open("'.$url_pages.'&pagina=1","_self")';
@@ -1801,7 +1775,7 @@ function show_content_list($pai=0,$contador=-5,$count=0,$md=0,$span=0)
 			}
 			if($n_pags!=$pagina)
 			{
-				$pgn='onclick=window.open("'.$url_pages.'","_self")';
+				$pgn='onclick=window.open("'.$url_pages.'&pagina='.$n_pags.'","_self")';
 				$return .= '<td width="2px" style="">&nbsp;</td><td width="20" height="20" bgcolor="#edf4f9" align="center" '.$pgn.' style="cursor:pointer;padding-top:2px;border:#000 0px solid" > ...'.sprintf($n_pags).'</td>';
 			}
 			$return .= '<td>&nbsp;</td></tr></table>';

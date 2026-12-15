@@ -4,7 +4,7 @@
 	include $path.'admin_globals.php';
 	$admin_id=0;
 	session_destroy();
-	delete_cookie(chave_login);
+	delete_cookie();
 ?>
 <HTML>
 	<HEAD>

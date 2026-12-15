@@ -102,7 +102,7 @@ function show_page_tools($filter=0)
 		</td>
 		<td class="branco" align="center">
 			<select name="f_estado" style="width:90%">
-				<?php options_estado($_GET["f_estado"]); ?>
+				<?php options_estado($_GET["f_estado"] ?? null); ?>
 			</select>
 		</td>
 		<td colspan="2" align="right"><a title="pesquisar" href="javascript:;" onclick="javascript:document.forms['lista_paginas'].submit()"><img border="0" src="../layout/search.png" /></a></td>

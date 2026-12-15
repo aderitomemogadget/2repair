@@ -33,7 +33,7 @@ function show_fast_tools($list=null)
 		<tr>
 			<td class=preto align="center"><input class="botao" type="button" style="width:160px;height:30px" value="<?php echo write_lang('key_criar_novo_rma','Criar Novo RMA')?>" onclick="javascript:window.open('pagina.php?ID=0&d=<?php echo uniqid("");?>','_self')"></td>
 		</tr>
-		<?php if($_GET['ID'] > 0){ ?>
+		<?php if(isset($_GET['ID']) && is_scalar($_GET['ID']) && (int) $_GET['ID'] > 0){ ?>
 		<tr>
 			<td class=preto align="center"><input class="botao" type="button" style="width:160px;height:30px" value="<?php echo write_lang('key_imprimir_recepcao','Imprime Folha Recepção')?>" onclick="javascript:window.open('../gera_pdf5.php?idtracking=<?php echo $_GET['ID'];?>&tipo=1&d=<?php echo uniqid('');?>','_self')"></td>
 		</tr>
@@ -65,7 +65,7 @@ function show_fast_tools2($list=null)
 		</tr>
 		<tr><td>&nbsp;</td></tr>
 		<?php 
-			if($_GET['ID'] > 0){ 
+			if(isset($_GET['ID']) && is_scalar($_GET['ID']) && (int) $_GET['ID'] > 0){ 
 				?>
 				<tr>
 					<td class=preto align="center"><input class="botao" type="button" style="width:190px;height:30px" value="IMPRIME FOLHA RECEPÇÃO" onclick="javascript:window.open('../gera_pdf5.php?idtracking=<?php echo $_GET['ID'];?>&tipo=1&d=<?php echo uniqid('');?>','_self')"></td>
@@ -1434,24 +1434,23 @@ function enviaEmail_teste()
 		if(!$rs->EOF())
 		{
 			$username = $rs->db_data['Username'];
-			$password = base64_decode($rs->db_data['Password']);
 			$p_seo = $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']);
 
 			$m_email = $rs->db_data['Username'];
 	//$m_email='aderitofernandes@gmail.com';
 
-			$body .= 'Foi criada uma conta no site repair.pt para que possa aceder ao estado de reparação do seu equipamento:<br><br>';
-			$body .= 'Nome: '.$rs->db_data['Nome'].' '.$rs->db_data['Apelido'];
+			$body .= 'Foi criada uma conta no site 2repair.pt para que possa aceder ao estado de reparação do seu equipamento:<br><br>';
+			$body .= 'Nome: '.htmlspecialchars($rs->db_data['Nome'].' '.$rs->db_data['Apelido'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 			$body .= '<br>';
-			$body .= 'Username: '.$username;
+			$body .= 'Utilizador: '.htmlspecialchars((string)$username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 			$body .= '<br><br>';
-			$body .= 'Password: '.$password;
+			$body .= 'Para definir a sua palavra-passe, use o seu e-mail na página de <a href="https://www.2repair.pt/p5-registo-utilizador-pt?recupera=1">recuperação de acesso</a>.';
 			$body .= '<br><br>';
 			$body .= '<a href="'.$p_seo.'?show_rmas=1">Clique aqui para aceder à sua área reservada</a>';
 
 			$message = template_email_rmas($GLOBALS['template_rma_novouser'], $body);			
-			//send_email_rma($m_email, 'Criação de conta em repair.pt ', $message['body']);
-			//send_email_rma('aderitofernandes@gmail.com', 'Criação de conta em repair.pt ', $message['body']);
+			//send_email_rma($m_email, 'Criação de conta em 2repair.pt ', $message['body']);
+			//send_email_rma('aderitofernandes@gmail.com', 'Criação de conta em 2repair.pt ', $message['body']);
 		}
 		$rs->db_close();
 	}
@@ -1601,23 +1600,22 @@ function enviaEmail($id, $tipo, $log_id=0 , $fake = 0)
 		if(!$rs->EOF())
 		{
 			$username = $rs->db_data['Username'];
-			$password = base64_decode($rs->db_data['Password']);
 			$p_seo = $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']);
 
 			$m_email = $rs->db_data['Username'];
 
-			$body .= 'Foi criada uma conta no site repair.pt para que possa aceder ao estado de reparação do seu equipamento:<br><br>';
-			$body .= 'Nome: '.$rs->db_data['Nome'].' '.$rs->db_data['Apelido'];
+			$body .= 'Foi criada uma conta no site 2repair.pt para que possa aceder ao estado de reparação do seu equipamento:<br><br>';
+			$body .= 'Nome: '.htmlspecialchars($rs->db_data['Nome'].' '.$rs->db_data['Apelido'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 			$body .= '<br>';
-			$body .= 'Username: '.$username;
+			$body .= 'Utilizador: '.htmlspecialchars((string)$username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 			$body .= '<br><br>';
-			$body .= 'Password: '.$password;
+			$body .= 'Para definir a sua palavra-passe, use o seu e-mail na página de <a href="https://www.2repair.pt/p5-registo-utilizador-pt?recupera=1">recuperação de acesso</a>.';
 			$body .= '<br><br>';
 			$body .= '<a href="'.$p_seo.'?show_rmas=1">Clique aqui para aceder à sua área reservada</a>';
 
 			$message = template_email_rmas($GLOBALS['template_rma_novouser'], $body);			
-			send_email_rma($m_email, 'Criação de conta em repair.pt ', $message['body']);
-			//send_email_rma('aderitofernandes@gmail.com', 'Criação de conta em repair.pt ', $message['body']);
+			send_email_rma($m_email, 'Criação de conta em 2repair.pt ', $message['body']);
+			//send_email_rma('aderitofernandes@gmail.com', 'Criação de conta em 2repair.pt ', $message['body']);
 		}
 		$rs->db_close();
 	}
@@ -2141,7 +2139,6 @@ function ChangeRecord()
 		$db_res=$rs->db_open($db_link,$DB_name,$sql);
 		if(!$rs->EOF()){
 			$username=$rs->db_data['Username'];
-			$password=base64_decode($rs->db_data['Password']);
 			$p_seo=seo('pages.php?page_id='.$GLOBALS['registo_page_id']);
 
 			$body=array
@@ -2149,7 +2146,7 @@ function ChangeRecord()
 						'[nome]'=> $rs->db_data['Nome'],
 						'[apelido]'=> $rs->db_data['Apelido'],
 						'[username]'=> $username,
-						'[password]'=> $password,
+						'[password]'=> '',
 						'[url]'=> '<a href="'.$p_seo.'">clique aqui</a>'
 					);
 
@@ -2279,7 +2276,7 @@ function SearchRecords($d)
 		}
 	}
 	if(isset($_GET['f_estado']) && $_GET['f_estado'] != '')$cond .= ' AND rmas.m_estado="'.$_GET['f_estado'].'" ';
-	if(isset($_GET['f_pago']) && $_GET['f_pago'] != '')$cond .= ' AND rmas.m_pago="'.$_GET['f_estado'].'" ';
+	if(isset($_GET['f_pago']) && $_GET['f_pago'] != '')$cond .= ' AND rmas.m_pago="'.(int)$_GET['f_pago'].'" ';
 	if(isset($_GET['f_origem']) && $_GET['f_origem'] != '')$cond .= ' AND rmas.m_origem="'.$_GET['f_origem'].'" ';
 
 	$sql = "SELECT DISTINCT (rmas.ID) FROM rmas INNER JOIN clientes ON rmas.ID_Cliente=clientes.ID WHERE 1=1 $cond $and_loja ORDER BY rmas.ID DESC";
@@ -2435,13 +2432,13 @@ function show_page_tools($filter = 0)
 					if(!isset($_GET['tab']) || isset($_GET['tab']) && $_GET['tab'] == 1){
 						?>
 						<div style="display:<?php echo (!isset($_GET['tab']) || isset($_GET['tab']) && $_GET['tab'] == 1 ? 'block' : 'none')?>;padding:5px;background-color: #FFF; border-top:#000 1px solid" id="hardware">
-							<input type="hidden" name="top_search" id="top_search" value="<?php echo (isset($_GET['top_search']) && $_GET['top_search']!='' ? $_GET['top_search'] : '');?>" />
+
 							<input type="hidden" id="pesquisar" name="pesquisar" value="">
 							<table border="0" cellspacing=0 cellpadding=1>
 								<tr>
-									<td class="preto" align="center" width="100"><b>Tracking</b><br><input type="text" name="f_tracking" value="<?php if(isset($_GET["f_tracking"])) echo $_GET["f_tracking"] ?>" class="box" style="width:90%"></td>
-									<td class="preto" align="center" width="125"><b>Série/Modelo/Marca</b><br><input type="text" name="f_nrserie" value="<?php if(isset($_GET["f_nrserie"])) echo $_GET["f_nrserie"] ?>"class="box" style="width:90%"></td>
-									<td class="preto" align="center" width="180"><b>IMEI</b><br><input type="text" name="f_tipoequip" value="<?php if(isset($_GET["f_tipoequip"])) echo $_GET["f_tipoequip"] ?>"class="box" style="width:90%"></td>
+									<td class="preto" align="center" width="100"><b>Tracking</b><br><input type="text" name="f_tracking" value="<?php if(isset($_GET["f_tracking"])) echo rmaWorkEsc($_GET["f_tracking"]) ?>" class="box" style="width:90%"></td>
+									<td class="preto" align="center" width="125"><b>Série/Modelo/Marca</b><br><input type="text" name="f_nrserie" value="<?php if(isset($_GET["f_nrserie"])) echo rmaWorkEsc($_GET["f_nrserie"]) ?>"class="box" style="width:90%"></td>
+									<td class="preto" align="center" width="180"><b>IMEI</b><br><input type="text" name="f_tipoequip" value="<?php if(isset($_GET["f_tipoequip"])) echo rmaWorkEsc($_GET["f_tipoequip"]) ?>"class="box" style="width:90%"></td>
 									<td class="preto" align="center" width="280">
 										<b>Estado</b><br>
 										<select name="f_estado" style="width:100%" class="chzn-select">
@@ -2469,7 +2466,7 @@ function show_page_tools($filter = 0)
 												{
 													echo '<optgroup label="'.$GLOBALS['estados_rmas_cab'][$a].'">';
 
-													show_rmas_estados($a, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
+													show_rmas_estados(0, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
 
 													/* for($a=0; $a<count($GLOBALS['estados_rmas'][$estado_cab]);$a++)
 													{
@@ -2480,14 +2477,14 @@ function show_page_tools($filter = 0)
 											}
 											*/
 
-											show_rmas_estados($a, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
+											show_rmas_estados(0, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
 											?>
 										</select>
 									</td>
 									<td class="preto" align="center" width="180px">
 										<b>Origem</b><br><select id="f_origem" name="f_origem" class="chzn-select" style="width: 90%;">
 											<option value="" <?php if(!isset($_GET["f_origem"]) || $_GET["f_origem"] == "") echo 'selected=""'?>>TODOS</option>
-											<option	value="1" <? if((isset($_GET["f_origem"]) && $_GET["f_origem"] == 1) || !isset($_GET["f_origem"])) echo ' selected="selected"' ?> >Online</option>
+											<option	value="1" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 1) echo ' selected="selected"' ?> >Online</option>
 											<option	value="2" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 2) echo ' selected="selected"' ?> >Loja de Matosinhos</option>
 											<option	value="3" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 3) echo ' selected="selected"' ?> >Loja da Maia</option>
 										</select>
@@ -2497,8 +2494,8 @@ function show_page_tools($filter = 0)
 									<td class="preto" align="center" width="180px">
 										<b>Estados listagem</b><br><select id="f_estados2" name="f_estados2" class="chzn-select" style="width: 90%;">
 											<option value="" <?php if(!isset($_GET["f_estados2"]) || $_GET["f_estados2"] == "") echo 'selected=""'?>>TODOS</option>
-											<option	value="1" <? if((isset($_GET["f_estados2"]) && $_GET["f_estados2"] == 1) ) echo ' selected="selected"' ?> >Novo/Aberto com menos de 7 dias</option>
-											<option	value="2" <? if(isset($_GET["f_estados2"]) && $_GET["f_estados2"] == 2) echo ' selected="selected"' ?> >Aberto com 7 ou mais dias </option>
+											<option	value="1" <? if((isset($_GET["f_estados2"]) && $_GET["f_estados2"] == 1) ) echo ' selected="selected"' ?> >Entrada há menos de 7 dias</option>
+											<option	value="2" <? if(isset($_GET["f_estados2"]) && $_GET["f_estados2"] == 2) echo ' selected="selected"' ?> >Entrada há 7 ou mais dias </option>
 											<option	value="3" <? if(isset($_GET["f_estados2"]) && $_GET["f_estados2"] == 3) echo ' selected="selected"' ?> >Reincidente</option>
 										</select>
 									</td>
@@ -2507,15 +2504,15 @@ function show_page_tools($filter = 0)
 								</tr>
 								<tr><td colspan="6" height="2"></td></tr>
 								<tr>
-									<td class="preto" align="center"><b>Empresa</b><br><input type="text" name="f_emp" value="<?php if(isset($_GET["f_emp"])) echo $_GET["f_emp"] ?>" class="box" style="width:90%"/></td>
-									<td class="preto" align="center"><b>Cliente</b><br><input type="text" name="f_cli" value="<?php if(isset($_GET["f_cli"])) echo $_GET["f_cli"] ?>" class="box" style="width:90%"/></td>
+									<td class="preto" align="center"><b>Empresa</b><br><input type="text" name="f_emp" value="<?php if(isset($_GET["f_emp"])) echo rmaWorkEsc($_GET["f_emp"]) ?>" class="box" style="width:90%"/></td>
+									<td class="preto" align="center"><b>Cliente</b><br><input type="text" name="f_cli" value="<?php if(isset($_GET["f_cli"])) echo rmaWorkEsc($_GET["f_cli"]) ?>" class="box" style="width:90%"/></td>
 
-									<td class="preto" align="center"><b>Telemóvel/Email</b><br><input type="text" name="f_tlm" value="<?php if(isset($_GET["f_tlm"])) echo $_GET["f_tlm"] ?>" class="box" style="width:90%"/></td>
+									<td class="preto" align="center"><b>Telemóvel/Email</b><br><input type="text" name="f_tlm" value="<?php if(isset($_GET["f_tlm"])) echo rmaWorkEsc($_GET["f_tlm"]) ?>" class="box" style="width:90%"/></td>
 									<td class="preto" align="center">
 										<table cellpadding="0" cellspacing="0" border="0">
 										<tr>
-											<td class="preto" align="center"><b>De</b><br><input type="date" name="f_data1" id="f_data1" value="<?php if(isset($_GET["f_data1"])) echo $_GET["f_data1"] ?>" class="box dropdate" style="width:95%"></td>
-											<td class="preto" align="center"><b>Até</b><br><input type="date" name="f_data2" id="f_data2" value="<?php if(isset($_GET["f_data2"])) echo $_GET["f_data2"] ?>" class="box dropdate" style="width:95%"></td>
+											<td class="preto" align="center"><b>De</b><br><input type="date" name="f_data1" id="f_data1" value="<?php if(isset($_GET["f_data1"])) echo rmaWorkEsc($_GET["f_data1"]) ?>" class="box dropdate" style="width:95%"></td>
+											<td class="preto" align="center"><b>Até</b><br><input type="date" name="f_data2" id="f_data2" value="<?php if(isset($_GET["f_data2"])) echo rmaWorkEsc($_GET["f_data2"]) ?>" class="box dropdate" style="width:95%"></td>
 										</tr>
 										</table>
 									</td>
@@ -2523,8 +2520,8 @@ function show_page_tools($filter = 0)
 										<b>Pagamento</b><br>
 										<select name="f_pago" style="width:90%" class="chzn-select">
 											<option value="" <?php if(!isset($_GET["f_pago"]) || $_GET["f_pago"] == "") echo 'selected=""'?>>TODOS</option>
-											<option value="0" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "0") echo 'selected=""'?>><?php echo 'Não Pago'?></option>
-											<option value="1" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "1") echo 'selected=""'?>><?php echo 'Pago'?></option>
+											<option value="0" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "0") echo 'selected=""'?>><?php echo 'Pago'?></option>
+											<option value="1" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "1") echo 'selected=""'?>><?php echo 'Não pago'?></option>
 										</select>
 									</td>
 									<td class="preto" align="center">
@@ -2532,7 +2529,7 @@ function show_page_tools($filter = 0)
 										<select name="f_local" class="chzn-select" style="width:150px">
 											<option value="" <?php if(!isset($_GET["f_local"]) || $_GET["f_local"] == "") echo 'selected=""'?>>TODOS</option>
 											<?php
-													$sql = 'SELECT distinct(sel_local) FROM rmas';
+            $sql = 'SELECT DISTINCT sel_local FROM rmas WHERE 1=1 '.($GLOBALS['and_loja'] ?? '');
 
 													global $DB_host,$DB_user,$DB_pass,$DB_name;
 													$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
@@ -2543,10 +2540,8 @@ function show_page_tools($filter = 0)
 													{
 														while(!$rs->EOF())
 														{
-															$sel_local=$rs->db_data['sel_local'];
-
-															if($f_local==$sel_local) echo '<option value="'.$rs->db_data['sel_local'].'">'.$rs->db_data['sel_local'].'</option>';
-															else echo '<option value="'.$rs->db_data['sel_local'].'">'.$rs->db_data['sel_local'].'</option>';
+                $sel_local=(string)$rs->db_data['sel_local'];
+                if ($sel_local!=='') echo '<option value="'.rmaWorkEsc($sel_local).'"'.(($_GET['f_local'] ?? '')===$sel_local?' selected':'').'>'.rmaWorkEsc($sel_local).'</option>';
 
 															$rs->db_next();
 														}
@@ -2573,8 +2568,8 @@ function show_page_tools($filter = 0)
 								<table border="0" cellspacing=0 cellpadding=1 style="background:#FFF">
 									<tr>
 										<td class="preto" align="center" width="220"><br><b>Relatórios Pré Configurados</b></td>
-										<td class="preto" align="center"><b>De</b><br><div style="position:relative"><input type="text" name="f_data1" id="f_data1_x" value="<?php if(isset($_GET["f_data1"])) echo $_GET["f_data1"] ?>" class="box dropdate2" style="width:95%"></div></td>
-										<td class="preto" align="center"><b>Até</b><br><div style="position:relative"><input type="text" name="f_data2" id="f_data2_x" value="<?php if(isset($_GET["f_data2"])) echo $_GET["f_data2"] ?>" class="box dropdate2" style="width:95%"></div></td>
+										<td class="preto" align="center"><b>De</b><br><div style="position:relative"><input type="text" name="f_data1" id="f_data1_x" value="<?php if(isset($_GET["f_data1"])) echo rmaWorkEsc($_GET["f_data1"]) ?>" class="box dropdate2" style="width:95%"></div></td>
+										<td class="preto" align="center"><b>Até</b><br><div style="position:relative"><input type="text" name="f_data2" id="f_data2_x" value="<?php if(isset($_GET["f_data2"])) echo rmaWorkEsc($_GET["f_data2"]) ?>" class="box dropdate2" style="width:95%"></div></td>
 
 										<td class="preto" align="center" width="320">
 											<br>
@@ -2673,8 +2668,8 @@ function show_page_tools($filter = 0)
 								<table border="0" cellspacing=0 cellpadding=1 style="background:#FFF">
 									<tr>
 										<td class="preto" align="center" width="220" rowspan="2"><br><b>Relatórios P/ Pesquisa</b></td>
-										<td class="preto" align="center" width="150"><b>De</b><br><div style="position:relative"><input type="text" name="f_data1" id="f_data1_x2" value="<?php if(isset($_GET["f_data1"])) echo $_GET["f_data1"] ?>" class="box dropdate2" style="width:95%"></div></td>
-										<td class="preto" align="center" width="150"><b>Até</b><br><div style="position:relative"><input type="text" name="f_data2" id="f_data2_x2" value="<?php if(isset($_GET["f_data2"])) echo $_GET["f_data2"] ?>" class="box dropdate2" style="width:95%"></div></td>
+										<td class="preto" align="center" width="150"><b>De</b><br><div style="position:relative"><input type="text" name="f_data1" id="f_data1_x2" value="<?php if(isset($_GET["f_data1"])) echo rmaWorkEsc($_GET["f_data1"]) ?>" class="box dropdate2" style="width:95%"></div></td>
+										<td class="preto" align="center" width="150"><b>Até</b><br><div style="position:relative"><input type="text" name="f_data2" id="f_data2_x2" value="<?php if(isset($_GET["f_data2"])) echo rmaWorkEsc($_GET["f_data2"]) ?>" class="box dropdate2" style="width:95%"></div></td>
 
 										<td class="preto" align="center" width="320">
 											<br>
@@ -2691,7 +2686,7 @@ function show_page_tools($filter = 0)
 										<td class="preto" align="center">
 											<b>Origem</b><br><select id="f_origem_x2" name="f_origem" class="chzn-select" style="width: 100%;">
 												<option value="" <?php if(!isset($_GET["f_origem"]) || $_GET["f_origem"] == "") echo 'selected=""'?>>TODOS</option>
-												<option	value="1" <? if((isset($_GET["f_origem"]) && $_GET["f_origem"] == 1) || !isset($_GET["f_origem"])) echo ' selected="selected"' ?> >Online</option>
+												<option	value="1" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 1) echo ' selected="selected"' ?> >Online</option>
 												<option	value="2" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 2) echo ' selected="selected"' ?> >Loja de Matosinhos</option>
 												<option	value="3" <? if(isset($_GET["f_origem"]) && $_GET["f_origem"] == 3) echo ' selected="selected"' ?> >Loja da Maia</option>
 											</select>
@@ -2700,8 +2695,8 @@ function show_page_tools($filter = 0)
 											<b>Pagamento</b><br>
 											<select name="f_pago" id="f_pago_x2" style="width:90%" class="chzn-select">
 												<option value="" <?php if(!isset($_GET["f_pago"]) || $_GET["f_pago"] == "") echo 'selected=""'?>>TODOS</option>
-												<option value="0" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "0") echo 'selected=""'?>><?php echo 'Não Pago'?></option>
-												<option value="1" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "1") echo 'selected=""'?>><?php echo 'Pago'?></option>
+												<option value="0" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "0") echo 'selected=""'?>><?php echo 'Pago'?></option>
+												<option value="1" <?php if(isset($_GET["f_pago"]) && $_GET["f_pago"] == "1") echo 'selected=""'?>><?php echo 'Não pago'?></option>
 											</select>
 										</td>
 										<td class="preto" align="center"><b>Estado</b><br>
@@ -2728,7 +2723,7 @@ function show_page_tools($filter = 0)
 														{
 															echo '<optgroup label="'.$GLOBALS['estados_rmas_cab'][$a].'">';
 
-															show_rmas_estados($a, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
+															show_rmas_estados(0, (isset($_GET['f_estado']) && $_GET['f_estado']!='' ? $_GET['f_estado'] : ''));
 
 															/* for($a=0; $a<count($GLOBALS['estados_rmas'][$estado_cab]);$a++)
 															{
@@ -2785,186 +2780,19 @@ function show_content_list($reg=null)
 	$rs3 = new DataObj;
 	$porpagina = 20;
 
-	$f_tracking = ''; $f_nrserie = ''; $f_tipoequip = ''; $f_estado = ''; $f_origem = ''; $f_emp = ''; $f_cli = ''; $f_tlm = ''; $f_data1 = ''; $f_data2 = ''; $f_pago = ''; $f_origem='';
-
-	$q = '';
-
-	if(isset($_GET['top_search']) && $_GET['top_search']!='')
-	{
-		$rmaid = ltrim(trim($_GET['top_search']), '2R');
-		$rmaid = ltrim(trim($rmaid), '2R');
-		$rmaid = ltrim($rmaid, '0');
-		$q .= ' AND
-				(ID="'.trim($rmaid).'"
-				OR m_nserie LIKE "%'.trim($_GET['top_search']).'%"
-				OR m_marca LIKE "%'.trim($_GET['top_search']).'%"
-				OR m_modelo LIKE "%'.trim($_GET['top_search']).'%"
-				OR m_imei LIKE "%'.trim($_GET['top_search']).'%"
-				OR m_novo_imei LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_empresa LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_nome LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_apelido LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_telefone1 LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_telefone2 LIKE "%'.trim($_GET['top_search']).'%"
-				OR cliente_username LIKE "%'.trim($_GET['top_search']).'%")
-			';
-	}
-
-
-	$estados_fechados_entregue = estado_encomenda_rmas_fechados();
-	// ESTADO DO RMA
-	if((isset($_GET["f_estado"]) && $_GET["f_estado"] == '-1') )
-	{
-		$estados_fechados = estado_encomenda_rmas_fechados();
-		for($a=0; $a<count($estados_fechados); $a++)
-		{
-			$q .= ' AND m_estado <> '.$estados_fechados[$a];
-
-		}
-	}
-	elseif(isset($_GET['f_estado']) && (trim($_GET['f_estado']) == '-10' || trim($_GET['f_estado']) == '-20' || trim($_GET['f_estado']) == '-30' || trim($_GET['f_estado']) == '-40' || trim($_GET['f_estado']) == '-50' || trim($_GET['f_estado']) == '-60' || trim($_GET['f_estado']) == '-70' || trim($_GET['f_estado']) == '-80' || trim($_GET['f_estado']) == '-90'))
-	{
-
-		$estados_fechados = estado_encomenda_rmas_fechados_tipo(trim($_GET['f_estado']));
-		if(count($estados_fechados) > 0)
-		{
-			$q .= ' AND (';
-			for($a=0; $a<count($estados_fechados); $a++)
-			{
-				if($a==0) $q .= 'm_estado = "'.$estados_fechados[$a].'"';
-				else $q .= ' or m_estado = "'.$estados_fechados[$a].'"';
-
-			}
-			$q .= ')';
-		}
-	}
-	elseif(isset($_GET['f_estado']) && trim($_GET['f_estado']) != '') $q .= ' AND m_estado="'.trim($_GET['f_estado']).'"';
-	elseif(isset($_GET['f_estado']) && trim($_GET['f_estado']) == '') $q .= ''; // TODOS OS ESTADO
-
-
-	// TRACKING
-	if(isset($_GET['f_tracking']) && trim($_GET['f_tracking']) != '')
-	{
-		$rmaid = ltrim(trim($_GET['f_tracking']), '2R');
-		$rmaid = ltrim(trim($rmaid), '2r');
-		$rmaid = ltrim($rmaid, '0');
-		// $q .= ' AND m_tracking LIKE "%'.trim($_GET['f_tracking']).'%"';
-		$q .= ' AND ID="'.trim($rmaid).'"';
-	}
-
-	// NR. SERIE | MODELO
-	if(isset($_GET['f_nrserie']) && trim($_GET['f_nrserie']) != '')
-	{
-		$q .= ' AND
-				(
-					m_nserie LIKE "%'.trim($_GET['f_nrserie']).'%"
-					OR m_marca LIKE "%'.trim($_GET['f_nrserie']).'%"
-					OR m_modelo LIKE "%'.trim($_GET['f_nrserie']).'%"
-				)';
-	}
-
-	// IMEI ou IMEI NOVO
-	$imeis = '';
-	if(isset($_GET['f_tipoequip']) && trim($_GET['f_tipoequip']) != '')
-	{
-		$imeis = explode(';', trim($_GET['f_tipoequip']));
-		if(count($imeis) > 0)
-		{
-			$q .= ' AND (';
-			for($a=0; $a<count($imeis); $a++)
-			{
-				if($a > 0 ) $q .= ' OR (m_imei LIKE "%'.trim($imeis[$a]).'%" OR m_novo_imei LIKE "%'.trim($imeis[$a]).'%") ';
-				else $q .= ' (m_imei LIKE "%'.trim($imeis[$a]).'%" OR m_novo_imei LIKE "%'.trim($imeis[$a]).'%") ';
-			}
-			$q .= ' )';
-		}
-	}
-	$imeis = '';
-
-	// ORIGEM - LOJAS OU ONLINE
-	if(isset($_GET['f_origem']) && trim($_GET['f_origem']) != '') $q .= ' AND m_origem="'.trim($_GET['f_origem']).'"';
-	elseif(isset($_GET['f_origem']) && trim($_GET['f_origem']) == '') $q .= '';
-	else $q .= ' AND m_origem=1 ';
-
-    // ESTADOS LISTAGEM
-    $today = now;
-    $previousdate = strtotime ( '-7 day' , strtotime ( $today ) ) ;
-    $previousdate = date ( 'Y-m-j' , $previousdate );
-
-    if(isset($_GET['f_estados2']) && trim($_GET['f_estados2']) == '1') $q .= ' AND DATE(DataInsert) > "'.$previousdate.'"'; // LESS THAN 7 DAYS
-    elseif(isset($_GET['f_estados2']) && trim($_GET['f_estados2']) == '2') $q .= ' AND DATE(DataInsert) <= "'.$previousdate.'"'; // EQUAL OR MORE THAN 7 DAYS
-    elseif(isset($_GET['f_estados2']) && trim($_GET['f_estados2']) == '3') $q .= ' group by m_imei having count(*) > 1 '; // REINCIDENTE
-    else $q .= '';
-
-	// EMPRESA DO CLIENTE
-	if(isset($_GET['f_emp']) && trim($_GET['f_emp']) != '') $q .= ' AND cliente_empresa LIKE "%'.trim($_GET['f_emp']).'%"';
-
-	// DADOS DO CLIENTE
-	if(isset($_GET['f_cli']) && $_GET['f_cli'] != '')
-	{
-		$v_nomecli = explode(' ', rtrim(ltrim($_GET['f_cli'])));
-		if(count($v_nomecli) > 1) {
-			$q .= ' AND (';
-			for ($i = 0; $i < count($v_nomecli); $i++)
-			{
-				for ($j = 0; $j < count($v_nomecli); $j++)
-				{
-					$q .= ' (cliente_nome REGEXP "[[:<:]]'.$v_nomecli[$i].'[[:>:]]" AND cliente_apelido REGEXP "[[:<:]]'.$v_nomecli[$j].'[[:>:]]") OR ';
-				}
-			}
-			$q = substr($q, 0, -3);
-			$q .= ' )';
-		}
-		else
-		{
-			$q .= ' AND (cliente_nome LIKE "%'.$_GET['f_cli'].'%" OR cliente_apelido LIKE "%'.$_GET['f_cli'].'%") ';
-		}
-	}
-
-	// TELEMOVEL
-	if(isset($_GET['f_tlm']) && $_GET['f_tlm'] != '')
-	{
-		$q .= ' AND (cliente_telefone1 LIKE "%'.$_GET['f_tlm'].'%" OR cliente_telefone2 LIKE "%'.$_GET['f_tlm'].'%" OR cliente_username  LIKE "%'.$_GET['f_tlm'].'%" ) ';
-	}
-
-	// ENTRE DATAS
-	if(isset($_GET['f_data1']) && isset($_GET['f_data2']) && $_GET['f_data1'] != '' && $_GET['f_data2'] != '') $q .= ' AND ((DataFinalizado BETWEEN \''.$_GET['f_data1'].'\' AND \''.$_GET['f_data2'].'\') OR (DataInsert BETWEEN \''.$_GET['f_data1'].'\' AND \''.$_GET['f_data2'].'\')) ';
-	elseif(isset($_GET['f_data1']) && $_GET['f_data1'] != '') $q .= ' AND ((DataFinalizado = \''.$_GET['f_data1'].'\') OR (DataInsert = \''.$_GET['f_data1'].'\')) ';
-
-	// PAGAMENTO
-	if(isset($_GET['f_pago']) && $_GET['f_pago'] != '') $q .= ' AND m_pago="'.$_GET['f_pago'].'" ';
-	if(isset($_GET['f_origem']) && $_GET['f_origem'] != '') $q .= ' AND m_origem="'.$_GET['f_origem'].'" ';
-	if(isset($_GET['f_local']) && $_GET['f_local'] != '') $q .= ' AND sel_local="'.$_GET['f_local'].'" ';
-
-	$sql = '
-			SELECT
-				ID, m_imei, m_novo_imei, m_tracking, m_referencia, ID_Cliente, ID_Cliente2, m_marca, m_modelo,
-				DataInsert, DataUpdate, DataFinalizado, m_nserie, DataUpdate, m_estado,
-				cliente_nome, cliente_sobrenome, cliente_apelido, cliente_empresa, m_origem, m_pago, notes
-			FROM
-				rmas
-			WHERE
-				1=1
-				'.$q.'
-				'.$and_loja.'
-			ORDER BY
-				ID DESC
-			';
-
-
-			// echo '<pre>';
-			// print_r($sql);
-			// echo '</pre>';
-
-	$rs->db_open($db_link, $GLOBALS['DB_name'], $sql);
-	$total = $rs->db_rows;
-	$rs->db_close();
-
-	$n_pags = ceil($total / $porpagina);
-	if(!isset($_GET['pagina'])) $pagina = '1';
-	else $pagina = $_GET['pagina'];
-	$inicio = $pagina - 1;
-	$inicio = $inicio * $porpagina;
+    $work = rmaWorkload();
+    $scope = $work['scope'];
+    $repeat = $work['repeat'];
+    $total = $work['counts'][$work['active']];
+    $estados_fechados_entregue = [5];
+    $estadoCache = [];
+    $sql = "SELECT ID, m_imei, m_novo_imei, m_tracking, m_referencia, ID_Cliente, ID_Cliente2, m_marca,
+        m_modelo, DataInsert, DataUpdate, DataFinalizado, m_nserie, m_estado, cliente_nome, cliente_sobrenome,
+        cliente_apelido, cliente_empresa, m_origem, m_pago, notes, $repeat AS work_repeat
+        FROM rmas WHERE $scope ORDER BY ID DESC";
+    $n_pags = (int)ceil($total / $porpagina);
+    $pagina = max(1,min(max(1,$n_pags),(int)($_GET['pagina'] ?? 1)));
+    $inicio = ($pagina-1) * $porpagina;
 
 
 	$sql2 = $sql." LIMIT $inicio, $porpagina";
@@ -2978,12 +2806,12 @@ function show_content_list($reg=null)
 	$rs->db_open($db_link, $DB_name, $sql2);
 
 	$i = 0; $count = 0;	$return = '';
-	if(!$rs->EOF())
+    if (!$rs->EOF() || (($_GET['pesquisar'] ?? '')==='2'))
 	{
 		if(isset($_GET['pesquisar']) && $_GET['pesquisar']==2)
 		{
-			echo 'Traking;Marca | Modelo;IMEI | IMEI NOVO;Data Entrada;Última Ação;Origem;Empresa;Cliente;Estado';
-			echo "\n";
+            $csv = fopen('php://output', 'wb');
+            fputcsv($csv, ['Tracking','Marca | Modelo','IMEI | IMEI novo','N.º série','Data entrada','Última ação','Origem','Empresa','Cliente','Estado','Pagamento'], ';', '"', '');
 		}
 		else
 		{
@@ -3052,31 +2880,9 @@ function show_content_list($reg=null)
 			if($dias_passados >= 7) $cor = '#FFFF99'; // PASSARAM 7 OU MAIS DIAS, TEM QUE FICAR AMARELO
 			else $cor = '#9ACD32'; // INFERIOR A 7 DIAS
 
-			$sql2 = '';
-
-			$equipamento_reincidente = 0; $imeis = '';
-			if($imei!='' && $novo_imei!='' && $imei!=0 && $novo_imei!=0)
-			{
-				$imeis = $imei.';'.$novo_imei;
-				$sql2 = 'SELECT * FROM rmas WHERE (m_imei = "'.trim($imei).'" OR m_novo_imei = "'.trim($imei).'" OR m_imei = "'.trim($novo_imei).'" OR m_novo_imei = "'.trim($novo_imei).'") AND ID<>'.$IDb.' '.$and_loja;
-			}
-			elseif($imei!='' && $imei!=0)
-			{
-				$imeis = $imei;
-				$sql2 = 'SELECT * FROM rmas WHERE (m_imei = "'.trim($imei).'" OR m_imei = "'.trim($imei).'") AND ID<>'.$IDb.' '.$and_loja;
-			}
-
-			if($sql2 != '')
-			{
-				$rs3->db_open($db_link, $GLOBALS['DB_name'], $sql2);
-				if(!$rs3->EOF())
-				{
-					$equipamento_reincidente = 1;
-					$cor = '#FFA500';
-				}
-				$rs3->db_close();
-			}
-
+        $equipamento_reincidente = !empty($rs->db_data['work_repeat']);
+        $imeis = implode(';',array_filter([$imei,$novo_imei]));
+        if ($equipamento_reincidente) $cor = '#FFA500';
 			$m_pago = $rs->db_data["m_pago"];
 			$Estado = ''; $Estado = $rs->db_data['m_estado'];
 			// switch ($Estado) {
@@ -3101,7 +2907,13 @@ function show_content_list($reg=null)
 			// }
 
 
-			$estados_rmas = estado_encomenda_rmas($Estado, 'pt');
+        $workGroup = rmaWorkGroup($Estado);
+        $estadoKey = (string)$Estado;
+        if (!isset($estadoCache[$estadoKey])) {
+            $info = ctype_digit($estadoKey) ? estado_encomenda_rmas((int)$estadoKey,'pt') : [];
+            $estadoCache[$estadoKey] = $info ?: ['titulo'=>'Estado por confirmar', 'cor'=>'', 'readonly'=>0];
+        }
+        $estados_rmas = $estadoCache[$estadoKey];
 			// echo 'Estado: '.$Estado;
 			$Estado_txt = $estados_rmas['titulo'];
 
@@ -3122,37 +2934,31 @@ function show_content_list($reg=null)
 			}
 			$i = 0;
 
-			if(!$_GET['f_estados2'] || ($_GET['f_estados2']==1 && $dias_passados < 7 ) || ($_GET['f_estados2']==2 && $dias_passados >= 7) || ($_GET['f_estados2']==3 && $equipamento_reincidente ==1)    )
+        // A consulta já aplicou os filtros a todos os registos, antes da paginação.
 			{
 				if(isset($_GET['pesquisar']) && $_GET['pesquisar']==2)
 				{
 					//Marca | Modelo;IMEI | IMEI NOVO;Data Entrada;Última Ação;Origem;Empresa;Cliente;Estado
 
-					echo "2R".str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).';';
-					echo $Marca.' / '.$Modelo.';';
-					echo str_replace(';', '<br>', $imeis).';';
-					echo $m_nserie.';';
-					echo $DataInsert.';';
-					echo $Dataacao.';';
-					echo $m_origem.';';
-					echo $cliente_empresa.';';
-					echo $cliente_nome.' '.$cliente_apelido.';';
-					echo $Estado.';';
-
-					if($m_pago == 1)echo "Não Pago;";
-					if($m_pago == 0)echo "Pago;";
-
-					echo "\n";
+            $line = ['2R'.str_pad((int)$IDb,6,'0',STR_PAD_LEFT),$Marca.' / '.$Modelo,$imeis,$m_nserie,
+                $DataInsert,$Dataacao,$m_origem,$cliente_empresa,$cliente_nome.' '.$cliente_apelido,$Estado,$m_pago==1?'Não Pago':'Pago'];
+            foreach ($line as $k => $value) {
+                if (preg_match('/^[\x00-\x20]*[=+@-]/', (string)$value)) $line[$k] = "'".$value;
+            }
+            fputcsv($csv,$line,';','"','');
 				}
 				else
 				{
 					//$codigo = "2R".str_pad((int)$IDb, 6, "0", STR_PAD_LEFT);
 
-					if($notes)$codigo = '<a style="background-color:#ff0000" title="'.addslashes($notes).'" title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
+					foreach (['Tracking','Marca','Modelo','m_nserie','cliente_nome','cliente_apelido','cliente_empresa','Estado_txt','titulo','m_origem'] as $visibleField) {
+                $$visibleField = rmaWorkEsc($$visibleField);
+            }
+            if($notes)$codigo = '<a style="background-color:#ff0000" title="'.rmaWorkEsc($notes).'" title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
 					else $codigo = '<a title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
 
 					?>
-					<tr bgcolor="<?php echo $cor?>" onMouseOver="this.style.backgroundColor='#DBE7F1'" onMouseOut="this.style.backgroundColor='<?php echo $cor?>'" style="border-bottom:solid 1px #999999">
+					<tr data-work-group="<?=$workGroup?>" data-work-age="<?=max(0,(int)$dias_passados)?>" bgcolor="<?php echo $cor?>" onMouseOver="this.style.backgroundColor='#DBE7F1'" onMouseOut="this.style.backgroundColor='<?php echo $cor?>'" style="border-bottom:solid 1px #999999">
 					<td width="40" align="center" height="30"><input type="checkbox" name="chk_<?php echo $IDb ?>" id="chk_<?php echo $IDb ?>" value="<?php echo $IDb ?>" class="cb"></td>
 					<td width="70" align="left"><?php echo $codigo;?></td>
 					<td width="120" align="left"><a title="<?php echo $Marca?>" class="lista_links" href="pagina.php?d=<?php echo uniqID('') ?>&ID=<?php echo $IDb?>"><?php echo $Marca.' / '.$Modelo?></a></td>
@@ -3179,7 +2985,7 @@ function show_content_list($reg=null)
 
 
 						<?php if($equipamento_reincidente == 1){?>
-						<a class="lista_links" href="list.php?pesquisar=1&f_tracking=&f_nrserie=&f_tipoequip=<?php echo $imeis;?>&f_estado=&f_origem=&f_emp=&f_cli=&f_tlm=&f_data1=&f_data2=&f_pago=&f_local=&f_origem=&flag=" title="Equipamento reincidente"><img src="../layout/history.png" border="0" width="20" /><a/>
+						<a class="lista_links" href="list.php?pesquisar=1&f_tracking=&f_nrserie=&f_tipoequip=<?php echo rawurlencode($imeis);?>&f_estado=&f_origem=&f_emp=&f_cli=&f_tlm=&f_data1=&f_data2=&f_pago=&f_local=&f_origem=&flag=" title="Equipamento reincidente"><img src="../layout/history.png" border="0" width="20" /><a/>
 						<?php }?>
 						<?php if(in_array($Estado, $estados_fechados_entregue)){?><img src="../layout/<?php echo $m_pago_image?>" border="0" style="width: 20px;" title="<?php echo $title?>" /><?php }?>
 						<a class="lista_links" href="../gera_pdf5.php?idtracking=<?php echo $IDb;?>&tipo=1&d=<?php echo date('YmdHis')?>" title="Exporta Folha Recepção"><img src="../layout/reception.png" border="0" width="20" /><a/>
@@ -3222,25 +3028,7 @@ function show_content_list($reg=null)
 	{
 		echo '<table width="100%" height="5" border=0 cellspacing=0 cellpadding=0><tr><td></td></tr></table><table width="100%" class=p1 border=0 cellspacing=0 cellpadding=0><tr><td class="t1" style="text-align:center" align="center"><table border=0 cellspacing=1 cellpadding=1 align="center"><tr>';
 
-		$f_tracking = isset($_GET['f_tracking']) ? $_GET['f_tracking'] : '';
-		$f_nrserie = isset($_GET['f_nrserie']) ? $_GET['f_nrserie'] : '';
-		$f_emp = isset($_GET['f_emp']) ? $_GET['f_emp'] : '';
-		$f_cli = isset($_GET['f_cli']) ? $_GET['f_cli'] : '';
-		$f_tipoequip = isset($_GET['f_tipoequip']) ? $_GET['f_tipoequip'] : '';
-		$f_estado = isset($_GET['f_estado']) ? $_GET['f_estado'] : '';
-		$f_estados2 = isset($_GET['f_estados2']) ? $_GET['f_estados2'] : '';
-		$flag = isset($_GET['flag']) ? $_GET['flag'] : '';
-		$f_origem = isset($_GET['f_origem']) ? $_GET['f_origem'] : '';
-		$top_search = isset($_GET['top_search']) ? $_GET['top_search'] : '';
-		$f_data1 = isset($_GET['f_data1']) ? $_GET['f_data1'] : '';
-		$f_data2 = isset($_GET['f_data2']) ? $_GET['f_data2'] : '';
-		$f_tlm = isset($_GET['f_tlm']) ? $_GET['f_tlm'] : '';
-		$f_pago = isset($_GET['f_pago']) ? $_GET['f_pago'] : '';
-		$f_origem = isset($_GET['f_origem']) ? $_GET['f_origem'] : '';
-		$f_local = isset($_GET['f_local']) ? $_GET['f_local'] : '';
-
-		$url = '&pesquisar=1&f_tracking='.$f_tracking.'&f_nrserie='.$f_nrserie.'&f_emp='.$f_emp.'&f_cli='.$f_cli.'&f_tipoequip='.$f_tipoequip.'&f_estado='.$f_estado.'&f_estados2='.$f_estados2.'&flag='.$flag.'&f_origem='.$f_origem.'&top_search='.$top_search;
-		$url .= '&f_data1='.$f_data1.'&f_data2='.$f_data2.'&f_tlm='.$f_tlm.'&f_pago='.$f_pago.'&f_origem='.$f_origem.'&f_local='.$f_local;
+        $url = '&'.http_build_query(['fila'=>$work['active']] + $work['input'], '', '&', PHP_QUERY_RFC3986);
 
 		if($pagina >= 8) $return .= '<td width="20" height="20" align="center" style="background:#CCFF33;color:#000;cursor:pointer;font-size:11px" onclick="window.open(\'list.php?d='.uniqID('').'&pagina=1'.$url.'\',\'_self\')">primeira</td>';
 		for ($pi = ($pagina - 6); $pi < ($pagina + 7); $pi++) {
@@ -3322,7 +3110,10 @@ function show_content_list_emp($reg)
 			elseif($estado == 2) $estado = 'Entregue';
 			elseif($estado == 3) $estado = 'Devolvido';
 
-			if($notes)$codigo = '<a style="background-color:#ff0000" title="'.addslashes($notes).'" title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
+			foreach (['Tracking','Marca','Modelo','m_nserie','cliente_nome','cliente_apelido','cliente_empresa','Estado_txt','titulo','m_origem'] as $visibleField) {
+                $$visibleField = rmaWorkEsc($$visibleField);
+            }
+            if($notes)$codigo = '<a style="background-color:#ff0000" title="'.rmaWorkEsc($notes).'" title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
 			else $codigo = '<a title="'.$Tracking.'" class="lista_links" href="pagina.php?d='.uniqID('').'&ID='.$IDb.'">2R'.str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</a>';
 			
 			?>

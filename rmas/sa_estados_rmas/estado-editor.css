@@ -1,0 +1,135 @@
+/* Apenas na ficha de estado. A navegacao partilhada continua a usar table.t3. */
+#wp .state-form > [data-rma-page-heading] { display: none; }
+#wp .state-form table.t3 > tbody > tr > td { display: block; width: 100%; }
+#wp .state-content { margin: 24px auto 0; text-align: left; font-size: 16px; }
+.state-heading { margin: 0 0 22px; }
+body.rma-ui .state-back {
+    display: inline-flex; gap: 8px; align-items: center;
+    font-weight: 600; color: #096b9e; line-height: 1.5;
+}
+.state-back span { font-size: 21px; }
+body.rma-ui .state-back:hover { color: #064e79; text-decoration: underline; }
+#wp .state-heading h1 {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    color: #22394f; font: 650 31px/1.2 "Segoe UI", Arial, sans-serif;
+    letter-spacing: -.6px; margin: 6px 0 0;
+}
+.state-heading h1 span {
+    display: inline-block; font-size: 16px; font-weight: 600; color: #50677d; background: #e6edf4;
+    padding: 5px 10px; border-radius: 7px; letter-spacing: 0;
+}
+.state-grid, .state-mail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.state-card {
+    background: white; border-radius: 13px; padding: 22px 24px 24px;
+    min-width: 0; border: 1px solid #dfe7ef; margin-bottom: 20px;
+}
+#wp .state-card h2 {
+    color: #23394e; font: 650 21px/1.35 "Segoe UI", Arial, sans-serif;
+    margin: 0 0 18px; letter-spacing: -.3px;
+}
+.state-fields {
+    display: grid; align-items: end;
+    grid-template-columns: minmax(0, 1fr) 78px 138px;
+    gap: 16px 14px;
+}
+.state-fields > div, .state-mail > div { min-width: 0; }
+.state-wide { grid-column: 1 / -1; }
+#wp .state-fields label, .state-sms-label label, .state-mail label {
+    display: block; font-size: 16px; font-weight: 600; color: #344f67; margin: 0 0 7px;
+}
+#wp .state-card input[type=text], #wp .state-card textarea, #wp .state-card select {
+    border-color: #c8d6e4 !important;
+    padding: 10px 12px !important; color: #23394e; line-height: 1.45;
+    font-size: 16px !important; min-height: 46px; width: 100%; height: auto;
+}
+#wp .state-card textarea { resize: vertical; vertical-align: top; min-height: 115px; }
+#wp .state-card #Sms { min-height: 137px; }
+#wp .state-card #Obs { line-height: 1.65; }
+#wp .state-card input[type=text]:focus, #wp .state-card textarea:focus { border-color: #007aba !important; }
+.state-color { position: relative; }
+#wp .state-color #Cor { padding-right: 40px !important; }
+#state-swatch {
+    width: 22px; height: 22px; border: 1px solid #c5d3df;
+    position: absolute; top: calc(50% - 11px); right: 11px; border-radius: 6px; pointer-events: none;
+    background-color: #f0f4f8;
+}
+#wp .state-group .chzn-container, #wp .state-group .chzn-drop, #wp .state-group .chzn-search input {
+    width: 100% !important; max-width: 100%; font-size: 16px !important;
+}
+#wp .state-group .chzn-single {
+    color: #23394e; width: 100%; font-size: 16px; padding-left: 12px; height: 46px !important;
+    line-height: 44px !important; border-radius: 7px; border-color: #c8d6e4 !important;
+}
+#wp .state-group .chzn-single div { top: 10px; height: 24px; }
+#wp .state-group .chzn-results li { font-size: 16px; line-height: 1.4; padding: 8px; }
+#wp .state-group .chzn-drop { top: 100% !important; }
+.state-options { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.state-fields + .state-options { margin-top: 21px; padding-top: 13px; border-top: 1px solid #e6edf4; }
+#wp .state-options label.label_check {
+    display: inline-flex !important; align-items: center; height: auto; min-height: 42px;
+    padding: 0 !important; margin: 0 !important; gap: 10px; font-size: 16px; font-weight: 500;
+    color: #334d65; line-height: 1.4; cursor: pointer;
+}
+#wp .state-options input[type=checkbox] {
+    appearance: none; width: 42px; height: 24px; border-radius: 24px; margin: 0;
+    border: 1px solid #8295a9; background: #7a8ea3 !important; padding: 2px; cursor: pointer;
+}
+#wp .state-options input[type=checkbox]::before {
+    content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px #18355340;
+}
+#wp .state-options input[type=checkbox]:checked { background: #0076b4 !important; border-color: #0076b4; }
+#wp .state-options input[type=checkbox]:checked::before { transform: translateX(18px); }
+.state-sms-label { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; justify-content: space-between; margin: 17px 0 7px; }
+.state-sms-label label { margin-bottom: 0; }
+#wp #charNum { color: #526b82; font-size: 14px; }
+#wp .state-mail .cke { width: 100% !important; border: 1px solid #c8d6e4; border-radius: 8px; }
+#wp .state-mail .cke_top, #wp .state-mail .cke_bottom {
+    background: #f4f8fc; border-color: #dce5ee; box-shadow: none; padding: 8px 8px 2px;
+}
+#wp .state-mail .cke_toolgroup, #wp .state-mail .cke_combo_button {
+    background: white; border-color: #dde6ee; box-shadow: none;
+}
+#wp .state-mail .cke_bottom { padding: 3px 6px; min-height: 20px; }
+#wp .state-mail .cke_toolbox { display: flex; flex-wrap: wrap; }
+#wp .state-mail .cke_toolbar { float: none; display: flex; flex-wrap: wrap; }
+#wp .state-mail .cke_button { padding: 6px; height: auto; }
+#wp .state-mail .cke_toolgroup { height: auto; }
+#wp .state-mail .cke_button_label { line-height: 16px; }
+#wp .state-mail .cke_toolbar_separator { margin-top: 5px; }
+#wp .state-mail .cke_combo_button { padding-block: 1px; }
+#wp .state-mail .cke_combo_text { color: #31465b; font-size: 14px; }
+#wp .state-mail .cke_wysiwyg_frame { width: 100%; }
+#wp .state-content #slidebottom { margin: 0; border-radius: 12px; padding: 14px 20px !important; }
+#wp #slidebottom td.t1 { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+#wp #slidebottom .botao { font-size: 16px; min-height: 44px; margin: 0; padding: 10px 18px !important; }
+#wp #slidebottom input[type=submit] { color: white !important; background: #006faa !important; border-color: #006faa !important; }
+#wp #slidebottom input[type=submit]:hover { background: #005582 !important; }
+#wp .state-delete #slidebottom input[type=submit] { background: #ac2438 !important; border-color: #ac2438 !important; }
+@media (min-width: 1000px) and (min-height: 740px) {
+    #wp .state-content :is(input, select, textarea, iframe) { scroll-margin-block: 90px; }
+    #wp .state-content #slidebottom { position: sticky; bottom: 10px; box-shadow: 0 6px 20px #1e405a13; }
+}
+@media (max-width: 1290px) {
+    .state-grid, .state-mail { grid-template-columns: minmax(0, 1fr); }
+    .state-grid { row-gap: 0; }
+}
+@media (max-width: 800px) {
+    #wp .state-content { margin-top: 18px; }
+    #wp .state-heading h1 { font-size: 27px; }
+    .state-heading { margin-bottom: 18px; }
+    .state-card { padding: 16px; margin-bottom: 14px; }
+    #wp .state-content #slidebottom { padding: 10px !important; }
+    #wp #slidebottom input.botao { padding: 9px 10px !important; font-size: 15px; }
+    #wp #slidebottom td.t1 { justify-content: center; gap: 7px; }
+}
+@media (max-width: 550px) {
+    .state-fields { grid-template-columns: 1fr 1.5fr; }
+    .state-group { grid-column: 1 / -1; }
+    .state-options { flex-direction: column; gap: 3px; }
+    .state-sms-label { margin-top: 10px; }
+}
+@media (forced-colors: active) {
+    #wp .state-options input[type=checkbox] { appearance: auto; width: 24px; }
+    #wp .state-options input[type=checkbox]::before { display: none; }
+}

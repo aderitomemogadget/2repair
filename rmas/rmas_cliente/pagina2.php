@@ -275,8 +275,16 @@ function validaCampos(){
                                             <td width="100">
                                                 <input type="text" name="m_tipoequip" id="m_tipoequip" value="<?=$m_tipoequip?>">
                                                 <script>
-                                                    <?=criaArrayJS('TipoEquip',$m_tipoequip)?>
-                                                    $( "#m_tipoequip" ).autocomplete({  source: TipoEquip });
+                                                    <?php
+                                                    if (function_exists('criaArrayJS')) {
+                                                        ob_start();
+                                                        criaArrayJS('TipoEquip', $m_tipoequip ?? '');
+                                                        $sugestoes = array_values(array_filter(explode(';', ob_get_clean()), 'strlen'));
+                                                    ?>
+                                                    if ($.fn.autocomplete) {
+                                                        $("#m_tipoequip").autocomplete({source: <?=json_encode($sugestoes, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE)?>});
+                                                    }
+                                                    <?php } ?>
                                                 </script>
                                             	<?php
 
@@ -299,8 +307,16 @@ function validaCampos(){
 	                                        	<td>
                                                     <input type="text" name="m_marca" id="m_marca" value="<?=$m_marca?>">
                                                     <script>
-                                                        <?=criaArrayJS('Marca',$m_marca)?>
-                                                        $( "#m_marca" ).autocomplete({  source: Marca });
+                                                        <?php
+                                                    if (function_exists('criaArrayJS')) {
+                                                        ob_start();
+                                                        criaArrayJS('Marca', $m_marca ?? '');
+                                                        $sugestoes = array_values(array_filter(explode(';', ob_get_clean()), 'strlen'));
+                                                    ?>
+                                                    if ($.fn.autocomplete) {
+                                                        $("#m_marca").autocomplete({source: <?=json_encode($sugestoes, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE)?>});
+                                                    }
+                                                    <?php } ?>
                                                     </script>
                                                     <?php /*
 	                                        		<select name="m_marca">
@@ -315,8 +331,16 @@ function validaCampos(){
 	                                        	<td>
                                                     <input type="text" name="m_modelo" id="m_modelo" value="<?=$m_modelo?>">
                                                     <script>
-                                                        <?=criaArrayJS('Modelo',$m_marca)?>
-                                                        $( "#m_modelo" ).autocomplete({  source: Modelo });
+                                                        <?php
+                                                    if (function_exists('criaArrayJS')) {
+                                                        ob_start();
+                                                        criaArrayJS('Modelo', $m_modelo ?? '');
+                                                        $sugestoes = array_values(array_filter(explode(';', ob_get_clean()), 'strlen'));
+                                                    ?>
+                                                    if ($.fn.autocomplete) {
+                                                        $("#m_modelo").autocomplete({source: <?=json_encode($sugestoes, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE)?>});
+                                                    }
+                                                    <?php } ?>
                                                     </script>
                                                     <?php /*
 	                                        		<select name="m_modelo">

@@ -85,7 +85,7 @@
 		a:hover{font-size:11px;font-family:verdana;color:#0295db;text-decoration:none}
 		td.line{border-right:#FFF 1px solid}
 		</style>
-		<form class="mail" name="mail" id="mail" action="<?=$globalS[PHP_SELF]?>?folder=<?=$folder?>" method="post"><? if(!$emensagens){?>
+		<form class="mail" name="mail" id="mail" action="list.php?folder=<?=rawurlencode((string)($folder ?? ''))?>" method="post"><? if(!$emensagens){?>
 		<table width=100% border=0 cellpadding="10" cellspacing=0 >
 		<tr height=20>
 			<td valign="top" class="branco">

@@ -1,16 +1,3 @@
-<?php
-
-if(isset($_GET['tem_email']) && $_GET['tem_email'] == 1)
-{
-	if(isset($_GET['enviar_email']) && $_GET['enviar_email'] == 1)
-	{
-
-		enviaEmail($ID_Cliente,2);
-		echo '<script>alert("Email foi enviado com sucesso!");window.open("pagina.php?ID='.$_GET['ID'].'","_self");</script>';
-	}
-}
-
-?>
 <table width="100%" cellpadding="0" cellspacing="0" border="0"><input type="hidden" name="Lang" id="Lang" class="box" value="<?php echo $GLOBALS['admin_lang']?>" style="width:50px"/><input type="hidden" name="Pais" id="Pais" class="box" value="165"/>
 <tr><td colspan="2">&nbsp;</td></tr>
 
@@ -75,10 +62,12 @@ if(isset($_GET['tem_email']) && $_GET['tem_email'] == 1)
 
 <tr><td style="border-bottom:#c0c0c0 1px solid" colspan="2">&nbsp;</td></tr>
 <tr><td colspan="2">&nbsp;</td></tr>
-<tr>
-	<td align="left">Password:</td>
-	<td align="left"><?php echo base64_decode($Password);?> (<a href="pagina.php?ID=<?php echo $_GET['ID']; ?>&enviar_email=1" class="preto" style="font-size:13px;text-decoration:underline">Re-enviar password ao cliente</a>)</td>
-</tr>
+    <tr>
+        <td align="left">Acesso à conta</td>
+        <td data-access-help>O cliente pode pedir uma nova palavra-passe na página de
+            <a href="https://www.2repair.pt/p5-registo-utilizador-pt?recupera=1" target="_blank" rel="noopener noreferrer">recuperação de acesso</a>.
+        </td>
+    </tr>
 
 
 <tr><td style="border-bottom:#c0c0c0 1px solid" colspan="2">&nbsp;</td></tr>

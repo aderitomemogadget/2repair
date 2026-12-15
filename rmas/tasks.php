@@ -581,12 +581,30 @@ $(document).ready(function ()
 
   <?php if($tem_graficos == 1) {?>
 
-  var BARCHARTEXMPLE    = $('#barChartExample');
+    function rmaChartOptions(showLegend) {
+        return {
+            maintainAspectRatio: false,
+            scales: {
+                xAxes: [{
+                    gridLines: {color: '#eee'},
+                    ticks: {fontSize: 14, fontColor: '#40596f', autoSkip: true, maxRotation: 45}
+                }],
+                yAxes: [{
+                    gridLines: {color: '#eee'},
+                    ticks: {fontSize: 14, fontColor: '#40596f', maxTicksLimit: 6}
+                }]
+            },
+            legend: {
+                display: showLegend,
+                labels: {fontSize: 14, fontColor: '#40596f', boxWidth: 18}
+            }
+        };
+    }
+
+    var BARCHARTEXMPLE    = $('#barChartExample');
     var barChartExample = new Chart(BARCHARTEXMPLE, {
         type: 'bar',
-        options: {scales: {xAxes: [{ display: true, gridLines: {color: '#eee'}}],  yAxes: [{ display: true, gridLines: {color: '#eee'}}]}, legend: {
-                display: false
-            }},
+        options: rmaChartOptions(false),
         data: {
             labels: ["<?php echo implode('" ,"', $meses);?>"],
             datasets: [
@@ -602,7 +620,7 @@ $(document).ready(function ()
 	var BARCHARTEXMPLE    = $('#barChartExample2');
     var barChartExample = new Chart(BARCHARTEXMPLE, {
         type: 'bar',
-        options: {scales: {xAxes: [{ display: true, gridLines: {color: '#eee'}}],  yAxes: [{ display: true, gridLines: {color: '#eee'}}]},},
+        options: rmaChartOptions(true),
         data: {
             labels: ["<?php echo implode('" ,"', $meses_registadas);?>"],
             datasets: [
@@ -619,7 +637,7 @@ $(document).ready(function ()
 	var BARCHARTEXMPLE    = $('#barChartExample3');
     var barChartExample = new Chart(BARCHARTEXMPLE, {
         type: 'bar',
-        options: {scales: {xAxes: [{ display: true, gridLines: {color: '#eee'}}],  yAxes: [{ display: true, gridLines: {color: '#eee'}}]},},
+        options: rmaChartOptions(true),
         data: {
             labels: ["<?php echo implode('" ,"', $meses_registadas2);?>"],
             datasets: [

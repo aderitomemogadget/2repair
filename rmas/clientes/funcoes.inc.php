@@ -510,8 +510,6 @@ function show_content_list()
 		$IDb=$rs->db_data['ID'];
 		$Grupo_ID=$rs->db_data["Grupo_ID"];
 		$designacao=$rs->db_data["Nome"].' '.$rs->db_data["Apelido"];
-		$username=$rs->db_data['Username'];
-		$password=base64_decode($rs->db_data['Password']);
 		$Visivel=$rs->db_data['Estado'];//registou-se
 		$Visivel2=$rs->db_data['Ativo'];//recebeu email e confirmou registo
 		$Afiliado=$rs->db_data['Afiliado'];
@@ -574,7 +572,7 @@ function show_content_list()
             <td width="29" align="center"><img src="<? if($Visivel || $Visivel2) echo "../images/ok.png"; else echo "../images/del.png";?>" border=0 align="absmiddle"></td>
 
             <?php if($Visivel || $Visivel2){?>
-            	<td valign="middle" title="Autenticar-se como cliente" width="20" onclick="LoginCliente('<?php echo $username?>', '<?php echo $password?>')"><img style="cursor:pointer;" src="key.png" border=0 align="absmiddle"></td>
+            <td aria-hidden="true"></td>
 			<?php }else{?>
 				<td valign="middle" width="20"></td>
 			<? }?>
@@ -701,7 +699,7 @@ function InsertNewRecord()
 	$Img_peq1["temp"]=$_FILES['img_peq1']['tmp_name'];
 	$altera_img=0;if($Img_peq1["name"]){$altera_img=1;$pos=strrpos($Img_peq1["name"],".");$img_ext=substr($Img_peq1["name"],$pos+1,strlen($Img_peq1["name"])+1-$pos);}
 
-	if($_POST["m_password"])
+	if(!empty($_POST["m_password"]))
 	{
 		$m_password=encripta(clean_var($_POST["m_password"]));
 
@@ -952,7 +950,7 @@ function ChangeRecord()
 		$m_linguagem=clean_var($_POST["m_linguagem"]);
 		$Afiliado=clean_var($_POST["Afiliado"]);
 		$Afiliado_Perc=clean_var($_POST["Afiliado_Perc"]);
-		if($_POST["m_password"])
+		if(!empty($_POST["m_password"]))
 		{
 			$m_password=encripta(clean_var($_POST["m_password"]));
 			$sql='UPDATE

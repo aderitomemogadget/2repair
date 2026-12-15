@@ -3,7 +3,10 @@
 require_once "../core/settings.php";
 require_once "../core/db_engine_pdo.php";
 require_once "../core/global.php";
-require_once('mpdf/mpdf.php');
+require_once __DIR__ . '/pdf_runtime.inc.php';
+$rma_pdf_tipo = isset($_GET['tipo']) ? $_GET['tipo'] : null;
+$rma_pdf_id = isset($_GET['idtracking']) ? $_GET['idtracking'] : null;
+$rma_pdf_folhas = isset($_GET['n_folhas']) ? $_GET['n_folhas'] : 1;
 
 //require_once("vendor/autoload.php");
 
@@ -22,25 +25,25 @@ Telefone: 22 941 90 67<br>
 E-mail: <a style="text-decoration:none;color:#000000" href="mailto:info@2repair.pt">info@2repair.pt</a><br>';
 
 
-if($_GET['tipo'] == 1 && $_GET['idtracking'] > 0)
+if($rma_pdf_tipo == 1 && $rma_pdf_id > 0)
 {
-	pdfRecepcao($_GET['idtracking'], $_GET['n_folhas']);
+	pdfRecepcao($rma_pdf_id, $rma_pdf_folhas);
 }
-else if($_GET['tipo'] == 2 && $_GET['idtracking'] > 0)
+else if($rma_pdf_tipo == 2 && $rma_pdf_id > 0)
 {
-	pdfOrcamento($_GET['idtracking'], $_GET['n_folhas']);
+	pdfOrcamento($rma_pdf_id, $rma_pdf_folhas);
 }
-else if($_GET['tipo'] == 3 && $_GET['idtracking'] > 0)
+else if($rma_pdf_tipo == 3 && $rma_pdf_id > 0)
 {
-	pdfReparacao($_GET['idtracking'], $_GET['n_folhas']);
+	pdfReparacao($rma_pdf_id, $rma_pdf_folhas);
 }
-else if($_GET['tipo'] == 4 && $_GET['idtracking'] > 0)
+else if($rma_pdf_tipo == 4 && $rma_pdf_id > 0)
 {
-	pdfRMACliente($_GET['idtracking'], $_GET['n_folhas']);
+	pdfRMACliente($rma_pdf_id);
 }
-else if($_GET['enc'])
+else if(!empty($_GET['enc']))
 {
-	pdfPedidoRecolha($_GET['enc'], $_GET['n_folhas']);
+	pdfPedidoRecolha($_GET['enc']);
 }
 
 function get_rmas_descricao_tecnico($estado_sel=0)
@@ -61,6 +64,9 @@ function get_rmas_descricao_tecnico($estado_sel=0)
 
 function pdfRecepcao($id, $_folhas=1)
 {
+	$software_arr = array();
+	$hardware_arr = array();
+	$acessorios = '';
 	global $DB_host, $DB_user, $DB_pass, $DB_name;
 	$db_link = db_opendb_conection($DB_host, $DB_user, $DB_pass);
 	$rs = new DataObj;
@@ -371,7 +377,7 @@ function pdfRecepcao($id, $_folhas=1)
 		
 			// ESCREVE E IMPRIME
 			
-		$mpdf = new mPDF('c', 'A4');
+		$mpdf = rma_criar_pdf('c', 'A4');
 		$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 		if($_folhas == 2)
 		{
@@ -416,6 +422,9 @@ function pdfRecepcao($id, $_folhas=1)
 
 function pdfOrcamento($id, $_folhas=1)
 {
+	$software_arr = array();
+	$hardware_arr = array();
+	$acessorios = '';
 	global $DB_host, $DB_user, $DB_pass, $DB_name;
 	$db_link = db_opendb_conection($DB_host, $DB_user, $DB_pass);
 	$rs = new DataObj;
@@ -765,7 +774,7 @@ Autorizo receber informação sobre o estado da(s) sua(s) encomenda(s) /reparaç
 			$html .= '</table><break>';
 
 
-		$mpdf = new mPDF('c', 'A4');
+		$mpdf = rma_criar_pdf('c', 'A4');
 		$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 		if($_folhas == 2)
 		{
@@ -1023,7 +1032,7 @@ function pdfReparacao($id, $n_folhas = null)
 			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Assinatura do cliente)</tr>
 		</table>';
 		// ESCREVE E IMPRIME
-		$mpdf = new mPDF();
+		$mpdf = rma_criar_pdf();
 		$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 		$mpdf->WriteHTML($html);
 		$mpdf->Output("2R".str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).' - Reparacao.pdf', 'D');
@@ -1158,16 +1167,16 @@ function pdfPedidoRecolha($enc)
 		</table>';
 		// ESCREVE E IMPRIME
 		//$mpdf = new mPDF();
-		$mpdf = new \Mpdf\Mpdf(['orientation' => 'P']);
+		$mpdf = rma_criar_pdf_moderno(array('orientation' => 'P'));
 		$mpdf->allow_charset_conversion=true;
 		$mpdf->charset_in='UTF-8';
 		$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 		//$html = mb_convert_encoding($html, 'UTF-8', 'UTF-8');
 		$mpdf->AddPageByArray([
-		    'margin-left' 	=> '9mm',
-		    'margin-right'	=> '9mm',
-		    'margin-top' 	=> '9mm',
-		    'margin-bottom' => '9mm',
+		    'margin-left' 	=> 9,
+		    'margin-right'	=> 9,
+		    'margin-top' 	=> 9,
+		    'margin-bottom' => 9,
 		]);
 		$mpdf->WriteHTML($html);
 		$mpdf->Output("Pedido de Recolha - ".$Cliente_Nome.".pdf", 'D');
@@ -1354,15 +1363,15 @@ function pdfRMACliente($id)
 		</table>';
 		// ESCREVE E IMPRIME
 		//$mpdf = new mPDF('c', 'A3');
-		$mpdf = new \Mpdf\Mpdf(['orientation' => 'P']);
+		$mpdf = rma_criar_pdf_moderno(array('orientation' => 'P'));
 		$mpdf->allow_charset_conversion=true;
 		$mpdf->charset_in='UTF-8';
 		//$html = mb_convert_encoding($html, 'UTF-8', 'UTF-8');
 		$mpdf->AddPageByArray([
-		    'margin-left' 	=> '9mm',
-		    'margin-right'	=> '9mm',
-		    'margin-top' 	=> '9mm',
-		    'margin-bottom' => '9mm',
+		    'margin-left' 	=> 9,
+		    'margin-right'	=> 9,
+		    'margin-top' 	=> 9,
+		    'margin-bottom' => 9,
 		]);
 		$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 		$mpdf->WriteHTML($html);

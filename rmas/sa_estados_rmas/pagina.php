@@ -76,7 +76,8 @@
 ?>
 
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo defined('dumpacache') ? dumpacache : filemtime(__DIR__ . '/chosen.css');?>" />
+<link rel="stylesheet" href="estado-editor.css?v=<?= filemtime(__DIR__ . '/estado-editor.css') ?>" media="screen">
 <script>var tabsel = '<?php echo (isset($_GET['tab']) && $_GET['tab'] > 0) ? $_GET['tab'] : '1';?>';</script>
 <script>var tabsel2 = '<?php echo (isset($_GET['tab2']) && $_GET['tab2'] > 0) ? $_GET['tab2'] : '1';?>';</script>
 <script>var tabsel3 = '<?php echo (isset($_GET['tab3']) && $_GET['tab3'] > 0) ? $_GET['tab3'] : '1';?>';</script>
@@ -96,7 +97,7 @@ function removeFromProduct(){
 </script>
 
 <div class="center" style="position:relative;" id="wp">
-<form name="form" method="post" action="pagina_trata.php?<?php echo TBID?>=<?php echo $ID?>&task_form=<?php echo $task_form?>&dump=<?php echo uniqID("")?>" enctype="multipart/form-data">
+<form class="state-form <?= $task_form === 'apaga' ? 'state-delete' : '' ?>" name="form" method="post" action="pagina_trata.php?<?php echo TBID?>=<?php echo $ID?>&task_form=<?php echo $task_form?>&dump=<?php echo uniqID("")?>" enctype="multipart/form-data">
 <input type="hidden" name="m_lang" value="<?php echo $GLOBALS['admin_lang'];?>" />
 <input type="hidden" name="<?php echo TBID?>" value="<?php echo (isset($_GET['duplicar']) && $_GET['duplicar'] > 0) ? 0 : $ID;?>" />
 <input type="hidden" name="duplicar" value="<?php echo (isset($_GET['duplicar']) && $_GET['duplicar'] > 0) ? 1 : 0;?>" />
@@ -106,34 +107,27 @@ function removeFromProduct(){
 <input type="hidden" name="slashes" value="'" />
 <table class="t3" align="center" border="0" cellpadding="0" cellspacing="0">
 <tr>
-<td valign="top" align="left"><?php include "../layout/menus.inc.php"; ?>
-<table class="new_quadros" style="background:#FFF" width="100%" border=0 cellspacing=0 cellpadding="4" align="center">
-<tr>
-<td valign="top">
-<table width="100%" border=0 cellspacing=0 cellpadding="5" class="subtitulo_janela">
-<tr>
-<td valign="middle"><a href="list.php" class="brancoh"> &#60; Voltar para a lista de <?php echo MODULO?></a></td>
-</tr>
-</table>
-</tr>
-<tr>
-<td align="left" valign="top" class="preto" style="background:#FFF">
-<div class="wraper" id="wraper">
-
-<div class="bigtitletab" onclick="infinittab(1);return false;" id="menutab1" style="float:none"></div>
-<div class="clearboth"></div>
-<div class="tabtop-open3" id="tab1"><?php require_once 'tab_dados.php';?>
-
-</div>
-
-
-<?php show_page_buttons();?>
+<td valign="top" align="left">
+    <?php include "../layout/menus.inc.php"; ?>
+    <main class="state-content">
+        <div class="state-heading">
+            <a href="list.php" class="state-back"><span aria-hidden="true">←</span> Estados de RMA</a>
+            <h1>
+                <?php
+                echo match ($task_form) {
+                    'insere' => 'Novo estado',
+                    'duplicar' => 'Duplicar estado',
+                    'apaga' => 'Apagar estado',
+                    default => 'Editar estado'
+                };
+                ?>
+                <?php if ($task_form === 'altera'): ?><span>#<?= (int)$ID ?></span><?php endif; ?>
+            </h1>
+        </div>
+        <?php require_once 'tab_dados.php'; ?>
+        <?php show_page_buttons(); ?>
+    </main>
 </td>
-</tr>
-</table>
-</td>
-<td width="10px">&nbsp;</td>
-
 </tr>
 </table>
 </form>

@@ -50,5 +50,5 @@ include $site_shell_url."/rmas/layout/elements.inc.php";
 	$tabs[$m][3]="";
 	$m++;
 		
-	show_menus($tabs,$tabs2);
+	show_menus($tabs, $tabs2 ?? null);
 ?>

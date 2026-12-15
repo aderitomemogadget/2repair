@@ -2,10 +2,14 @@
 	$path =  dirname( __FILE__ ) . '/../../../../core/';
 	include $path.'core_files.php';
 
-	$mbway_tel=$_GET['mbway_tel'];
+$mbway_tel = $_GET['mbway_tel'] ?? '';
+if (!is_string($mbway_tel)) {
+    http_response_code(400);
+    return;
+}
 	$mbway_tel=str_replace('+351','',$mbway_tel);
 	$mbway_tel=str_replace('00351','',$mbway_tel);
-	$id_enc=intval($_GET['id_enc']);
+$id_enc = filter_var($_GET['id_enc'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
 	$GLOBALS['MB_WAY_KEY'] = 'UMY-329405';
 
@@ -48,6 +52,7 @@
             $url = $soapUrl;
             // PHP cURL for http connection with auth
             $ch = curl_init();
+            if ($ch === false) return '';
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
             curl_setopt($ch, CURLOPT_URL, $url);
@@ -61,7 +66,7 @@
             if(curl_errno($ch)) {
 		        return curl_error($ch);
 		    }
-		    curl_close($ch);
+		    unset($ch);
 
 		    $sql="UPDATE ifthen_mbway_logs set Erros='".addslashes($response)."' WHERE ID = '$ID_Log' ";
 			$rs=Runquery($db_link, $GLOBALS['DB_name'], $sql);
@@ -101,7 +106,7 @@
 	}
 
 
-	if ($id_enc > 0)
+if ($id_enc && $mbway_tel !== '')
 	{
 		$db_link = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
 		$rs = new DataObj;
@@ -113,9 +118,13 @@
 			$valor=$rs->db_data['TotalDocComIva'];
 		}
 		$rs->db_close();
+		if (!isset($valor) || !is_numeric($valor)) {
+		    http_response_code(400);
+		    return;
+		}
 		$valor=number_format($valor,2,'.','');
 
-		$res = sendMBWayRequest($GLOBALS['MB_WAY_KEY'], '3', $id_enc, $valor, $mbway_tel, $enc_Email, '');
+		$res = sendMBWayRequest($GLOBALS['MB_WAY_KEY'], '3', $id_enc, $valor, $mbway_tel, ($enc_Email ?? ''), '');
 
 		echo '<script>verifica_mbway("'.$id_enc.'");</script>';
 	}

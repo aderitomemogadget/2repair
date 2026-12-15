@@ -63,7 +63,7 @@
             if(curl_errno($ch)) {
 		        return curl_error($ch);
 		    }
-		    curl_close($ch);
+		    unset($ch);
 		}
 		return $response;
 	}

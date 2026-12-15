@@ -1,3 +1,4 @@
+<?php ob_start(); $rma_buffer_relatorios = ob_get_level(); ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <title>ADMIN</title>
@@ -7,14 +8,26 @@
 
 <?php
 //if(isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__ ) exit();
-header('Content-type: text/html; charset: UTF-8');
+header('Content-Type: text/html; charset=UTF-8');
 
 require_once "../core/settings.php";
 require_once "../core/db_engine_pdo.php";
 require_once "../core/global.php";
 require_once "../core/seo.php";
 require_once "rmas/funcoes.inc.php";
-//require_once('mpdf/mpdf.php');
+require_once __DIR__ . '/pdf_runtime.inc.php';
+
+function rma_enviar_pdf_relatorio($mpdf, $nome)
+{
+    global $rma_buffer_relatorios;
+
+    if (ob_get_level() === $rma_buffer_relatorios) {
+        ob_clean();
+    }
+
+    $mpdf->Output($nome, 'D');
+    exit;
+}
 
 
 	// error_reporting(E_ALL);
@@ -45,6 +58,7 @@ if(isset($_GET['f_relatorio']) && $_GET['f_relatorio'] == 106) relatorio_F();
 
 function relatorio_A($prev = 0)
 {
+	$linhas = '';
 	global $DB_host, $DB_user, $DB_pass, $DB_name, $key_apagar;
 	$db_link = db_opendb_conection($DB_host, $DB_user, $DB_pass);
 	$rs = new DataObj;
@@ -152,12 +166,12 @@ function relatorio_A($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -277,12 +291,12 @@ function relatorio_B($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -398,12 +412,12 @@ function relatorio_C($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -803,12 +817,12 @@ echo '<script src="'.$GLOBALS['site_http_url'].'external_api/jquery-1.7.1.min.js
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 //echo $DB_name; //Repair_online_2018_bk.pt
 }
@@ -904,12 +918,12 @@ function relatorio_E($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -1081,12 +1095,12 @@ function relatorio_D_($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -1579,12 +1593,12 @@ $sql = '
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -1631,6 +1645,7 @@ $output['sql'] = $sql;
 /*Relatórios P/ Pesquisa*/
 function relatorio2($prev = 0)
 {
+	$linhas = '';
 	global $DB_host, $DB_user, $DB_pass, $DB_name, $key_apagar;
 	$db_link = db_opendb_conection($DB_host, $DB_user, $DB_pass);
 	$rs = new DataObj;
@@ -2032,12 +2047,12 @@ function relatorio2($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }
@@ -2152,12 +2167,12 @@ function relatorio_F($prev = 0)
 		else
 		{
 			// ESCREVE E IMPRIME
-			$mpdf = new mPDF('c', 'A4');
+			$mpdf = rma_criar_pdf('c', 'A4');
 			$html = iconv("UTF-8", "UTF-8//IGNORE", $html);
 
 			$mpdf->WriteHTML($html);
 
-			$mpdf->Output('DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf', 'D');
+			rma_enviar_pdf_relatorio($mpdf, 'DB-'.limpa_special($titulo).'-'.date('YmdHis').'.pdf');
 		}
 
 }

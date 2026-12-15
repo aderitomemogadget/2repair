@@ -37,24 +37,36 @@ function setPedido($url, $mbwaykey, $referencia, $valor, $id_enc)
     );
 
     $curl = curl_init($url);
+    if ($curl === false) {
+        rendermb(false, $id_enc);
+        return;
+    }
     curl_setopt($curl, CURLOPT_URL, $url);
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
     $headers = array("Content-Type: application/json");
     curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
     curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data));
     $result = curl_exec($curl);
-    curl_close($curl);
+    unset($curl);
     rendermb($result, $id_enc);
 }
 
 
 function rendermb($res, $id_enc)
 {
-    $result = json_decode($res);
+    $result = is_string($res) ? json_decode($res) : null;
+    if (!is_object($result) || !isset($result->Status)) {
+        echo 'Resposta do prestador de pagamento indisponivel.';
+        return;
+    }
     //print_r($result);
 
     if ($result->Status == '0')
     {
+        if (!isset($result->Entity, $result->Reference, $result->Amount) || !is_scalar($result->Entity) || !is_scalar($result->Reference) || !is_numeric($result->Amount)) {
+            echo 'Resposta do prestador de pagamento incompleta.';
+            return;
+        }
 
         change_encomendas($result->Entity, $result->Reference, $id_enc);
 
@@ -85,7 +97,7 @@ function rendermb($res, $id_enc)
                     
                     <tr>
                     <td align="left" style="padding:10px; padding-bottom:15px; padding-top:10px; font-weight:bold; text-align:left">Data Limite de Pagamento:</td>
-                    <td style="padding:10px; padding-bottom:15px; padding-top:10px; text-align:left">' . $result->ExpiryDate . ' </td>
+                    <td style="padding:10px; padding-bottom:15px; padding-top:10px; text-align:left">' . ($result->ExpiryDate ?? '') . ' </td>
                     </tr>
                     
                     
@@ -105,7 +117,7 @@ function rendermb($res, $id_enc)
     else
     {
         print_r($result);
-        echo 'Ocorreu um erro: ' . $result->MsgDescricao . '. <br/>Não foi possível concluir o pagamento.';
+        echo 'Ocorreu um erro: ' . ($result->MsgDescricao ?? '') . '. <br/>Não foi possível concluir o pagamento.';
     }
 }
 
@@ -118,9 +130,9 @@ function change_encomendas($entidade, $refgen, $id_enc)
 }
 
 
-if ($_GET['id_enc'] > 0) {
+$id_enc = $_GET['id_enc'] ?? null;
+if ((is_string($id_enc) || is_int($id_enc)) && ctype_digit((string) $id_enc) && $id_enc > 0) {
     $db_link = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
-    $id_enc = $_GET['id_enc'];
     $rs = new DataObj;
     $sql_all = "SELECT TotalDocComIva FROM encomendas WHERE encomendas.ID='" . $id_enc . "'";
     $rs->db_open($db_link, $GLOBALS['DB_name'], $sql_all);
@@ -130,5 +142,9 @@ if ($_GET['id_enc'] > 0) {
     }
     //    $valor = "0.20";
     $rs->db_close();
+    if (!isset($valor) || !is_numeric($valor)) {
+        http_response_code(400);
+        return;
+    }
     setPedido($url, $mbwaykey, $id_enc, $valor, $id_enc);
 }

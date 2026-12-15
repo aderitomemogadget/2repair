@@ -5,16 +5,22 @@ file_put_contents('logs/ifthen'.date('Y_m_d_h_i_s').'.txt', $body);
 $path = dirname(__FILE__) . '/../../../core/';
 require_once $path . 'core_files.php';
 
-$chave = $_GET['chave'];
+$chave = $_GET['chave'] ?? null;
 
-if($chave=='i4rotcini05zgswq2gltgs2t8dyftbpssmzee5o0pfbdnz3jjo')
+if (is_string($chave) && $chave === 'i4rotcini05zgswq2gltgs2t8dyftbpssmzee5o0pfbdnz3jjo')
 {
-    $orderId = $_GET['orderId'];
-    $amount = $_GET['amount'];
-    $requestId = $_GET['requestId'];
-    $payment_datetime = $_GET['payment_datetime'];
+    $orderId = $_GET['orderId'] ?? null;
+    if (!is_string($orderId) || !ctype_digit($orderId)) {
+        http_response_code(400);
+        return;
+    }
+    $orderNumber = (int) $orderId;
+    if ($orderNumber < 1 || (string) $orderNumber !== ltrim($orderId, '0')) {
+        http_response_code(400);
+        return;
+    }
 
-    updateOrder($orderId);
+    updateOrder($orderNumber);
 
 }
 else http_response_code(400);

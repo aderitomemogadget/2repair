@@ -91,11 +91,22 @@ function checkFields(){if(document.lista_paginas.flag.value==1){var r=confirm("C
 <script type="text/javascript" src="'.$GLOBALS['site_http_url'].'external_api/reveal/jquery.fancybox.js"></script>
 <link rel="stylesheet" type="text/css" href="'.$GLOBALS['site_http_url'].'external_api/reveal/jquery.fancybox.css" media="screen" />
 <script language="JavaScript" src="'.$GLOBALS['site_http_url'].'rmas/sa.js"></script>
-<link rel="stylesheet" type="text/css" href="'.$GLOBALS['site_http_url'].'rmas/sa.css" media="screen" /><link rel="stylesheet" type="text/css" href="'.$GLOBALS['site_http_url'].'rmas/layout/choosen/chosen.css?dp='.dumpacache.'>" />');
+<link rel="stylesheet" type="text/css" href="'.$GLOBALS['site_http_url'].'rmas/sa.css" media="screen" /><link rel="stylesheet" type="text/css" href="'.$GLOBALS['site_http_url'].'rmas/layout/choosen/chosen.css?dp='.(defined('dumpacache') ? constant('dumpacache') : 'dumpacache').'>" />');
 
 if(!defined('PROJETO')) define('PROJETO', 'Repair');
 
 // Layout RMA: camada exclusivamente visual; versao anterior em propostas/rmas/backup.
 echo '<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.css?v=20261214-7" onload="window.rmaLayoutBoot.stylesReady()" onerror="window.rmaLayoutBoot.failed()">
-<script src="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.js?v=20261214-7" onerror="window.rmaLayoutBoot.failed()" defer></script>';
+<link rel="stylesheet" href="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.css?v='.filemtime(__DIR__.'/rma-theme.css').'" onload="window.rmaLayoutBoot.stylesReady()" onerror="window.rmaLayoutBoot.failed()">
+<script src="'.$GLOBALS['site_http_url'].'rmas/layout/rma-theme.js?v='.filemtime(__DIR__.'/rma-theme.js').'" onerror="window.rmaLayoutBoot.failed()" defer></script>';
+
+// Apresentação dos módulos. O painel inicial, as impressões e as assinaturas são independentes.
+$rma_view = basename($_SERVER['SCRIPT_FILENAME']);
+$rma_folder = basename(dirname($_SERVER['SCRIPT_FILENAME']));
+if (in_array($rma_folder, ['rmas', 'sa_clientes', 'localizacoes', 'rma_lojas', 'sa_estados_rmas', 'sa_descricao_tecnico', 'sa_marcas_modelos', 'users', 'grupos_users', 'emprestimos', 'equip_substituicao', 'rmas_cliente', 'tipos_avarias', 'gerir_marcas', 'gerir_modelos', 'grupos_clientes', 'sa_linguas', 'clientes', 'emails', 'sa_pagamentos', 'messages'], true)
+    && (in_array($rma_view, ['list.php', 'list_emp.php', 'listcontent.php', 'pagina.php', 'pagina2.php', 'pagina_modelo.php'], true)
+    || ($rma_folder === 'messages' && in_array($rma_view, ['index.php', 'send.php', 'viewmsg.php'], true)))) {
+    $assets_rma = $GLOBALS['site_http_url'].'rmas/layout/';
+    echo '<link rel="stylesheet" media="screen" href="'.$assets_rma.'rma-pages.css?v='.filemtime(__DIR__.'/rma-pages.css').'">
+<script defer src="'.$assets_rma.'rma-pages.js?v='.filemtime(__DIR__.'/rma-pages.js').'"></script>';
+}

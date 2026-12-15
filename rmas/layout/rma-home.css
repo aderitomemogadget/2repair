@@ -1,0 +1,72 @@
+/* Visao geral dos RMAs. */
+/* Navegacao e cabecalho da pagina. */
+body.rma-ui { font-size: 1rem; }
+body.rma-ui [data-rma-brand] small { font-size: .75rem; letter-spacing: .45px; color: #b6cadd; }
+body.rma-ui #navigation_horiz > ul > li > a { font-size: 1rem; gap: 9px; padding-inline: 10px; text-align: left; }
+body.rma-ui #navigation_horiz > ul > li > a[data-rma-current] { background: #006faa; }
+body.rma-ui [data-rma-nav-footer] { font-size: .875rem; color: #b6cadd; }
+body.rma-ui [data-rma-eyebrow] { font-size: .8125rem; color: #536b82; }
+body.rma-ui [data-rma-page-heading] h1 { font-size: 2rem; }
+body.rma-ui [data-rma-page-heading] p { font-size: 1rem; color: #50677d; }
+
+/* Contadores e graficos. */
+body.rma-ui table[data-rma-shell] > tbody > tr > td { display: block; width: 100%; }
+body.rma-ui .dashboard-counts .row { padding: 0; }
+body.rma-ui .dashboard-counts .item { height: 100%; }
+body.rma-ui .dashboard-counts .item .title br { display: inline; }
+body.rma-ui .dashboard-counts .item .title {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #40596f;
+}
+body.rma-ui .dashboard-counts .item .number { font-size: 1.875rem; margin-top: 8px; }
+body.rma-ui .dashboard-counts .item:not([onclick]) .number { font-size: 1.5rem; }
+body.rma-ui .card-header h3 { font-size: 1.0625rem !important; line-height: 1.4; }
+body.rma-ui .bar-chart-example .card-body { height: 290px; flex: none; }
+body.rma-ui .bar-chart-example .card-header h3 { text-wrap: balance; }
+@media (min-width: 1101px) {
+    body.rma-ui .col-md-6 .bar-chart-example { display: flex; flex-direction: column; height: 100%; }
+    body.rma-ui .col-md-6 .bar-chart-example .card-header { flex: 1; }
+}
+body.rma-ui .bar-chart-example canvas { max-width: 100%; max-height: none; }
+
+/* Ultimas assistencias. */
+body.rma-ui .recent-updates .item { gap: 12px; align-items: center; }
+body.rma-ui .recent-updates .info { min-width: 0; overflow-wrap: anywhere; }
+body.rma-ui .recent-updates h5 {
+    font: 600 1.0625rem/1.4 "Segoe UI", Arial, sans-serif;
+    color: #253e55;
+    margin: 0 0 3px;
+}
+body.rma-ui .recent-updates p { color: #4a6279; font-size: 1rem; line-height: 1.45; }
+body.rma-ui .recent-updates .date { flex-shrink: 0; color: #4a6279; }
+body.rma-ui .recent-updates .date strong { font-size: 1.25rem; line-height: 1.2; }
+body.rma-ui .recent-updates .date span { font-size: .9375rem; font-weight: 400; }
+
+@media (max-width: 1180px) {
+    body.rma-ui .dashboard-counts .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+    body.rma-ui #navigation_horiz { padding-top: 70px; }
+    body.rma-ui [data-rma-page-heading] h1 { font-size: 1.75rem; }
+    body.rma-ui .card-header, body.rma-ui .content-inner .card-body { padding: 14px !important; }
+    body.rma-ui .content-inner .recent-updates .card-body { padding: 0 !important; }
+    body.rma-ui .card-header h3 { font-size: 1rem !important; overflow-wrap: anywhere; }
+}
+@media (max-width: 500px) {
+    body.rma-ui .dashboard-counts .item { padding: 14px !important; min-height: 110px; }
+    body.rma-ui .dashboard-counts .item .title { font-size: 1rem; padding-right: 28px; }
+    body.rma-ui .dashboard-counts .item .icon { width: 24px; min-width: 24px; height: 24px; line-height: 24px; right: 10px; font-size: 15px; }
+    body.rma-ui .dashboard-counts .item .number { font-size: 1.5rem; }
+    body.rma-ui .dashboard-counts .item:not([onclick]) .number { font-size: 1.25rem; }
+    body.rma-ui .recent-updates .icon { display: none; }
+}
+@media (max-width: 399px) {
+    body.rma-ui .dashboard-counts .row { grid-template-columns: 1fr; gap: 10px; }
+    body.rma-ui .dashboard-counts { margin-bottom: 10px; }
+    body.rma-ui .dashboard-counts .item { min-height: 76px; gap: 8px; }
+    body.rma-ui .dashboard-counts .item .icon { position: static; }
+    body.rma-ui .dashboard-counts .item .title { width: auto; padding: 0; }
+    body.rma-ui .dashboard-counts .item .number { width: auto; margin: 0 0 0 auto; }
+}

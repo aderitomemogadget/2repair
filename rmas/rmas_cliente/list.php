@@ -12,7 +12,7 @@
 	global $DB_host,$DB_user,$DB_pass,$DB_name;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
 	// apagar
-	if($flag==1)
+	if(isset($flag) && $flag == 1)
 	{
 		foreach($_GET as $varName=> $value)
 		{

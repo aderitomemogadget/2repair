@@ -46,7 +46,7 @@
 	<tr>
 		<td valign="top" align="left"><? 
 			include "../layout/menus.inc.php";
-			show_page_tools(filter);
+			show_page_tools('filter');
 			/*
 			if($reg || $_POST["m_pesquisa"]) show_content_from_search($reg);
 			else show_content_list();

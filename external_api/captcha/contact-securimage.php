@@ -524,7 +524,7 @@ class Securimage {
 	 * </code>
 	 *
 	 */
-	function Securimage()
+	function __construct()
 	{
 		// Initialize session or attach to existing
 		if ( session_id() == '' ) { // no session has been started yet, which is needed for validation
@@ -760,6 +760,8 @@ class Securimage {
 			}
 		}
 
+		if ($this->bgimg == '') return;
+
 		$dat = @getimagesize($this->bgimg);
 		if($dat == false) { 
 			return;
@@ -871,7 +873,7 @@ class Securimage {
 
 
 
-			imagestring($this->im, $font, $this->text_x_start, ($this->image_height / 2) - ($this->gd_font_size / 2), $this->securimage_code_value, $this->gdtextcolor);
+			imagestring($this->im, $font, $this->text_x_start, ($this->image_height / 2) - ($this->gd_font_size / 2), $this->code, $this->gdtextcolor);
 			//imagestring($this->im, $font, $this->text_x_start, ($this->image_height / 2) - ($this->gd_font_size / 2), $this->code, $this->gdtextcolor);
 		} else { //ttf font
 			$font_size = $height2 * .40;
@@ -886,7 +888,7 @@ class Securimage {
 
 
 			if ($this->use_multi_text == false && $this->text_angle_minimum == 0 && $this->text_angle_maximum == 0) { // no angled or multi-color characters
-				imagettftext($this->tmpimg, $font_size, 0, $x, $y, $this->gdtextcolor, $this->ttf_file, $this->securimage_code_value);
+				imagettftext($this->tmpimg, $font_size, 0, $x, $y, $this->gdtextcolor, $this->ttf_file, $this->code);
 				//imagettftext($this->tmpimg, $font_size, 0, $x, $y, $this->gdtextcolor, $this->ttf_file, $this->code);
 			} else {
 				for($i = 0; $i < $strlen; ++$i) {
@@ -898,7 +900,7 @@ class Securimage {
 						$font_color = $this->gdtextcolor;
 					}
 					
-					$ch = $this->code{$i};
+					$ch = $this->code[$i];
 					 
 					imagettftext($this->tmpimg, $font_size, $angle, $x, $y, $font_color, $this->ttf_file, $ch);
 					 
@@ -1027,7 +1029,7 @@ class Securimage {
 		$code = '';
 
 		for($i = 1, $cslen = strlen($this->charset); $i <= $len; ++$i) {
-			$code .= $this->charset{rand(0, $cslen - 1)};
+			$code .= $this->charset[rand(0, $cslen - 1)];
 		}
 		return $code;
 	}
@@ -1119,7 +1121,7 @@ class Securimage {
 		}
 
 		for($i = 0; $i < strlen($code); ++$i) {
-			$letters[] = $code{$i};
+			$letters[] = $code[$i];
 		}
 
 		if ($format == 'mp3') {
@@ -1167,6 +1169,7 @@ class Securimage {
 	function validate()
 	{
 		// retrieve code from session, if no code exists check sqlite database if supported.
+		$code = '';
 
 		if (isset($_SESSION['securimage_code_value']) && trim($_SESSION['securimage_code_value']) != '') {
 			if ($this->isCodeExpired($_SESSION['securimage_code_ctime']) == false) { 
@@ -1175,9 +1178,6 @@ class Securimage {
 		} else if ($this->use_sqlite_db == true && function_exists('sqlite_open')) { // no code in session - may mean user has cookies turned off
 			$this->openDatabase();
 			$code = $this->getCodeFromDatabase();
-		} else {
-			// session code invalid or non-existant and code not found in sqlite db or sqlite is not available
-			$code = '';
 		}
 	
 	
@@ -1325,10 +1325,10 @@ class Securimage {
 		$datalen = strlen($data) - $start - 256; // leave last 256 bytes unchanged
 		 
 		for ($i = $start; $i < $datalen; $i += 64) {
-			$ch = ord($data{$i});
+			$ch = ord($data[$i]);
 			if ($ch < 9 || $ch > 119) continue;
 
-			$data{$i} = chr($ch + rand(-8, 8));
+			$data[$i] = chr($ch + rand(-8, 8));
 		}
 	}
 
@@ -1576,7 +1576,7 @@ class Securimage_Color {
 	 * @param $green Green component 0-255
 	 * @param $blue Blue component 0-255
 	 */
-	function Securimage_Color($red, $green = null, $blue = null)
+	function __construct($red, $green = null, $blue = null)
 	{
 		if ($green == null && $blue == null && preg_match('/^#[a-f0-9]{3,6}$/i', $red)) {
 			$col = substr($red, 1);

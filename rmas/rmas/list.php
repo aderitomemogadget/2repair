@@ -1,5 +1,6 @@
 <?php
 	include "settings.inc.php";
+require_once __DIR__ . "/worklist.inc.php";
 
 	global $admin_id;
 	$dados = getDadosAdministrador($admin_id);
@@ -12,7 +13,7 @@
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
 	// Tratar dos dados submetidos na propria pagina
 	// mover para o grupo
-	if($flag==2)
+	if(isset($flag) && $flag==2)
 	{
 		foreach($_POST as $varName=> $value)
 		{
@@ -27,7 +28,7 @@
 		};
 	}
 	// apagar
-	if($flag==1)
+	if(isset($flag) && $flag==1)
 	{
 		foreach($_POST as $varName=> $value)
 		{
@@ -40,24 +41,23 @@
 			}
 		};
 	}
-	if($_POST && $_POST["m_pesquisa"])
+	if(!empty($_POST["m_pesquisa"]))
 	{
 		$registos=SearchRecords($_POST["m_pesquisa"]);
 		$reg="";
 		while(!$registos->EOF()){if($reg)$reg.=",";$reg.=$registos->db_data['ID'];$registos->db_next();}
 		$registos->db_close();
 	}
-	include "../layout/header.inc.php";
+	if (($_GET['pesquisar'] ?? '') === '2') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="assistencias.csv"');
+    header('Cache-Control: no-store');
+    show_content_list();
+    exit;
+}
+include "../layout/header.inc.php";
 	include "../layout/body.inc.php";?>
 	<script>
-		function LoginCliente(username, password)
-		{
-			$.post("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>", { login: "1", submit1: "1", redirect: "0", referer: "", m_email: username, m_password: password})
-			.done(function (data){
-				window.open("<? echo $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>");
-			});
-
-		}
 		$(function()
 		{
 			$('.dropdata').datepicker({showOn: "button", buttonImage: "../../external_api/datepicker/images/calendar.png", buttonImageOnly: true, dateFormat: 'yy-mm-dd', changeMonth: true, changeYear: true});
@@ -69,7 +69,8 @@
 	<tr>
 		<td valign="top" align="left"><?
 			include "../layout/menus.inc.php";
-			show_page_tools(filter);
+			rmaWorkHeader();
+			show_page_tools('filter');
 			show_content_list();
 			show_page_bottom_tools();
 			?>

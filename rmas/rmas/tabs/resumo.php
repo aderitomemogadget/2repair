@@ -387,7 +387,7 @@
 	</table>
 
 	<br>
-	<div style="background:#87ceee;height:30px;line-height:30px;color:#000;padding-left:10px;font-weight:bold;font-size:15px;cursor:pointer" onclick="if($('#software').is(':visible')){$('#software').hide();}else{$('#software').show();}"><img src="down.png" border="0" style="float:left" /> Software <?php if(count($software_arr) > 0){?>(<?php echo count($software_arr).' selecionado'.(count($software_arr) > 1  ? 's' : '');?>)<?php }?></div>
+	<div style="background:#87ceee;height:30px;line-height:30px;color:#000;padding-left:10px;font-weight:bold;font-size:15px;cursor:pointer" onclick="if($('#software').is(':visible')){$('#software').hide();}else{$('#software').show();}"><img src="down.png" border="0" style="float:left" /> Software <?php if(!empty($software_arr)){?>(<?php echo count($software_arr).' selecionado'.(count($software_arr) > 1  ? 's' : '');?>)<?php }?></div>
 	<div style="display:none;padding:5px;background-color: #87ceee; border-top:#000 1px solid" id="software">
 	<table width="100%" border=0 cellpadding="2" cellspacing=0 style="background-color: #87ceee; font-size:13px">
 	<tr>
@@ -408,7 +408,7 @@
 	<br>
 
 
-	<div style="background:#f9d83e;height:30px;line-height:30px;color:#000;padding-left:10px;font-weight:bold;font-size:15px;cursor:pointer" onclick="if($('#hardware').is(':visible')){$('#hardware').hide();}else{$('#hardware').show();}"><img src="down.png" border="0" style="float:left" /> Hardware <?php if(count($hardware_arr) > 0){?>(<?php echo count($hardware_arr).' selecionado'.(count($hardware_arr) > 1  ? 's' : '');?>)<?php }?></div>
+	<div style="background:#f9d83e;height:30px;line-height:30px;color:#000;padding-left:10px;font-weight:bold;font-size:15px;cursor:pointer" onclick="if($('#hardware').is(':visible')){$('#hardware').hide();}else{$('#hardware').show();}"><img src="down.png" border="0" style="float:left" /> Hardware <?php if(!empty($hardware_arr)){?>(<?php echo count($hardware_arr).' selecionado'.(count($hardware_arr) > 1  ? 's' : '');?>)<?php }?></div>
 	<div style="display:none;padding:5px;background-color: #f9d83e; border-top:#000 1px solid" id="hardware">
 	<table width="100%" border=0 cellpadding="2" cellspacing=0 style="background-color: #f9d83e; font-size:13px">
 	<tr>

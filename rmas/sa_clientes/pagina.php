@@ -14,7 +14,7 @@
 	if(isset($_GET[TBID]) && $_GET[TBID]!=0)
 	{
 		$rs = new DataObj; $rs2 = new DataObj;
-		$sql = 'SELECT * FROM '.TBMODULO.' WHERE '.TBID.'='.$_GET[TBID];
+		$sql = 'SELECT ID,Username,tem_email,Nome,Apelido,Empresa,Morada,Cidade,Codigo_Postal,Pais,Telefone,Telefone2,Sobrenome,Estado,Nif,Grupo_ID FROM '.TBMODULO.' WHERE '.TBID.'='.(int)$_GET[TBID];
 		$rs->db_open($db_link, $DB_name, $sql);
 		if(!$rs->EOF())
 		{
@@ -34,7 +34,6 @@
 			$Sobrenome = $rs->db_data['Sobrenome'];
 			$Estado = $rs->db_data['Estado'];
 			$Nif = $rs->db_data['Nif'];
-			$Password = $rs->db_data['Password'];
 			$Grupo_ID = $rs->db_data['Grupo_ID'];
 		}
 		$rs->db_close();
@@ -48,7 +47,7 @@
 ?>
 
 <link rel="stylesheet" type="text/css" href="sa.css" />
-<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo dumpacache?>" />
+<link rel="stylesheet" type="text/css" href="chosen.css?dp=<?php echo defined('dumpacache') ? dumpacache : filemtime(__DIR__ . '/chosen.css');?>" />
 <script>var tabsel = '<?php echo (isset($_GET['tab']) && $_GET['tab'] > 0) ? $_GET['tab'] : '1';?>';</script>
 <script>var tabsel2 = '<?php echo (isset($_GET['tab2']) && $_GET['tab2'] > 0) ? $_GET['tab2'] : '1';?>';</script>
 <script>var tabsel3 = '<?php echo (isset($_GET['tab3']) && $_GET['tab3'] > 0) ? $_GET['tab3'] : '1';?>';</script>

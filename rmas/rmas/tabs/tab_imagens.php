@@ -7,7 +7,7 @@
 <?php
 
 if($ID) $arr_imagens = getImagensRmas($ID);
-$tam = count($arr_imagens);
+$tam = is_countable($arr_imagens ?? null) ? count($arr_imagens) : 0;
 if($tam > 0)
 {
 	$next_img_number = $arr_imagens[($tam-1)]['Ordem']+1;
