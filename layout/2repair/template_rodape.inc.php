@@ -198,8 +198,8 @@
     require_once dirname(dirname(__DIR__)).'/core/site_popups.php';
     if (site_popups_homepage(isset($page_id) ? $page_id : 0)) {
 ?>
-    <link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/2repair/css/site-popups.css?v=1">
-    <script defer src="<?=SITE_HTTP_URL?>layout/2repair/js/site-popups.js?v=1" data-popup-endpoint="<?=htmlspecialchars(SITE_HTTP_URL.'ajax/site_popup.php', ENT_QUOTES, 'UTF-8')?>"></script>
+    <link rel="stylesheet" href="<?=SITE_HTTP_URL?>layout/2repair/css/site-popups.css?v=2">
+    <script defer src="<?=SITE_HTTP_URL?>layout/2repair/js/site-popups.js?v=2" data-popup-endpoint="<?=htmlspecialchars(SITE_HTTP_URL.'ajax/site_popup.php', ENT_QUOTES, 'UTF-8')?>"></script>
 <?php } ?>
 </body>
 </html>

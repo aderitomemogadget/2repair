@@ -3405,10 +3405,6 @@ function login_form($redir = 0)
         if(isset($_GET['nova_reparacao'])) $referer_dir = $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?nova_reparacao=1';
         else if(isset($_GET['show_reparacoes'])) $referer_dir = $GLOBALS['site_http_url'].seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1';
 
-        if ($error_message)
-        {
-            $error_message = show_alerta($error_message, 'erro');
-        }
         ?>
         <section class="account-access" aria-labelledby="account-access-title">
         <div class="account-access-heading">
@@ -3479,8 +3475,8 @@ function login_form($redir = 0)
             </div>
             <div class="account-access-login">
                 <h2><?php echo $GLOBALS['site_lang'] == 'pt' ? 'Entrar na sua conta' : getLinguas('key_cliente_registado',$GLOBALS['site_lang']); ?></h2>
-                <p class="account-access-description"><?php echo getLinguas('key_cliente_auten_dados',$GLOBALS['site_lang']) ?></p>
-                <?php if ($error_message) { ?><div role="alert"><?php echo $error_message; ?></div><?php } ?>
+                <div class="account-access-description"><?php echo getLinguas('key_cliente_auten_dados',$GLOBALS['site_lang']) ?></div>
+                <?php if ($error_message) { ?><div class="account-access-error" role="alert"><?php echo strip_tags($error_message, '<strong><br>'); ?></div><?php } ?>
                 <form action="<?php echo $form_action_url ?>" method="post" target="_top" name="login_form" id="login_form">
                     <input type="hidden" value="1" name="login"> <input type="hidden" name="submit1" value="1">
                     <input type="hidden" name="redirect" value="<?php echo $redir ?>">
@@ -3537,39 +3533,33 @@ function showFormRecuperarPassword()
             }
             return true;
         }
-    </script><h1 class="text-center"><?php echo getLinguas('key_recuperar_pass',$GLOBALS['site_lang']) ?></h1>
-    <div class="row">
-        <div class="col-md-1"></div>
-        <div class="col-md-10">
-            <hr>
-            <div class="row">
-                <div class="col-md-4"></div>
-                <div class="col-md-4">
+    </script>
+    <section class="account-access account-recovery" aria-labelledby="account-recovery-title">
+        <div class="account-access-heading">
+            <h1 id="account-recovery-title"><?php echo getLinguas('key_recuperar_pass',$GLOBALS['site_lang']) ?></h1>
+            <?php if ($GLOBALS['site_lang'] == 'pt') { ?><p>Introduza o email associado à sua conta para recuperar o acesso.</p><?php } ?>
+        </div>
+        <div class="account-recovery-card">
                     <form id="recuperar_form" name="recuperar_form" method="post" onsubmit="return validar_recupera();">
                         <input type="hidden" name="recupera" value="1">
-                        <input type="hidden" name="submit1" value="1"><br>
+                        <input type="hidden" name="submit1" value="1">
                         <?php
                         if ($GLOBALS['error_message'] != '') {
-                            echo show_alerta($GLOBALS['error_message'],'erro');
+                            echo '<div class="account-access-error" role="alert">'.strip_tags($GLOBALS['error_message'], '<strong><br>').'</div>';
                         }
                         ?>
-                        <br>
                         <div class="form-group <?php echo isset($GLOBALS['x_email'][3]) ? $GLOBALS['x_email'][3] : ''; ?>">
-                            <input type="email" name="m_email" id="m_email" value="<?=$m_email; ?>" placeholder="<?php echo getLinguas('key_email',$GLOBALS['site_lang']) ?>" class="form-control">
+                            <label for="m_email"><?php echo getLinguas('key_email',$GLOBALS['site_lang']) ?> <span class="mandatory">*</span></label>
+                            <input type="email" name="m_email" id="m_email" value="<?=$m_email; ?>" autocomplete="email" required class="form-control">
                         </div>
 
-                        <div class="form-group text-center">
-                            <input type="button" value="<?php echo getLinguas('key_submeter_cancel',$GLOBALS['site_lang']) ?>" class="button3" onclick="window.open('<?php echo seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>','_self')">
-                            <input type="submit" value="<?php echo getLinguas('key_submeter_rec',$GLOBALS['site_lang']) ?>" class="button3">
+                        <div class="account-recovery-actions">
+                            <input type="button" value="<?php echo getLinguas('key_submeter_cancel',$GLOBALS['site_lang']) ?>" class="button3 account-recovery-cancel" onclick="window.open('<?php echo seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>','_self')">
+                            <input type="submit" value="<?php echo getLinguas('key_submeter_rec',$GLOBALS['site_lang']) ?>" class="button3 account-access-submit">
                         </div>
-                        <br><br>
                     </form>
-                </div>
-                <div class="col-md-4"></div>
-            </div>
         </div>
-        <div class="col-md-1"></div>
-    </div>
+    </section>
     <?php
 }
 

@@ -770,8 +770,17 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 .account-access .account-access-submit{width:100%;background:#0088dd;color:#fff}
 .account-access .button3:hover{background:#273442;border-color:#273442;color:#fff}
 .account-access a:focus-visible,.account-access .button3:focus-visible{outline:2px solid #273442;outline-offset:3px}
-.account-access [role=alert]{margin-bottom:20px}
+.account-access .account-access-error{display:block;width:100%;margin:0 0 22px;padding:14px 16px;border:1px solid #f0c5c1;border-left:3px solid #b42318;border-radius:7px;background:#fff4f2;color:#8f241b;font-size:13px;font-weight:400;line-height:1.6;text-align:left;overflow-wrap:anywhere}
+.account-access .account-access-error strong{font-weight:600;color:inherit}
 .account-access .container_social_login{margin-bottom:24px}
+.account-recovery{max-width:620px}
+.account-recovery-card{padding:32px;border:1px solid #dce5ed;border-radius:12px;background:#fff;box-shadow:0 8px 30px #2734420b}
+.account-recovery .has-error .form-control{border-color:#b42318}
+.account-recovery-actions{display:flex;justify-content:flex-end;gap:12px}
+.account-recovery .account-access-submit{width:auto}
+.account-recovery .account-recovery-cancel{background:#fff;color:#0069ad}
+.account-recovery .account-recovery-cancel:hover{background:#273442;color:#fff}
+@media(max-width:480px){.account-recovery-card{padding:24px 20px}.account-recovery-actions{flex-direction:column-reverse}.account-recovery-actions .button3{width:100%}}
 @media(max-width:767px){.account-access{margin:24px auto 40px}.account-access .account-access-heading h1{font-size:26px}.account-access-grid{grid-template-columns:minmax(0,1fr)}.account-access-login{grid-row:1;padding:26px 22px}.account-access-new{grid-row:2;padding:26px 22px;border-right:0;border-top:1px solid #dce5ed}.account-access h2{font-size:22px}.account-access .account-access-kicker{margin-bottom:16px}.account-access-heading{margin-bottom:22px}.account-access-new ul{margin-bottom:22px}}
 /* Pagina de criacao de conta */
 .account-registration{max-width:980px;margin:36px auto 60px;text-align:left;color:#273442}

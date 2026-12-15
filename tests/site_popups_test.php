@@ -29,6 +29,10 @@ $GLOBALS['site_http_url']='https://example.invalid/';$notice_queries=array();$no
 $notice_row=array_merge($row,array('id'=>1,'title'=>'<script>Teste</script>','body'=>'Aviso','image'=>str_repeat('a',32).'.png','test_user_id'=>9,'updated_at'=>$now));
 $result=site_popups_current(9);
 notice_assert($result && $result['test_mode'] && $result['title']===$notice_row['title'],'Conteudo devolvido ao tester');
+notice_assert($result['presentation']==='standard' && $result['display_frequency']==='once_session','Registos antigos usam defaults');
+$notice_row['presentation']='image_right';$notice_row['display_frequency']='always';
+$configured=site_popups_current(9);
+notice_assert($configured['presentation']==='image_right' && $configured['display_frequency']==='always','Opcoes BO chegam ao site');
 notice_assert(!isset($result['test_user_id']) && !isset($result['audience']),'Resposta sem identificacao do tester');
 notice_assert(strpos(end($notice_queries),'test_user_id=9')!==false,'Query restringe conta');
 notice_assert(site_popups_current(8)===null,'Defesa adicional se DB devolver teste de outra conta');

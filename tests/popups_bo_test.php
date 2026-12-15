@@ -9,6 +9,16 @@ function popup_assert($condition, $message) {
 $post = array('title'=>"Férias d'été", 'body'=>"Encerrados\nVoltamos em breve.", 'starts_at'=>'2026-12-20T09:00', 'ends_at'=>'2026-12-28T09:00', 'audience'=>'all', 'visible'=>'1');
 list($data,$errors) = popup_validate($post);
 popup_assert(!$errors && $data['starts_at']==='2026-12-20 09:00:00', 'Datas validas');
+popup_assert($data['presentation']==='standard' && $data['display_frequency']==='once_session','Defaults compativeis');
+foreach (array('standard','image_left','image_right') as $layout) {
+    $options=$post;$options['presentation']=$layout;$options['display_frequency']='always';
+    list($chosen,$errors)=popup_validate($options);
+    popup_assert(!$errors && $chosen['presentation']===$layout && $chosen['display_frequency']==='always','Apresentacao e frequencia');
+}
+foreach (array('presentation','display_frequency') as $field) {
+    $invalid=$post;$invalid[$field]='invalid';
+    list($discard,$errors)=popup_validate($invalid);popup_assert(count($errors)>0,'Rejeitar opcao desconhecida');
+}
 foreach (array('2026-02-30T09:00','2026-12-20T25:00','amanha','') as $bad) {
     $invalid=$post; $invalid['starts_at']=$bad;
     list($discard,$errors)=popup_validate($invalid);
@@ -49,6 +59,7 @@ function db_opendb_conection(){return null;}
 function Runquery($db,$name,$sql){$GLOBALS['queries'][]=$sql;return !$GLOBALS['dbFail'];}
 $data['image']='';popup_save(0,$data);popup_save(3,$data);
 popup_assert(strpos($queries[0],'INSERT INTO site_popups SET ')===0,'Criar');
+popup_assert(strpos($queries[0],'`presentation`='.popup_sql('standard'))!==false && strpos($queries[0],'`display_frequency`='.popup_sql('once_session'))!==false,'Guardar apresentacao e frequencia');
 popup_assert(strpos($queries[1],'UPDATE site_popups SET ')===0 && substr($queries[1],-10)==='WHERE id=3','Editar apenas ID pedido');
 popup_assert(strpos($queries[0],popup_sql($post['title']))!==false,'Titulo com apostrofo preservado');
 popup_assert(strpos($queries[0],'created_by=7')!==false && strpos($queries[1],'created_by=')===false,'Autoria e criacao preservadas');

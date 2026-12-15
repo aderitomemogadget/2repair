@@ -6,7 +6,7 @@ function popup_html($value) {
 }
 
 function popup_defaults() {
-    return array('id'=>0, 'title'=>'', 'body'=>'', 'image'=>'', 'starts_at'=>'', 'ends_at'=>'', 'visible'=>0, 'audience'=>'all', 'test_mode'=>0, 'test_user_id'=>0, 'test_user_email'=>'');
+    return array('id'=>0, 'title'=>'', 'body'=>'', 'image'=>'', 'starts_at'=>'', 'ends_at'=>'', 'visible'=>0, 'audience'=>'all', 'presentation'=>'standard', 'display_frequency'=>'once_session', 'test_mode'=>0, 'test_user_id'=>0, 'test_user_email'=>'');
 }
 
 function popup_now() {
@@ -26,7 +26,12 @@ function popup_validate($post) {
         $data[$key] = isset($post[$key]) && is_string($post[$key]) ? trim($post[$key]) : '';
     }
     $data['visible'] = isset($post['visible']) && $post['visible'] === '1' ? 1 : 0;
+    foreach (array('presentation', 'display_frequency') as $key) {
+        if (isset($post[$key])) $data[$key] = is_string($post[$key]) ? $post[$key] : '';
+    }
     $errors = array();
+    if (!in_array($data['presentation'], array('standard', 'image_left', 'image_right'), true)) $errors[]='Seleciona uma apresentação válida.';
+    if (!in_array($data['display_frequency'], array('always', 'once_session'), true)) $errors[]='Seleciona uma frequência de visualização válida.';
     $data['test_mode'] = isset($post['test_mode']) && $post['test_mode'] === '1' ? 1 : 0;
     if (($data['test_mode'] || $data['test_user_email'] !== '') && !filter_var($data['test_user_email'], FILTER_VALIDATE_EMAIL)) $errors[]='Indica o email da conta de cliente que vai testar o popup.';
     $length = function_exists('mb_strlen') ? mb_strlen($data['title'], 'UTF-8') : strlen($data['title']);
@@ -118,7 +123,7 @@ function popup_upload($file) {
 
 function popup_save($id, $data) {
     $assignments = array();
-    foreach (array('title', 'body', 'image', 'starts_at', 'ends_at', 'audience') as $key) {
+    foreach (array('title', 'body', 'image', 'starts_at', 'ends_at', 'audience', 'presentation', 'display_frequency') as $key) {
         $assignments[] = '`'.$key.'`='.popup_sql($data[$key]);
     }
     $assignments[] = 'visible='.(int)$data['visible'];
