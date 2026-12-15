@@ -815,6 +815,17 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 .account-registration .form-registo>br{display:none}
 .account-registration .registration-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:28px}
 .account-registration .registration-actions p{margin:0;font-size:12px;color:#566578;line-height:1.7}
+.account-registration .registration-security .registration-section-heading{margin-bottom:18px}
+.account-registration .registration-security>p{margin:0 0 22px;color:#566578;font-size:13px;line-height:1.7}
+.account-registration .registration-captcha-grid{display:grid;grid-template-columns:260px minmax(0,260px);align-items:start;gap:24px;max-width:544px}
+.account-registration .registration-captcha-challenge{min-width:0}
+.account-registration #registo-captcha-imagem{display:block;width:260px;max-width:100%;height:auto;border:1px solid #dce5ed;border-radius:7px}
+.account-registration button.registration-captcha-refresh{display:inline-flex;align-items:center;justify-content:center;min-height:40px;width:auto;margin:10px 0 0;padding:8px 14px;border:1px solid #cbd6e0;border-radius:7px;background:#fff;color:#0069ad;font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer}
+.account-registration button.registration-captcha-refresh:hover{background:#edf6fc;border-color:#0088dd;color:#0069ad}
+.account-registration button.registration-captcha-refresh:focus-visible{outline:2px solid #0088dd;outline-offset:3px}
+.account-registration .registration-captcha-answer{min-width:0;padding-top:1px}
+.account-registration #registo-captcha-resposta{letter-spacing:4px;text-transform:uppercase}
+@media(max-width:600px){.account-registration .registration-captcha-grid{grid-template-columns:minmax(0,1fr);gap:20px}.account-registration .registration-captcha-answer{max-width:260px;padding-top:0}}
 .account-registration .button3{display:block;min-width:210px;max-width:100%;min-height:48px;margin:0;padding:12px 24px;border:1px solid #0088dd;border-radius:7px;background:#0088dd;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;text-align:center;cursor:pointer}
 .account-registration .button3:hover{background:#273442;border-color:#273442;color:#fff}
 .account-registration a:focus-visible,.account-registration .button3:focus-visible,.account-registration input[type=checkbox]:focus-visible{outline:2px solid #273442;outline-offset:3px}

@@ -1,7 +1,7 @@
 <?php
 // Copiar para conf/expedicoes.local.php. Nao colocar credenciais no repositorio.
 return array(
-    'emails_enabled' => false, // Bloqueio central de TODOS os emails ate o SMTP ser validado.
+    'emails_enabled' => true, // SMTP e entrega validados; pode ser suspenso em conf/expedicoes.local.php.
     'api_enabled' => false,
     'contract_confirmed' => false,
     'username' => '', 'password' => '', 'agency' => '', 'customer' => '',

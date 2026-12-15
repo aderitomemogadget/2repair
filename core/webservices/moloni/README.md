@@ -83,6 +83,10 @@ cria apenas `moloni_2repair_meta`, `moloni_2repair_jobs` e `moloni_2repair_entit
 
 ## Tarefa agendada
 
+### Teste manual antes de ativar
+
+Com `enabled=false`, o BO permite validar uma encomenda por pagar, sem alterar dados comerciais. Depois da validação apresenta a confirmação para criar uma Nota de Encomenda em rascunho, identificada como `2REPAIR-TESTE-ENC-ID`. A ação manual não exige `start_from`, não marca pagamento nem executa outras encomendas. Pode criar a ficha de cliente se necessário. Só admite `purchaseOrder` com estado 0. A confirmação expira após dez minutos e rejeita alterações na encomenda desde a validação. O bloqueio e as verificações de duplicação também se aplicam a testes; envios incertos são pesquisados antes de qualquer nova criação. Um registo normal existente não é substituído pelo teste. Documentos de teste devem ser conferidos no Moloni e não finalizados como operações reais.
+
 Executar com a versão PHP do site, com `short_open_tag=On`, cURL, OpenSSL, ligação MySQL
 e certificados CA válidos. O utilizador da BD precisa de CREATE na instalação e de
 SELECT/INSERT/UPDATE nas tabelas do adaptador. O bloqueio usa `GET_LOCK` na mesma ligação.

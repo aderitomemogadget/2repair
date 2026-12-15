@@ -1,5 +1,6 @@
 <?php
 if (isset($_SERVER['SCRIPT_FILENAME']) && $_SERVER['SCRIPT_FILENAME'] == __FILE__) exit();
+require_once __DIR__.'/registo_captcha.php';
 
 function clean_var($variable)
 {
@@ -571,6 +572,14 @@ function show_registo_cliente()
                 show_clienteForm();
                 return;
             }
+        }
+        if (isset($_POST['registar']) && !registo_captcha_validar(
+            isset($_POST['registo_captcha_id']) ? $_POST['registo_captcha_id'] : null,
+            isset($_POST['registo_captcha_resposta']) ? $_POST['registo_captcha_resposta'] : null
+        )) {
+            $error_message = 'C&oacute;digo de seguran&ccedil;a incorreto ou expirado. Introduza o c&oacute;digo da nova imagem e tente novamente.';
+            show_clienteForm();
+            return;
         }
         if (clean_var($_POST['m_email']) != '')
 		{
@@ -3796,20 +3805,22 @@ function showFormRegisto()
             </div>
             <input type="hidden" id="read" name="read" value="0">
         </section>
-        <br><?php /*
-        <div class="row registration-fields">
-            <div class="col-xs-12 col-md-3 col-md-3">
-                <div class="form-group">
-                    <label for="captcha_code"><?php echo getLinguas('key_spam',$GLOBALS['site_lang']) ?><span class="mandatory">*</span></label>
+        <?php $registo_captcha_id = registo_captcha_criar(); ?>
+        <section class="registration-section registration-security">
+            <div class="registration-section-heading"><span>04</span><h2>Verificação de segurança</h2></div>
+            <p id="registo-captcha-ajuda">Introduza os seis caracteres da imagem. Pode usar letras maiúsculas ou minúsculas.</p>
+            <div class="registration-captcha-grid">
+                <div class="registration-captcha-challenge">
+                <img id="registo-captcha-imagem" src="external_api/captcha/registo.php?id=<?php echo $registo_captcha_id; ?>" width="260" height="80" alt="Código visual de segurança para criar conta" />
+                <button type="button" class="registration-captcha-refresh" onclick="document.getElementById('registo-captcha-imagem').src='external_api/captcha/registo.php?id=<?php echo $registo_captcha_id; ?>&amp;v='+Date.now();document.getElementById('registo-captcha-resposta').value='';document.getElementById('registo-captcha-resposta').focus();">Gerar novo código</button>
+                </div>
+                <div class="registration-captcha-answer">
+                    <label for="registo-captcha-resposta">Código de segurança <span class="mandatory">*</span></label>
+                    <input id="registo-captcha-resposta" name="registo_captcha_resposta" type="text" class="form-control" minlength="6" maxlength="6" pattern="[A-Za-z2-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="registo-captcha-ajuda" required />
                 </div>
             </div>
-            <div class="col-xs-12 col-md-5 col-md-5">
-                <div class="g-recaptcha" data-sitekey="<?php echo GOOGLE_CAPTCHA_SITE_KEY; ?>"></div>
-				<script src='https://www.google.com/recaptcha/api.js'></script>
-            </div>
-
-            <div class="col-md-4"></div>
-        </div>*/?>
+            <input type="hidden" name="registo_captcha_id" value="<?php echo $registo_captcha_id; ?>" />
+        </section>
 		<br>
         <div class="registration-actions">
             <p>* <?php echo getLinguas('key_cliente_camposobrigatorios',$site_lang); ?></p>

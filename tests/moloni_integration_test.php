@@ -6,6 +6,14 @@ require dirname(__DIR__).'/core/webservices/moloni/integration.php';
 function verify($condition,$message) { if(!$condition) throw new Exception($message); }
 function rejects($fn,$message) { try{$fn();}catch(Exception $e){return;} throw new Exception($message); }
 
+$fieldErrors=moloni_2repair_response_errors(array('1 name','3 email','2 language_id 1 0'));
+verify(count($fieldErrors)===3 && strpos($fieldErrors[0],'name: campo obrigatorio')===0,'Interpretar lista de erros Moloni HTTP 200');
+$verboseErrors=moloni_2repair_response_errors(array(array('code'=>'4 vat','description'=>'SECRET_EMAIL_AND_TOKEN')));
+verify(count($verboseErrors)===1 && strpos($verboseErrors[0],'vat: valor ja existente')===0 && strpos(implode(' ',$verboseErrors),'SECRET')===false,'Erros verbosos sem exposicao de valores');
+verify(moloni_2repair_response_errors(array('valid'=>1,'customer_id'=>20))===array(),'Sucesso nao e erro');
+verify(moloni_2repair_response_errors(array(array('tax_id'=>4,'name'=>'IVA','value'=>23)))===array(),'Listagens validas nao sao erros');
+verify(moloni_2repair_response_errors(array(array('product_id'=>4,'name'=>'1 Artigo','code'=>'2 campo')))===array(),'Dados reais nao sao interpretados como erros');
+
 foreach (array('taxes/getAll'=>'tax_id','documentSets/getAll'=>'document_set_id',
     'paymentMethods/getAll'=>'payment_method_id','maturityDates/getAll'=>'maturity_date_id',
     'measurementUnits/getAll'=>'unit_id','productCategories/getAll'=>'category_id','countries/getAll'=>'country_id') as $lookupEndpoint=>$lookupField) {
@@ -25,6 +33,12 @@ class MoloniTestStore
     public function unlock(){$this->locked=false;}
     public function discover($c){}
     public function pending($limit,$attempts){return array_values($this->jobs);}
+    public function job($id){return isset($this->jobs[$id])?$this->jobs[$id]:null;}
+    public function registerTest($id,$c){
+        $this->jobs[$id]=array('order_id'=>$id,'company_id'=>$c['company_id'],'document_set_id'=>$c['document_set_id'],
+            'document_type'=>'purchaseOrder','reference'=>'2REPAIR-TESTE-ENC-'.$id,'status'=>'pending','attempts'=>0,'document_id'=>0,'last_error'=>'');
+        return $this->jobs[$id];
+    }
     public function order($id){return $this->orders[$id];}
     public function meta($key,$value=null){if($value!==null)$this->metadata[$key]=$value;return isset($this->metadata[$key])?$this->metadata[$key]:null;}
     public function entity($company,$kind,$key,$id=null){$k=$company.':'.$kind.':'.$key;if($id!==null)$this->entities[$k]=$id;return isset($this->entities[$k])?$this->entities[$k]:0;}
@@ -44,8 +58,14 @@ class MoloniTestApi
         if($endpoint==='documents/getAll')return array_values(array_filter($this->documents,function($d)use($data){return $d['your_reference']===$data['your_reference'];}));
         if($endpoint==='customers/getByNumber')return array();
         if($endpoint==='customers/getByVat')return $this->existingCustomer?array($this->existingCustomer):array();
-        if($endpoint==='customers/insert'){$this->customers[]=$data;return array('valid'=>1,'customer_id'=>20+count($this->customers));}
+        if($endpoint==='customers/insert'){
+            foreach(array('salesman_id','payment_day','discount','credit_limit','delivery_method_id') as $field){
+                if(!array_key_exists($field,$data) || !is_numeric($data[$field]))throw new Moloni2RepairRejected('Campo numerico em falta: '.$field);
+            }
+            $this->customers[]=$data;return array('valid'=>1,'customer_id'=>20+count($this->customers));
+        }
         if($endpoint==='products/getByReference')return $this->missingProducts?array():array('reference'=>$data['reference'],'product_id'=>30);
+        if($endpoint==='products/getOne')return array('product_id'=>$data['product_id']);
         if($endpoint==='products/insert'){$this->productPayloads[]=$data;return array('valid'=>1,'product_id'=>31);}
         if($endpoint==='purchaseOrder/insert'){
             $this->payloads[]=$data;
@@ -78,6 +98,47 @@ function fixture(){
 }
 
 list($c,$s,$a,$x)=fixture();
+$c['enabled']=false;$c['start_from']='';$s->orders[100]['Encomenda_Paga']=0;
+$x=new Moloni2RepairExporter($c,$s,$a);$before=serialize($s);
+$preview=$x->preview(100);
+verify(!$preview['paid'] && $preview['total']===50.43 && $preview['lines'][0]['product_id']===30,'Validar por pagar com envio desligado');
+verify(serialize($s)===$before && !$a->payloads && !$a->customers && !$a->productPayloads,'Previa nao altera encomendas, entidades ou jobs');
+foreach($a->calls as $call)verify(strpos($call,'/insert')===false,'Previa nao cria dados no Moloni');
+foreach(array('','0') as $initialState) {
+    $s->orders[100]['Estado']=$initialState;$beforeInitial=serialize($s);
+    $initialPreview=$x->preview(100);
+    verify(!$initialPreview['paid'] && serialize($s)===$beforeInitial,'Validar estado inicial registado sem alterar pagamento/estado');
+    rejects(function()use($x,$s){$x->prepare($s->orders[100]);},'Preparacao para envio continua a recusar encomenda por pagar');
+}
+$a->missingProducts=true;rejects(function()use($x){$x->preview(100);},'Previa bloqueia referencia inexistente');
+$s->orders[100]['enc_Nif']='200154445';$a->calls=array();
+rejects(function()use($x){$x->preview(100);},'Previa rejeita NIF invalido');verify(!$a->calls,'NIF verificado antes da API');
+$s->orders[100]['Anulada']=1;
+rejects(function()use($x){$x->preview(100);},'Previa rejeita anuladas');
+
+// Teste manual isolado: nao marca pagamento e nunca fecha/emite documentos fiscais.
+list($c,$s,$a,$x)=fixture();$c['enabled']=false;$c['start_from']='';
+$s->orders[100]['Encomenda_Paga']=0;$s->orders[100]['Estado']='';$s->jobs=array();
+$otherJob=array('order_id'=>999,'status'=>'pending');$s->jobs[999]=$otherJob;
+$originalOrder=$s->orders[100];$hash=hash('sha256',serialize($originalOrder));
+$x=new Moloni2RepairExporter($c,$s,$a);$testJob=$x->manualTest(100,$hash);
+verify($testJob['status']==='done' && count($a->payloads)===1,'Teste cria um rascunho');
+verify($a->payloads[0]['status']===0 && strpos($a->payloads[0]['notes'],'TESTE')!==false && $a->payloads[0]['your_reference']==='2REPAIR-TESTE-ENC-100','Documento de teste identificado');
+verify($s->orders[100]===$originalOrder && $s->jobs[999]===$otherJob,'Teste mantem pagamento, encomenda e outros envios');
+$x->manualTest(100,$hash);verify(count($a->payloads)===1,'Repeticao manual recupera o mesmo documento');
+rejects(function()use($x){$x->manualTest(100,str_repeat('0',64));},'Bloquear encomenda alterada desde validacao');
+verify(!$s->locked,'Bloqueio libertado apos falha');
+list($c,$s,$a,$x)=fixture();$c['enabled']=false;$c['document_type']='invoices';$x=new Moloni2RepairExporter($c,$s,$a);
+rejects(function()use($x){$x->manualTest(100,'hash');},'Teste nunca cria faturas');verify(!$a->calls,'Recusar antes da API');
+list($c,$s,$a,$x)=fixture();$c['enabled']=false;$x=new Moloni2RepairExporter($c,$s,$a);
+$hash=hash('sha256',serialize($s->orders[100]));
+rejects(function()use($x,$hash){$x->manualTest(100,$hash);},'Teste nao substitui registo normal');verify(!$a->payloads,'Nao criar segundo documento');
+list($c,$s,$a,$x)=fixture();$c['enabled']=false;$s->jobs=array();$a->timeoutAfterInsert=true;
+$x=new Moloni2RepairExporter($c,$s,$a);$hash=hash('sha256',serialize($s->orders[100]));
+$x->manualTest(100,$hash);verify($s->jobs[100]['status']==='uncertain','Teste incerto e persistido');
+$x->manualTest(100,$hash);verify(count($a->payloads)===1 && $s->jobs[100]['status']==='done','Recuperar teste incerto sem duplicar');
+
+list($c,$s,$a,$x)=fixture();
 verify(!moloni_2repair_errors($c),'Configuracao valida');
 $result=$x->run();
 verify($result['done']===1 && !$s->locked,'Processamento e libertacao de lock');
@@ -86,6 +147,7 @@ verify($p['status']===0 && $p['your_reference']==='2REPAIR-ENC-100','Documento r
 verify($p['products'][0]['price']===20.0 && $p['products'][0]['discount']===10.0 && $p['products'][0]['qty']===2.0,'Preco unitario sem IVA, desconto percentual e quantidade');
 verify($p['products'][1]['product_id']===12 && $p['products'][1]['price']===5.0,'Portes separados com IVA');
 verify($a->customers[0]['zip_code']==='4465-741' && $a->customers[0]['country_id']===1,'Pais real do site e codigo postal');
+foreach(array('salesman_id','payment_day','discount','credit_limit','delivery_method_id') as $field)verify(isset($a->customers[0][$field]) && (float)$a->customers[0][$field]===0.0,'Enviar zero numerico explicito em '.$field);
 verify($s->jobs[100]['document_id']===90,'Associacao persistida');
 $x->process($s->jobs[100]);
 verify(count($a->payloads)===1,'Repeticao nao duplica documento');

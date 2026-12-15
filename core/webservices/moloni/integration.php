@@ -6,6 +6,33 @@ class Moloni2RepairException extends Exception {}
 class Moloni2RepairUncertain extends Moloni2RepairException {}
 class Moloni2RepairRejected extends Moloni2RepairException {}
 
+function moloni_2repair_response_errors($response)
+{
+    // A API v1 pode devolver HTTP 200 com uma lista de codigos de validacao.
+    // Nunca mostrar descriptions/valores recebidos: podem conter dados ou segredos.
+    $messages=array(1=>'campo obrigatorio',2=>'valor numerico invalido',3=>'email invalido',
+        4=>'valor ja existente',5=>'valor nao permitido',6=>'URL invalido',7=>'codigo postal invalido',
+        8=>'NIF portugues invalido',9=>'data invalida',10=>'associacao invalida',11=>'comunicacao AT recusada',
+        12=>'data fora do intervalo permitido',13=>'telefone invalido',14=>'ordem dos impostos invalida',
+        15=>'mais de um imposto IVA',16=>'dados de identificacao incompletos',17=>'limite do campo atingido');
+    $errors=array();
+    $walk=function($items,$depth)use(&$walk,&$errors,$messages){
+        if($depth>4 || count($errors)>=8)return;
+        foreach($items as $key=>$item){
+            if (($key==='errors' || $key==='error') && is_array($item)) { $walk($item,$depth+1); continue; }
+            if (!is_int($key) && !ctype_digit((string)$key)) continue;
+            $code=is_string($item)?$item:(is_array($item) && isset($item['code'],$item['description']) && is_string($item['code'])?$item['code']:null);
+            if($code!==null && preg_match('/\A([0-9]{1,3})\s+([a-zA-Z_][a-zA-Z0-9_.\[\]]*)(?:\s|$)/',$code,$parts)){
+                $number=(int)$parts[1];
+                $errors[]=$parts[2].': '.(isset($messages[$number])?$messages[$number]:'valor recusado').' (codigo '.$number.')';
+            } elseif(is_array($item) && isset($item[0])) $walk($item,$depth+1);
+            if(count($errors)>=8)break;
+        }
+    };
+    $walk($response,0);
+    return array_values(array_unique($errors));
+}
+
 function moloni_2repair_lookup_rows($endpoint, $rows)
 {
     $fields = array('companies/getAll'=>'company_id', 'documentSets/getAll'=>'document_set_id',
@@ -168,6 +195,12 @@ class Moloni2RepairStore
         return $this->rows("SELECT * FROM moloni_2repair_jobs WHERE status IN ('pending','retry','sending','uncertain')
             AND attempts<".(int)$attempts." AND (next_attempt IS NULL OR next_attempt<=NOW()) ORDER BY order_id ASC LIMIT ".(int)$limit);
     }
+    public function registerTest($id, $c)
+    {
+        $ref='2REPAIR-TESTE-ENC-'.(int)$id;
+        $this->execute('INSERT IGNORE INTO moloni_2repair_jobs (order_id,company_id,document_set_id,document_type,reference,created_at,updated_at) VALUES ('.(int)$id.','.(int)$c['company_id'].','.(int)$c['document_set_id'].",'purchaseOrder',".$this->quote($ref).',NOW(),NOW())');
+        return $this->job($id);
+    }
     public function updateJob($id, $fields)
     {
         $allowed = array('status','document_id','attempts','last_error','next_attempt');
@@ -259,6 +292,8 @@ class Moloni2RepairClient
         $r = json_decode($raw,true);
         if (!is_array($r)) throw new Moloni2RepairUncertain('Resposta Moloni nao reconhecida.');
         if ($status === 401 || (isset($r['error']) && $r['error']==='invalid_token')) throw new Moloni2RepairException('Autorizacao Moloni expirada.',401);
+        $validationErrors=moloni_2repair_response_errors($r);
+        if($validationErrors) throw new Moloni2RepairRejected('Moloni recusou '.$endpoint.': '.implode('; ',$validationErrors).'.');
         if ($status >= 400 || isset($r['error']) || isset($r['errors']) || (isset($r['valid']) && (int)$r['valid'] !== 1)) {
             // Guardar apenas campos/codigos; nunca o corpo da resposta nem os dados enviados.
             $keys = array_slice(array_keys($r),0,8);
@@ -307,9 +342,14 @@ class Moloni2RepairExporter
             'taxes'=>$this->tax($rate),'exemption_reason'=>$rate==0?$this->config['exemption_reason']:'',
             'special_id'=>(int)$specialId,'gross_total'=>$grossUnit*$qty*(1-$discount/100));
     }
-    public function prepare($order)
+    public function prepare($order, $previewOnly = false)
     {
-        if (!self::eligible($order)) throw new Moloni2RepairException('Encomenda nao paga, anulada ou ainda em rascunho.');
+        if ($previewOnly) {
+            // O site apresenta Estado vazio/0 como Registada. A conferencia manual
+            // pode analisar esse estado inicial e encomendas por pagar, sem exportar.
+            if ((int)$order['Anulada']!==0 || in_array((string)$order['Estado'],array('-1','19','20','21','22','23','24','25','26'),true)) throw new Moloni2RepairException('Encomenda anulada ou em estado nao permitido para validacao.');
+            if ((float)$order['TotalDocComIva']<=0) throw new Moloni2RepairException('A encomenda nao tem um total positivo.');
+        } elseif (!self::eligible($order)) throw new Moloni2RepairException('Encomenda nao paga, anulada ou ainda em rascunho.');
         if (!empty($order['MOEDA']) && !in_array(strtoupper($order['MOEDA']), array('EUR','EURO','EUROS','€'),true)) throw new Moloni2RepairException('Moeda diferente de EUR: conferencia necessaria.');
         $lines=array();
         foreach ($order['lines'] as $row) {
@@ -338,6 +378,40 @@ class Moloni2RepairExporter
         // Nunca compensar diferencas inventando descontos, taxas ou valores de artigos.
         if (abs(round($total,2)-round((float)$order['TotalDocComIva'],2))>0.02) throw new Moloni2RepairException('Total das linhas/portes difere do total pago. Conferir descontos e linhas no BO.');
         return $lines;
+    }
+    public function preview($id)
+    {
+        if ((int)$id <= 0) throw new Moloni2RepairException('Indicar uma encomenda valida.');
+        $order=$this->store->order((int)$id);
+        // Nao altera a encomenda, nao cria clientes/artigos/documentos nem registos de envio.
+        $paid=(int)$order['Encomenda_Paga']===1;
+        $lines=$this->prepare($order,true);
+        $country=trim($order['enc_Pais']);
+        if (empty($this->config['country_map'][$country])) throw new Moloni2RepairException('Pais de faturacao sem correspondencia Moloni.');
+        if ((int)$this->config['country_map'][$country]===1) {
+            $vat=preg_replace('/\s+/','',trim($order['enc_Nif']));
+            if (preg_match('/^PT\d{9}$/i',$vat)) $vat=substr($vat,2);
+            if ($vat!=='' && $vat!=='0' && !self::validPtVat($vat)) throw new Moloni2RepairException('NIF portugues invalido. Corrigir os dados de faturacao da encomenda antes do teste.');
+            if (!preg_match('/^\d{7}$/',preg_replace('/[\s-]/','',trim($order['enc_Codigo_Postal'])))) throw new Moloni2RepairException('Codigo postal portugues invalido.');
+        }
+        if (trim($order['enc_Nome'].' '.$order['enc_Apelido'].' '.$order['enc_Empresa'])==='' || trim($order['enc_Morada'])==='' || trim($order['enc_Cidade'].' '.$order['enc_Localidade'])==='') throw new Moloni2RepairException('Dados de faturacao incompletos.');
+        if (empty($this->config['payment_method_map'][(int)$order['Metodo_pagamento']])) throw new Moloni2RepairException('Metodo de pagamento sem correspondencia Moloni.');
+        $this->destination($order);
+        $this->companyCheck();
+        $result=array();
+        foreach ($lines as $line) {
+            $productId=$line['special_id'];
+            if (!$productId) {
+                $found=$this->listResult($this->api->request('products/getByReference',array('reference'=>$line['reference'],'exact'=>1,'qty'=>50)),'product_id');
+                foreach ($found as $product) if ((string)$product['reference']===$line['reference']) { $productId=(int)$product['product_id']; break; }
+            } else {
+                $product=$this->api->request('products/getOne',array('product_id'=>(int)$productId));
+                if (empty($product['product_id']) || (int)$product['product_id']!==(int)$productId) throw new Moloni2RepairException('Artigo especial nao confirmado no Moloni.');
+            }
+            if (!$productId) throw new Moloni2RepairException('Artigo sem correspondencia no Moloni: '.$line['reference'].'.');
+            $result[]=array('reference'=>$line['reference'],'product_id'=>$productId,'qty'=>$line['qty'],'total'=>round($line['gross_total'],2));
+        }
+        return array('order_id'=>(int)$id,'paid'=>$paid,'total'=>round((float)$order['TotalDocComIva'],2),'lines'=>$result,'snapshot_hash'=>hash('sha256',serialize($order)));
     }
     private function customer($order)
     {
@@ -386,6 +460,8 @@ class Moloni2RepairExporter
         $r=$this->api->request('customers/insert',array('vat'=>$vat,'number'=>$number,'name'=>$name,
             'language_id'=>(int)$this->config['language_id'],'address'=>$order['enc_Morada'],'zip_code'=>$zip,
             'city'=>$city,'country_id'=>$countryId,'email'=>$order['enc_Email'],'phone'=>$order['enc_Telefone'],
+            // A API valida estes campos numericos mesmo quando sao facultativos.
+            'salesman_id'=>0,'payment_day'=>0,'discount'=>0.0,'credit_limit'=>0.0,'delivery_method_id'=>0,
             'maturity_date_id'=>(int)$this->config['maturity_date_id'],
             'payment_method_id'=>(int)$this->config['payment_method_map'][$method]));
         if (empty($r['customer_id'])) throw new Moloni2RepairException('Moloni nao confirmou a criacao do cliente.');
@@ -471,15 +547,35 @@ class Moloni2RepairExporter
         $this->store->unlock();
         return $result;
     }
-    public function process($job)
+    public function manualTest($id, $expectedHash)
+    {
+        if (!empty($this->config['enabled']) || $this->config['document_type']!=='purchaseOrder' || (int)$this->config['document_status']!==0) throw new Moloni2RepairException('Teste manual exige envio desligado e notas de encomenda em rascunho.');
+        if ((int)$id<=0 || !is_string($expectedHash)) throw new Moloni2RepairException('Validar primeiro a encomenda.');
+        $this->store->lock();
+        try {
+            if (!hash_equals($expectedHash,hash('sha256',serialize($this->store->order((int)$id))))) throw new Moloni2RepairException('A encomenda mudou. Validar novamente antes de criar o teste.');
+            $this->preview((int)$id);
+            $job=$this->store->job((int)$id);
+            if ($job && $job['reference']!=='2REPAIR-TESTE-ENC-'.(int)$id) throw new Moloni2RepairException('A encomenda ja tem um envio normal registado. Nao pode ser usada neste teste.');
+            if (!$job) $job=$this->store->registerTest((int)$id,$this->config);
+            if (!$job || $job['reference']!=='2REPAIR-TESTE-ENC-'.(int)$id) throw new Moloni2RepairException('Nao foi possivel preparar o teste desta encomenda.');
+            $this->process($job,true);
+            return $this->store->job((int)$id);
+        } finally { $this->store->unlock(); }
+    }
+    public function process($job, $manualTest = false)
     {
         $id=(int)$job['order_id']; $attempt=(int)$job['attempts']+1;
         $uncertain=in_array($job['status'],array('sending','uncertain'),true);
         $posting=false;
         try {
+            if ($manualTest) {
+                if (!empty($this->config['enabled']) || $job['document_type']!=='purchaseOrder' || (int)$this->config['document_status']!==0 || $job['reference']!=='2REPAIR-TESTE-ENC-'.$id) throw new Moloni2RepairException('Configuracao de teste invalida.');
+            } elseif (strpos($job['reference'],'2REPAIR-TESTE-ENC-')===0) throw new Moloni2RepairException('Teste manual: verificar apenas pelo botao de teste no BO.');
             if((int)$job['company_id']!==(int)$this->config['company_id'] || $job['document_type']!==$this->config['document_type'] || (int)$job['document_set_id']!==(int)$this->config['document_set_id']) throw new Moloni2RepairException('Configuracao mudou desde o registo da encomenda. Conferir manualmente.');
             $order=$this->store->order($id);
-            if(!self::eligible($order)) throw new Moloni2RepairException('Pagamento/estado alterado. Conferir antes de enviar.');
+            if($manualTest) $this->prepare($order,true);
+            elseif(!self::eligible($order)) throw new Moloni2RepairException('Pagamento/estado alterado. Conferir antes de enviar.');
             $this->store->updateJob($id,array('attempts'=>$attempt));
             $remote=$this->remoteDocument($job,$order['TotalDocComIva']);
             if($remote) {
@@ -487,7 +583,7 @@ class Moloni2RepairExporter
                 return 'done';
             }
             if($uncertain) throw new Moloni2RepairUncertain('Envio anterior sem confirmacao. Nao sera criado outro documento automaticamente; conferir no Moloni.');
-            $lines=$this->prepare($order);
+            $lines=$this->prepare($order,$manualTest);
             $customer=$this->customer($order);
             $products=array();
             foreach($lines as $line) {
@@ -498,11 +594,12 @@ class Moloni2RepairExporter
             }
             // Confirmar novamente pagamento/total depois das chamadas de clientes e artigos.
             $latest=$this->store->order($id);
-            if(!self::eligible($latest) || json_encode($latest)!==json_encode($order)) throw new Moloni2RepairException('A encomenda mudou durante a preparacao. Voltar a conferir.');
+            if($manualTest) $this->prepare($latest,true);
+            if((!$manualTest && !self::eligible($latest)) || json_encode($latest)!==json_encode($order)) throw new Moloni2RepairException('A encomenda mudou durante a preparacao. Voltar a conferir.');
             $payload=array('date'=>date('Y-m-d'),'expiration_date'=>date('Y-m-d'),
                 'document_set_id'=>(int)$job['document_set_id'],'customer_id'=>$customer,
                 'maturity_date_id'=>(int)$this->config['maturity_date_id'],'your_reference'=>$job['reference'],
-                'products'=>$products,'status'=>0,'notes'=>'Encomenda online 2repair #'.$id.'. Pagamento confirmado no site.');
+                'products'=>$products,'status'=>0,'notes'=>$manualTest ? 'TESTE DE INTEGRACAO - encomenda 2repair #'.$id.'. Rascunho de teste; nao confirma pagamento.' : 'Encomenda online 2repair #'.$id.'. Pagamento confirmado no site.');
             $payload=array_merge($payload,$this->destination($order));
             // Persistir ANTES do POST. Se o processo morrer, a proxima execucao apenas reconcilia.
             $this->store->updateJob($id,array('status'=>'sending','last_error'=>''));

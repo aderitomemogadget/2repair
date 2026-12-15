@@ -7,6 +7,7 @@ header('Referrer-Policy: no-referrer');
 function moloni_bo_h($value) { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
 $message=''; $error=''; $lookup=array(); $jobs=array(); $installed=false; $connected=false; $config=array();
 $endpoint='companies/getAll';
+$preview=null; $previewId=0;
 if(empty($_SESSION['moloni_csrf'])) {
     $strong=false; $bytes=openssl_random_pseudo_bytes(32,$strong);
     if(!$bytes || !$strong) die('Nao foi possivel iniciar a sessao Moloni.');
@@ -17,6 +18,8 @@ try {
     $store=new Moloni2RepairStore;
     $installed=$store->installed();
     $api=new Moloni2RepairClient($config,$store);
+    // Mostrar a autorizacao guardada mesmo quando uma validacao posterior falha.
+    $connected=$installed && $api->connected();
     if(isset($_GET['code']) || isset($_GET['error'])) {
         $state=isset($_GET['state'])?(string)$_GET['state']:'';
         if(empty($_SESSION['moloni_oauth_state']) || empty($_SESSION['moloni_oauth_time']) || time()-$_SESSION['moloni_oauth_time']>600 || !hash_equals($_SESSION['moloni_oauth_state'],$state)) throw new Moloni2RepairException('Autorizacao expirada ou estado invalido. Repetir a ligacao.');
@@ -50,6 +53,23 @@ try {
                 $store->updateJob($id,array('status'=>$status,'attempts'=>0,'last_error'=>'','next_attempt'=>null));
             } catch(Exception $e) { $store->unlock(); throw $e; }
             $store->unlock(); $message='Registo preparado para nova verificacao na proxima execucao do cron.';
+        } elseif($action==='preview') {
+            $previewId=isset($_POST['preview_order_id'])?(int)$_POST['preview_order_id']:0;
+            $store->lock();
+            try {
+                $exporter=new Moloni2RepairExporter($config,$store,$api);
+                $preview=$exporter->preview($previewId);
+                $_SESSION['moloni_test_preview']=array('id'=>$previewId,'time'=>time(),'hash'=>$preview['snapshot_hash']);
+            } finally { $store->unlock(); }
+        } elseif($action==='manual_test') {
+            $previewId=isset($_POST['preview_order_id'])?(int)$_POST['preview_order_id']:0;
+            $approved=isset($_SESSION['moloni_test_preview'])?$_SESSION['moloni_test_preview']:array();
+            if (empty($_POST['confirm_test']) || $_POST['confirm_test']!=='1' || empty($approved['id']) || $approved['id']!==$previewId || time()-$approved['time']>600) throw new Moloni2RepairException('Validar novamente a encomenda e confirmar a criacao do rascunho de teste.');
+            $exporter=new Moloni2RepairExporter($config,$store,$api);
+            $testJob=$exporter->manualTest($previewId,$approved['hash']);
+            if ($testJob['status']!=='done') throw new Moloni2RepairException($testJob['last_error']);
+            unset($_SESSION['moloni_test_preview']);
+            $message='Rascunho de teste criado/confirmado no Moloni: documento #'.(int)$testJob['document_id'].', referencia '.$testJob['reference'].'. O pagamento da encomenda foi mantido.';
         } elseif($action==='lookup') {
             $allowed=array('companies/getAll','documentSets/getAll','taxes/getAll','paymentMethods/getAll','maturityDates/getAll','measurementUnits/getAll','productCategories/getAll','countries/getAll');
             $endpoint=isset($_POST['endpoint'])?(string)$_POST['endpoint']:'';
@@ -64,10 +84,14 @@ try {
     }
     if($installed) {
         $connected=$api->connected();
-        $page=isset($_GET['p'])?max(1,(int)$_GET['p']):1;
-        $jobs=$store->rows('SELECT * FROM moloni_2repair_jobs ORDER BY order_id DESC LIMIT 25 OFFSET '.(($page-1)*25));
     }
 } catch(Exception $e) { $error=$e->getMessage(); }
+// Recarregar acompanhamento mesmo que a criacao/validacao tenha falhado.
+$page=isset($_GET['p'])?max(1,(int)$_GET['p']):1;
+if($installed) {
+    try { $jobs=$store->rows('SELECT * FROM moloni_2repair_jobs ORDER BY order_id DESC LIMIT 25 OFFSET '.(($page-1)*25)); }
+    catch(Exception $e) { if(!$error)$error=$e->getMessage(); }
+}
 include '../layout/header.inc.php';
 include '../layout/body.inc.php';
 ?>
@@ -90,6 +114,17 @@ include '../layout/body.inc.php';
 <form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><input type="hidden" name="action" value="lookup"><select name="endpoint"><option value="companies/getAll" <?php if($endpoint==='companies/getAll') echo 'selected'; ?>>Empresas</option><option value="countries/getAll" <?php if($endpoint==='countries/getAll') echo 'selected'; ?>>Pa&iacute;ses</option><option value="documentSets/getAll" <?php if($endpoint==='documentSets/getAll') echo 'selected'; ?>>S&eacute;ries</option><option value="taxes/getAll" <?php if($endpoint==='taxes/getAll') echo 'selected'; ?>>Impostos</option><option value="paymentMethods/getAll" <?php if($endpoint==='paymentMethods/getAll') echo 'selected'; ?>>Pagamentos</option><option value="maturityDates/getAll" <?php if($endpoint==='maturityDates/getAll') echo 'selected'; ?>>Prazos de pagamento</option><option value="measurementUnits/getAll" <?php if($endpoint==='measurementUnits/getAll') echo 'selected'; ?>>Unidades</option><option value="productCategories/getAll" <?php if($endpoint==='productCategories/getAll') echo 'selected'; ?>>Fam&iacute;lias de artigos</option></select> <button>Consultar IDs Moloni</button></form>
 <?php } ?>
 <?php if($lookup){?><h2>Identificadores para configura&ccedil;&atilde;o</h2><table><tr><th>ID</th><th>Designa&ccedil;&atilde;o</th><th>Tipo</th><th>Valor</th></tr><?php foreach($lookup as $row){?><tr><?php foreach($row as $value){?><td><?php echo moloni_bo_h($value);?></td><?php }?></tr><?php }?></table><?php } ?>
+<?php if($installed){ ?>
+<h2>Validar uma encomenda sem enviar</h2>
+<p>Confere dados, totais e correspond&ecirc;ncias de artigos. Permite encomendas por pagar e envio desligado; n&atilde;o cria documentos nem altera o pagamento.</p>
+<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']); ?>"><input type="hidden" name="action" value="preview"><label for="preview_order_id">N.&ordm; da encomenda</label> <input id="preview_order_id" name="preview_order_id" type="number" min="1" value="<?php echo $previewId?(int)$previewId:''; ?>" required> <button>Validar sem enviar</button></form>
+<?php if($preview){ ?><div class="moloni-notice">Encomenda #<?php echo (int)$preview['order_id']; ?> validada: <?php echo number_format($preview['total'],2,',','.'); ?> &euro;. Pagamento: <?php echo $preview['paid']?'confirmado':'por pagar'; ?>. Nenhum documento criado.</div>
+<table><tr><th>Refer&ecirc;ncia</th><th>ID artigo Moloni</th><th>Quantidade</th><th>Total com IVA</th></tr><?php foreach($preview['lines'] as $line){ ?><tr><td><?php echo moloni_bo_h($line['reference']); ?></td><td><?php echo (int)$line['product_id']; ?></td><td><?php echo moloni_bo_h($line['qty']); ?></td><td><?php echo number_format($line['total'],2,',','.'); ?> &euro;</td></tr><?php } ?></table>
+<?php if(empty($config['enabled']) && $config['document_type']==='purchaseOrder' && (int)$config['document_status']===0){ ?>
+<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']); ?>"><input type="hidden" name="action" value="manual_test"><input type="hidden" name="preview_order_id" value="<?php echo (int)$preview['order_id']; ?>">
+<p>Cria no Moloni uma Nota de Encomenda em rascunho identificada como TESTE. Pode criar a ficha de cliente se ainda n&atilde;o existir. Mant&eacute;m o pagamento e o envio autom&aacute;tico desligado.</p>
+<label><input type="checkbox" name="confirm_test" value="1" required> Confirmo criar o rascunho de teste da encomenda #<?php echo (int)$preview['order_id']; ?>, no total de <?php echo number_format($preview['total'],2,',','.'); ?> &euro;.</label> <button>Criar rascunho de teste no Moloni</button></form>
+<?php } } } ?>
 <h2>Acompanhamento das encomendas</h2>
 <div class="scroll"><table><thead><tr><th>Encomenda</th><th>Estado</th><th>Documento Moloni</th><th>Tentativas</th><th>Informa&ccedil;&atilde;o</th><th>A&ccedil;&atilde;o</th></tr></thead><tbody>
 <?php $labels=array('pending'=>'Pendente','retry'=>'A repetir','sending'=>'A aguardar confirma&ccedil;&atilde;o','uncertain'=>'Envio por confirmar','review'=>'Requer confer&ecirc;ncia','done'=>'Integrada'); foreach($jobs as $job){?>
