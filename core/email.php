@@ -135,6 +135,13 @@ function send_phpmailer_v2($to, $subject, $message, $headers='', $xtype=1, $atta
         $GLOBALS['email_ultimo_erro'] = 'Envio de emails desligado na configuracao de expedicoes.';
         return false;
     }
+    return email_smtp_enviar($to, $subject, $message, $headers, $xtype, $attach);
+}
+
+// Transporte partilhado; o teste administrativo pode usa-lo sem ativar emails automaticos.
+function email_smtp_enviar($to, $subject, $message, $headers='', $xtype=1, $attach=array())
+{
+    $GLOBALS['email_ultimo_erro'] = '';
     $config = email_smtp_configuracao();
     try {
         if ($config['host'] === '' || $config['username'] === '' || $config['password'] === ''
@@ -147,7 +154,7 @@ function send_phpmailer_v2($to, $subject, $message, $headers='', $xtype=1, $atta
         require_once __DIR__.'/../external_api/PHPMailer-master/src/Exception.php';
         require_once __DIR__.'/../external_api/PHPMailer-master/src/SMTP.php';
 
-        $mail = new PHPMailer();
+        $mail = new \PHPMailer\PHPMailer\PHPMailer();
         $mail->isSMTP();
         $mail->SMTPDebug = 0;
         $mail->SMTPAuth = true;

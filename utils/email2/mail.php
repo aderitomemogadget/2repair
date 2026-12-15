@@ -5,6 +5,7 @@ require_once $path.'admin_globals.php';
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store');
 $config = email_smtp_configuracao();
+$emails_automaticos = expedicoes_emails_ativos();
 $resultado = '';
 $erro = '';
 $diagnostico = array();
@@ -48,6 +49,8 @@ function email_teste_diagnosticar($config, $porta_teste = null, $seguranca_teste
         if (!$socket) {
             $linhas[] = 'TCP: FALHOU para '.$servidor.':'.$porta.' (erro '.$numero.': '.$mensagem.').';
             if ($avisos) $linhas[] = implode(' | ', $avisos);
+            $linhas[] = 'A ligacao falhou antes de TLS e autenticacao: ainda nao foi possivel testar a palavra-passe SMTP.';
+            $linhas[] = 'Pedir ao alojamento que verifique a saida TCP deste servidor para '.$peer.':'.$porta.', a firewall e o servidor/relay SMTP autorizado.';
             return $linhas;
         }
         stream_set_timeout($socket, 5);
@@ -127,7 +130,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $diagnostico = array_merge($diagnostico, email_teste_diagnosticar($config, $porta_teste, $seguranca_teste));
                 $diagnostico[] = '';
             }
-        } elseif (send_email($destinatario, 'Teste de email 2repair', '<p>Teste de envio SMTP do site 2repair.pt.</p>')) {
+        } elseif (!isset($_POST['acao']) || $_POST['acao'] !== 'enviar') {
+            $erro = 'Acao invalida.';
+        } elseif (email_smtp_enviar($destinatario, 'Teste de email 2repair', '<p>Teste de envio SMTP do site 2repair.pt.</p>')) {
             $resultado = 'O servidor SMTP aceitou o email de teste. Confirme a rececao na caixa de entrada e no spam.';
         } else {
             $erro = 'O email nao foi enviado. '.(isset($GLOBALS['email_ultimo_erro']) ? $GLOBALS['email_ultimo_erro'] : 'Consulte o error_log do PHP.');
@@ -142,6 +147,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <h1>Teste de email 2repair</h1>
 <p>Este teste utiliza a mesma funcao SMTP do site e a configuracao de conf/conf.php.</p>
+<p>Emails automaticos do site: <strong><?php echo $emails_automaticos ? 'ativos' : 'suspensos'; ?></strong>.
+O botao envia apenas um teste para o destinatario indicado, sem alterar este estado.</p>
 <p>Servidor: <?php echo htmlspecialchars($config['host'], ENT_QUOTES, 'UTF-8'); ?>;
 porta: <?php echo (int)$config['port']; ?>;
 seguranca: <?php echo htmlspecialchars($config['secure'], ENT_QUOTES, 'UTF-8'); ?>.</p>
