@@ -555,7 +555,9 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 #footer.footer-refresh .footer-bottom{padding:18px 0;background:#273442;border:0;color:#fff}
 #footer.footer-refresh .footer-bottom > .container-fluid{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
 #footer.footer-refresh .footer-left,#footer.footer-refresh .footer-right{margin:0;padding:0}
-#footer.footer-refresh .copyright{margin:0;color:#fff;font-size:12px;line-height:1.7}
+#footer.footer-refresh .copyright{margin:0;color:#fff;font-size:12px;line-height:1.7;text-align:left}
+#footer.footer-refresh .copyright a{color:#39b6ff;text-decoration:underline;text-underline-offset:2px}
+#footer.footer-refresh .copyright a:hover,#footer.footer-refresh .copyright a:focus-visible{color:#80d0ff;text-decoration:none}
 #footer.footer-refresh .payment{width:360px;max-width:100%;margin:0}
 #footer.footer-refresh .payment img{display:block;width:100%;height:auto;max-height:none}
 @media (min-width:768px){#footer.footer-refresh summary{cursor:default}}
