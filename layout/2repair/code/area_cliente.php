@@ -2353,7 +2353,7 @@ function personal_footer()
         <div class="footer-bottom">
             <div class="container-fluid">
                 <div class="footer-left">
-                    <p class="copyright">Copyright © <?php echo date('Y'); ?> 2Repair. Todos os Direitos Reservados.</p>
+                    <p class="copyright">Copyright © <?php echo date('Y'); ?> 2Repair. Todos os Direitos Reservados.<br>Desenvolvido por <a href="https://www.memogadget.com/" target="_blank" rel="noopener noreferrer">memogadget</a></p>
                 </div>
                 <div class="footer-right">
                     <? /*<span class="payment-label mr-lg-8">Métodos de pagamento disponíveis</span> */?>
