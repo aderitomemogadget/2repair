@@ -6,6 +6,17 @@ require dirname(__DIR__).'/core/webservices/moloni/integration.php';
 function verify($condition,$message) { if(!$condition) throw new Exception($message); }
 function rejects($fn,$message) { try{$fn();}catch(Exception $e){return;} throw new Exception($message); }
 
+foreach (array('taxes/getAll'=>'tax_id','documentSets/getAll'=>'document_set_id',
+    'paymentMethods/getAll'=>'payment_method_id','maturityDates/getAll'=>'maturity_date_id',
+    'measurementUnits/getAll'=>'unit_id','productCategories/getAll'=>'category_id','countries/getAll'=>'country_id') as $lookupEndpoint=>$lookupField) {
+    $lookupRows=moloni_2repair_lookup_rows($lookupEndpoint,array(array('company_id'=>207489,$lookupField=>123,'name'=>'Teste','value'=>23,'secret'=>'private')));
+    verify($lookupRows[0]['id']===123,'Consulta deve usar ID do recurso, nao company_id: '.$lookupEndpoint);
+    verify(!isset($lookupRows[0]['secret']),'Consulta nao expoe campos adicionais');
+}
+$companyRows=moloni_2repair_lookup_rows('companies/getAll',array(array('company_id'=>207489,'name'=>'2Repair')));
+verify($companyRows[0]['id']===207489,'Consulta empresas conserva company_id');
+verify(moloni_2repair_lookup_rows('taxes/getAll',array(array('company_id'=>207489)))===array(),'Sem tax_id nao apresentar ID da empresa');
+
 class MoloniTestStore
 {
     public $orders=array(); public $jobs=array(); public $entities=array(); public $metadata=array();

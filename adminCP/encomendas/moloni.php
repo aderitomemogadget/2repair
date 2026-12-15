@@ -6,6 +6,7 @@ header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 function moloni_bo_h($value) { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
 $message=''; $error=''; $lookup=array(); $jobs=array(); $installed=false; $connected=false; $config=array();
+$endpoint='companies/getAll';
 if(empty($_SESSION['moloni_csrf'])) {
     $strong=false; $bytes=openssl_random_pseudo_bytes(32,$strong);
     if(!$bytes || !$strong) die('Nao foi possivel iniciar a sessao Moloni.');
@@ -58,10 +59,7 @@ try {
             catch(Exception $e) { $store->unlock(); throw $e; }
             $store->unlock();
             // Mostrar apenas identificadores e designacoes, nunca a resposta completa da API.
-            $idFields=array('company_id','document_set_id','tax_id','payment_method_id','maturity_date_id','unit_id','category_id','country_id');
-            foreach($raw as $row) if(is_array($row)) {
-                foreach($idFields as $field) if(isset($row[$field])) { $lookup[]=array('id'=>$row[$field],'name'=>isset($row['name'])?$row['name']:(isset($row['vat'])?$row['vat']:''),'type'=>isset($row['type'])?$row['type']:'','value'=>isset($row['value'])?$row['value']:''); break; }
-            }
+            $lookup=moloni_2repair_lookup_rows($endpoint,$raw);
         }
     }
     if($installed) {
@@ -89,7 +87,7 @@ include '../layout/body.inc.php';
 </div>
 <?php if(!$installed){?><form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><button name="action" value="install">Instalar tabelas da integra&ccedil;&atilde;o</button></form><?php }else{ ?>
 <form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><button name="action" value="connect">Autorizar / voltar a ligar ao Moloni</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><input type="hidden" name="action" value="lookup"><select name="endpoint"><option value="companies/getAll">Empresas</option><option value="countries/getAll">Pa&iacute;ses</option><option value="documentSets/getAll">S&eacute;ries</option><option value="taxes/getAll">Impostos</option><option value="paymentMethods/getAll">Pagamentos</option><option value="maturityDates/getAll">Prazos de pagamento</option><option value="measurementUnits/getAll">Unidades</option><option value="productCategories/getAll">Fam&iacute;lias de artigos</option></select> <button>Consultar IDs Moloni</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?php echo moloni_bo_h($_SESSION['moloni_csrf']);?>"><input type="hidden" name="action" value="lookup"><select name="endpoint"><option value="companies/getAll" <?php if($endpoint==='companies/getAll') echo 'selected'; ?>>Empresas</option><option value="countries/getAll" <?php if($endpoint==='countries/getAll') echo 'selected'; ?>>Pa&iacute;ses</option><option value="documentSets/getAll" <?php if($endpoint==='documentSets/getAll') echo 'selected'; ?>>S&eacute;ries</option><option value="taxes/getAll" <?php if($endpoint==='taxes/getAll') echo 'selected'; ?>>Impostos</option><option value="paymentMethods/getAll" <?php if($endpoint==='paymentMethods/getAll') echo 'selected'; ?>>Pagamentos</option><option value="maturityDates/getAll" <?php if($endpoint==='maturityDates/getAll') echo 'selected'; ?>>Prazos de pagamento</option><option value="measurementUnits/getAll" <?php if($endpoint==='measurementUnits/getAll') echo 'selected'; ?>>Unidades</option><option value="productCategories/getAll" <?php if($endpoint==='productCategories/getAll') echo 'selected'; ?>>Fam&iacute;lias de artigos</option></select> <button>Consultar IDs Moloni</button></form>
 <?php } ?>
 <?php if($lookup){?><h2>Identificadores para configura&ccedil;&atilde;o</h2><table><tr><th>ID</th><th>Designa&ccedil;&atilde;o</th><th>Tipo</th><th>Valor</th></tr><?php foreach($lookup as $row){?><tr><?php foreach($row as $value){?><td><?php echo moloni_bo_h($value);?></td><?php }?></tr><?php }?></table><?php } ?>
 <h2>Acompanhamento das encomendas</h2>

@@ -6,6 +6,23 @@ class Moloni2RepairException extends Exception {}
 class Moloni2RepairUncertain extends Moloni2RepairException {}
 class Moloni2RepairRejected extends Moloni2RepairException {}
 
+function moloni_2repair_lookup_rows($endpoint, $rows)
+{
+    $fields = array('companies/getAll'=>'company_id', 'documentSets/getAll'=>'document_set_id',
+        'taxes/getAll'=>'tax_id', 'paymentMethods/getAll'=>'payment_method_id',
+        'maturityDates/getAll'=>'maturity_date_id', 'measurementUnits/getAll'=>'unit_id',
+        'productCategories/getAll'=>'category_id', 'countries/getAll'=>'country_id');
+    if (!isset($fields[$endpoint])) throw new Moloni2RepairException('Consulta nao permitida.');
+    $result = array();
+    foreach ($rows as $row) {
+        if (!is_array($row) || !isset($row[$fields[$endpoint]])) continue;
+        $result[] = array('id'=>$row[$fields[$endpoint]],
+            'name'=>isset($row['name']) ? $row['name'] : (isset($row['vat']) ? $row['vat'] : ''),
+            'type'=>isset($row['type']) ? $row['type'] : '', 'value'=>isset($row['value']) ? $row['value'] : '');
+    }
+    return $result;
+}
+
 function moloni_2repair_config()
 {
     $defaults = require __DIR__.'/config.example.php';
