@@ -577,6 +577,7 @@ function show_registo_cliente()
             isset($_POST['registo_captcha_id']) ? $_POST['registo_captcha_id'] : null,
             isset($_POST['registo_captcha_resposta']) ? $_POST['registo_captcha_resposta'] : null
         )) {
+            $GLOBALS['registo_captcha_erro'] = true;
             $error_message = 'C&oacute;digo de seguran&ccedil;a incorreto ou expirado. Introduza o c&oacute;digo da nova imagem e tente novamente.';
             show_clienteForm();
             return;
@@ -3618,15 +3619,15 @@ function showFormRegisto()
 			if(document.getElementById('m_termos1') && document.getElementById('m_termos1').checked == false) {campos_preenchidos = 4;}
 		}
 
-		if(campos_preenchidos==1){Apprise("<?php echo getLinguas('key_camposobr'); ?>",'erro');return false;}
-		else if(campos_preenchidos==2){Apprise("Selecione o campo de prevenção spam para sabermos que não é um robô",'erro');return false;}
-		else if(campos_preenchidos==3){Apprise("Selecione que leu e aceita os Termos e Condições",'erro');return false;}
-		else if(campos_preenchidos==4){Apprise("Selecione que leu e aceita os Termos de Confidencialidade",'erro');return false;}
+		if(campos_preenchidos==1){registoAviso("<?php echo getLinguas('key_camposobr'); ?>");return false;}
+		else if(campos_preenchidos==2){registoAviso("Introduza o código de segurança da imagem.",'registo-captcha-resposta');return false;}
+		else if(campos_preenchidos==3){registoAviso("Selecione que leu e aceita os Termos e Condições",'m_termos');return false;}
+		else if(campos_preenchidos==4){registoAviso("Selecione que leu e aceita os Termos de Confidencialidade",'m_termos1');return false;}
 		else if(document.forms['registoform'].elements[campos_obrigatorios[0]].value!=document.forms['registoform'].elements[campos_obrigatorios[1]].value)
 		{
 			document.forms['registoform'].elements[campos_obrigatorios[0]].background=cor;
 			document.forms['registoform'].elements[campos_obrigatorios[1]].background=cor;
-			Apprise("<?php echo getLinguas('key_password_repetida'); ?>",'erro'); return false;
+			registoAviso("<?php echo getLinguas('key_password_repetida'); ?>",'m_password_repete'); return false;
 		}
 
       /*
@@ -3654,8 +3655,9 @@ function showFormRegisto()
         <a href="<?php echo seo('pages.php?page_id='.$GLOBALS['registo_page_id']); ?>"><?php echo $site_lang == 'pt' ? 'Já tem conta? Entrar' : 'Login'; ?></a>
     </div>
     <?php
-    if ($GLOBALS['error_message']) {
-        echo show_alerta($GLOBALS['error_message'],'erro');
+    $registo_erro = isset($GLOBALS['error_message']) ? strip_tags(html_entity_decode((string)$GLOBALS['error_message'], ENT_QUOTES, 'UTF-8')) : '';
+    if ($registo_erro !== '') {
+        echo '<noscript><p role="alert">'.htmlspecialchars($registo_erro, ENT_QUOTES, 'UTF-8').'</p></noscript>';
     }
     ?>
 
@@ -3828,8 +3830,47 @@ function showFormRegisto()
         </div>
 
     </form>
+    <dialog id="registration-feedback" aria-labelledby="registration-feedback-title" aria-describedby="registration-feedback-message">
+        <button type="button" class="registration-feedback-close" aria-label="Fechar aviso" onclick="document.getElementById('registration-feedback').close()">&times;</button>
+        <div class="registration-feedback-body">
+            <span class="registration-feedback-icon" aria-hidden="true">!</span>
+            <h2 id="registration-feedback-title">Verifique os dados</h2>
+            <p id="registration-feedback-message"></p>
+        </div>
+        <div class="registration-feedback-actions">
+            <button type="button" class="registration-feedback-confirm" onclick="document.getElementById('registration-feedback').close()" autofocus>Rever dados</button>
+        </div>
+    </dialog>
     </section>
     <script type="text/javascript">
+        function registoAviso(mensagem, campoId) {
+            var popup = document.getElementById('registration-feedback');
+            var campo = campoId ? document.getElementById(campoId) : null;
+            if (!campo) {
+                var form = document.forms['registoform'];
+                campo = Array.prototype.find.call(form.querySelectorAll('input:not([type=hidden])'), function(input) {
+                    return input.type !== 'checkbox' && input.value.trim() === '' && input.name !== 'contacto_website';
+                });
+            }
+            document.getElementById('registration-feedback-message').textContent = mensagem;
+            document.getElementById('registration-feedback-title').textContent = campoId === 'registo-captcha-resposta' ? 'Confirme o código de segurança' : 'Verifique os dados';
+            popup._campoRegisto = campo;
+            document.documentElement.classList.add('registration-feedback-open');
+            if (!popup.open) popup.showModal();
+        }
+        document.getElementById('registration-feedback').addEventListener('close', function() {
+            document.documentElement.classList.remove('registration-feedback-open');
+            var campo = this._campoRegisto;
+            if (campo) {
+                campo.scrollIntoView({block:'center', behavior:'smooth'});
+                campo.focus({preventScroll:true});
+            }
+        });
+        <?php if ($registo_erro !== '') { ?>
+        document.addEventListener('DOMContentLoaded', function() {
+            registoAviso(<?php echo json_encode($registo_erro, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, <?php echo !empty($GLOBALS['registo_captcha_erro']) ? "'registo-captcha-resposta'" : 'null'; ?>);
+        });
+        <?php } ?>
         /* jQuery(document).ready(function ($) {
             $("#m_iniactividade").datepicker({format: 'yyyy-mm-dd',language: '<?=$GLOBALS["site_lang"];?>'});
             $("#m_iniactividade").siblings(".dtpicker").click(function () {

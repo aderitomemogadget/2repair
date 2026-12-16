@@ -825,6 +825,22 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 .account-registration button.registration-captcha-refresh:focus-visible{outline:2px solid #0088dd;outline-offset:3px}
 .account-registration .registration-captcha-answer{min-width:0;padding-top:1px}
 .account-registration #registo-captcha-resposta{letter-spacing:4px;text-transform:uppercase}
+html.registration-feedback-open{overflow:hidden}
+#registration-feedback{position:fixed;inset:0;width:calc(100% - 32px);max-width:460px;max-height:calc(100dvh - 40px);margin:auto;padding:0;overflow:auto;border:0;border-radius:16px;background:#fff;color:#273442;font-family:inherit;text-align:left;box-shadow:0 24px 80px #10283840}
+#registration-feedback:not([open]){display:none}
+#registration-feedback::backdrop{background:rgba(22,39,55,.48);backdrop-filter:blur(3px)}
+#registration-feedback .registration-feedback-body{padding:32px 32px 24px}
+#registration-feedback .registration-feedback-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 0 20px;border-radius:50%;background:#edf6fc;color:#0079c4;font-size:26px;font-weight:700;line-height:1}
+#registration-feedback h2{margin:0 0 12px;padding:0;color:#273442;font-size:22px;font-weight:600;line-height:1.35;text-align:left;text-transform:none}
+#registration-feedback p{margin:0;color:#566578;font-size:14px;font-weight:400;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+#registration-feedback .registration-feedback-actions{display:flex;justify-content:flex-end;padding:20px 32px;border-top:1px solid #e4eaf0;background:#f8fafc}
+#registration-feedback button{appearance:none;float:none;font-family:inherit;text-transform:none;text-shadow:none;box-shadow:none;cursor:pointer}
+#registration-feedback button.registration-feedback-close{position:absolute;top:14px;right:14px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0;margin:0;padding:0;border:0;border-radius:50%;background:#f0f4f7;color:#566578;font-size:26px;font-weight:400;line-height:1}
+#registration-feedback button.registration-feedback-close:hover{background:#e4eaf0;color:#273442}
+#registration-feedback button.registration-feedback-confirm{display:block;width:auto;min-width:140px;min-height:44px;margin:0;padding:11px 22px;border:1px solid #0088dd;border-radius:7px;background:#0088dd;color:#fff;font-size:14px;font-weight:600;line-height:1.5}
+#registration-feedback button.registration-feedback-confirm:hover{background:#0069ad;border-color:#0069ad}
+#registration-feedback button:focus-visible{outline:2px solid #0079c4;outline-offset:3px}
+@media(max-width:480px){#registration-feedback .registration-feedback-body{padding:28px 24px 22px}#registration-feedback .registration-feedback-actions{padding:18px 24px}#registration-feedback button.registration-feedback-confirm{width:100%}}
 @media(max-width:600px){.account-registration .registration-captcha-grid{grid-template-columns:minmax(0,1fr);gap:20px}.account-registration .registration-captcha-answer{max-width:260px;padding-top:0}}
 .account-registration .button3{display:block;min-width:210px;max-width:100%;min-height:48px;margin:0;padding:12px 24px;border:1px solid #0088dd;border-radius:7px;background:#0088dd;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;text-align:center;cursor:pointer}
 .account-registration .button3:hover{background:#273442;border-color:#273442;color:#fff}
