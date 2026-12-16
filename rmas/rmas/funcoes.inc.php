@@ -2439,8 +2439,17 @@ function show_page_tools($filter = 0)
 									<td class="preto" align="center" width="100"><b>Tracking</b><br><input type="text" name="f_tracking" value="<?php if(isset($_GET["f_tracking"])) echo rmaWorkEsc($_GET["f_tracking"]) ?>" class="box" style="width:90%"></td>
 									<td class="preto" align="center" width="125"><b>Série/Modelo/Marca</b><br><input type="text" name="f_nrserie" value="<?php if(isset($_GET["f_nrserie"])) echo rmaWorkEsc($_GET["f_nrserie"]) ?>"class="box" style="width:90%"></td>
 									<td class="preto" align="center" width="180"><b>IMEI</b><br><input type="text" name="f_tipoequip" value="<?php if(isset($_GET["f_tipoequip"])) echo rmaWorkEsc($_GET["f_tipoequip"]) ?>"class="box" style="width:90%"></td>
+									<td class="preto" align="center" width="180">
+                                        <label for="work-state-filter"><b>Estado</b></label><br>
+                                        <select name="fila" id="work-state-filter" class="chzn-select" style="width:100%">
+                                            <?php $workFilter = rmaWorkload();
+                                            foreach ($workFilter['labels'] as $workKey => $workLabel) { ?>
+                                                <option value="<?php echo rmaWorkEsc($workKey); ?>"<?php if ($workFilter['active'] === $workKey) echo ' selected'; ?>><?php echo rmaWorkEsc($workKey === 'all' ? 'Todos' : $workLabel); ?></option>
+                                            <?php } ?>
+                                        </select>
+                                    </td>
 									<td class="preto" align="center" width="280">
-										<b>Estado</b><br>
+										<b>Estado detalhado</b><br>
 										<select name="f_estado" style="width:100%" class="chzn-select">
 											<option value="" <?php if(isset($_GET["f_estado"]) && $_GET["f_estado"] == '') echo 'selected=""'?>>TODOS</option>
 											<?php

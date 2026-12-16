@@ -19,30 +19,25 @@ if (!isset($d_rep)) { $d_rep = '';}
 if (!$d_rep) { $d_rep = uniqid("");}
 
 
-$aprovar = filter_var($_GET['aprovar'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if ($aprovar !== false) 
-{
-    $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
-    $sql = "UPDATE rmas set m_estado = 7 where ID=$aprovar";
-    Runquery($db_link,$GLOBALS['DB_name'],$sql);
-
-    $sql = "UPDATE reparacoes set Estado = 7 where ID=$ID_SITE";
-    Runquery($db_link,$GLOBALS['DB_name'],$sql);
-
-    echo '<script>window.location.href="'.$GLOBALS['site_http_url'] . seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1";</script>';
-}
-
-$recusar = filter_var($_GET['recusar'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if ($recusar !== false) 
-{
-    $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
-    $sql = "UPDATE rmas set m_estado = 8 where ID=$recusar";
-    Runquery($db_link,$GLOBALS['DB_name'],$sql);
-
-    $sql = "UPDATE reparacoes set Estado = 8 where ID=$ID_SITE";
-    Runquery($db_link,$GLOBALS['DB_name'],$sql);
-
-    echo '<script>window.location.href="'.$GLOBALS['site_http_url'] . seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1";</script>';
+if (isset($_POST['rma_orcamento_decisao']) || isset($_GET['aprovar']) || isset($_GET['recusar'])) {
+    require_once __DIR__.'/rma_orcamentos.php';
+    try {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !seguranca_validar_token('rma_orcamento', $_POST['rma_orcamento_token'] ?? null)) {
+            throw new RuntimeException('Pedido expirado. Abra as suas reparacoes e confirme novamente a decisao.');
+        }
+        $clienteOrcamento = cliente_logado();
+        if (!$clienteOrcamento) throw new RuntimeException('Inicie sessao para responder ao orcamento.');
+        $orcamentoId = filter_var($_POST['rma_orcamento_id'] ?? null, FILTER_VALIDATE_INT, array('options'=>array('min_range'=>1)));
+        $guardado = rma_orcamento_decidir(new RmaOrcamentoStore, $clienteOrcamento, $orcamentoId,
+            $_POST['rma_orcamento_decisao'], $_POST['rma_orcamento_tipo'] ?? 'rma');
+        $_SESSION['rma_orcamento_aviso'] = $guardado ? 'A sua decisao foi guardada no historico da assistencia.' : 'Esta decisao ja estava registada.';
+    } catch (Throwable $e) {
+        $_SESSION['rma_orcamento_aviso'] = $e instanceof RuntimeException ? $e->getMessage() : 'Nao foi possivel guardar a decisao. Contacte a assistencia.';
+    }
+    $orcamentoVoltar = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1';
+    if (!headers_sent()) header('Location: '.$orcamentoVoltar, true, 303);
+    else echo '<script>window.location.replace('.json_encode($orcamentoVoltar, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).');</script>';
+    exit();
 }
 
 if (isset($_GET['num_reparacoes']) && $_GET['num_reparacoes'] > 0 && $_GET['qtd_reparacoes'] > 0)
@@ -2139,634 +2134,222 @@ function estado_lang($id_estado=0)
 function consultar_reparacoes()
 {
     global $DB_host,$DB_user,$DB_pass,$DB_name,$site_http_url;
-    $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
-    $rs = new DataObj;
-    $rs2 = new DataObj;
-
     $dados = cliente_logado();
-
-    $del = intval($_GET['del']);
-    if ($del != '') 
-    {
-        //$sql = "DELETE FROM reparacoes where ID=$del";
-        //Runquery($db_link,$GLOBALS['DB_name'],$sql);
-        //echo '<script>window.location.href="'.$GLOBALS['site_http_url'] . seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1";</script>';
-
+    if (!$dados) {
+        echo '<p role="alert">Inicie sessão para consultar as suas reparações.</p>';
+        return;
     }
-
-    if($dados)
-    {    
-        $ID_Cliente = $dados['cli_id'];
-        // $sql = "SELECT reparacoes.*, rmas.ID AS rma_id, rmas.m_estado, rmas.ID_SITE as ID_SITE FROM reparacoes LEFT JOIN rmas ON rmas.ID_SITE = reparacoes.ID WHERE reparacoes.ID_Cliente = $ID_Cliente ORDER BY rmas.ID DESC";
-        
-        // $sql = 'SELECT * ,rmas.ID AS rma_id from rmas left join reparacoes on rmas.ID_SITE = reparacoes.ID where rmas.ID_Cliente = '.$ID_Cliente.' ORDER BY rmas.ID DESC;';
-
-        $sql = "
-                SELECT 
-                    rmas.ID AS registo_id,
-                    rmas.ID AS rma_id,
-                    rmas.ID_SITE,
-                    rmas.ID_Cliente,
-                    rmas.m_marca AS Marca,
-                    rmas.m_modelo AS Modelo,
-                    rmas.m_nserie AS NumeroSerie,
-                    NULL AS TipoEquipamento,
-                    rmas.m_referencia AS Referencia,
-                    NULL AS DescricaoAvaria,
-                    NULL AS EstadoGeralEquipamento,
-                    NULL AS Acessorios,
-                    rmas.m_estado,
-                    rmas.DataInsert AS created_at,
-                    'rma' AS tipo_registo
-                FROM rmas
-                WHERE rmas.ID_Cliente = $ID_Cliente
-
-                UNION ALL
-
-                SELECT 
-                    reparacoes.ID AS registo_id,
-                    NULL AS rma_id,
-                    reparacoes.ID AS ID_SITE,
-                    reparacoes.ID_Cliente,
-                    reparacoes.Marca,
-                    reparacoes.Modelo,
-                    reparacoes.NumeroSerie,
-                    reparacoes.TipoEquipamento,
-                    reparacoes.Referencia,
-                    reparacoes.DescricaoAvaria,
-                    reparacoes.EstadoGeralEquipamento,
-                    reparacoes.Acessorios,
-                    reparacoes.Estado,
-                    reparacoes.created_at,
-                    'reparacao' AS tipo_registo
-                FROM reparacoes
-                WHERE reparacoes.ID_Cliente = $ID_Cliente
-
-                ORDER BY created_at DESC;
-
-                ";
-        // echo '<pre>'.$sql.'</pre>';
-        $rs->db_open($db_link,$DB_name,$sql);
-        if (!$rs->EOF())
-        {
-            ?>
-            <style type="text/css">
-                .table {display:table;text-align:center;border-collapse:separate;font-weight:400;border-right:#ccc 1px solid;border-left:#ccc 1px solid;border-bottom:#ccc 1px solid}
-                .table_row {display:table-row}
-                .table_row:hover{background-color:#e8ecf1 !important}
-                .theader {display:table-row}
-                .table_header {display:table-cell;background:#30373e;color:#e5e5e5;padding-top:5px;padding-bottom:5px;font-weight:500;font-size:14px}
-                .table_small {display:table-cell;font-size:14px}
-                .table_row > .table_small > .table_cell:nth-child(odd) {display:none;background:#f0f3f5;color:#e5e5e5;padding-top:10px;padding-bottom:10px}
-                .table_row > .table_small > .table_cell {padding-top:3px;padding-bottom:3px;color: #5b5b5b;border-top: #ebeced 1px solid}
-                .table_row:last-child > .table_small:last-child > .table_cell:last-child {border-bottom-right-radius:5px}
-                .table_row:last-child > .table_small:first-child > .table_cell:last-child {border-bottom-left-radius:5px}
-                .table_row:nth-child(2n+3) {background:#f0f3f5}
-                @media screen and (max-width: 650px)
-                {
-                    .table {display: block;}
-                    .table_row:nth-child(2n+3) {background: none;}
-                    .theader {display: none;}
-                    .table_row > .table_small > .table_cell:nth-child(odd) {display: table-cell;width: 50%;background:#30373e !important;}
-                    .table_cell {display: table-cell;width: 50%;}
-                    .table_row {display: table;width: 100%;border-collapse: separate;margin: 5% auto 0;text-align: center;}
-                    .table_small {display: table-row;}
-                    .table_row > .table_small:first-child > .table_cell:last-child {border-left: none;}
-                    .table_row > .table_small > .table_cell:first-child {border-left: #ccc 1px solid;}
-                    .table_row > .table_small:first-child > .table_cell:first-child {border-top-left-radius: 5px;border-top: #ccc 1px solid;}
-                    .table_row > .table_small:first-child > .table_cell:last-child {border-top-right-radius: 5px;border-top: #ccc 1px solid;}
-                    .table_row > .table_small:last-child > .table_cell:first-child {border-right: none;}
-                    .table_row > .table_small > .table_cell:last-child {border-right: #ccc 1px solid;}
-                    .table_row > .table_small:last-child > .table_cell:first-child {border-bottom-left-radius: 5px;}
-                    .table_row > .table_small:last-child > .table_cell:last-child {border-bottom-right-radius: 5px;}
-                  }
-                  .blink_me {
-                      animation: blinker 1s linear infinite;
-                    }
-
-                    @keyframes blinker {
-                      50% {
-                        opacity: 0;
-                      }
-                    }
-            </style>
-            <h1 class="titulo_d">As Minhas Reparações</h1>
-            <div class="table" id="results">
-                <div class='theader'>
-                    <div class='table_header'>N.º Reparação</div>
-                    <div class='table_header'>Data</div>
-                    <div class='table_header'>Marca</div>
-                    <div class='table_header'>Modelo</div>
-                    <div class='table_header'>Número de Série</div>
-                    <div class='table_header'>Tipo de Equipamento</div>
-                    <div class='table_header'>Referência</div>
-                    <div class='table_header'></div>
-                    <div class='table_header'>Estado</div>
-                    <div class='table_header'>Ações</div>
-                </div><?
-
-            while (!$rs->EOF()) 
-            {
-                $count++;
-
-                // dados reparação
-                // $RMA_ID = $rs->db_data['rma_id'];
-                
-                /*
-                $RMA_ID = $rs->db_data['registo_id'];
-
-                $Marca = $rs->db_data['Marca'];
-                $Modelo = $rs->db_data['Modelo'];
-                $NumeroSerie = $rs->db_data['NumeroSerie'];
-                $TipoEquipamento = $rs->db_data['TipoEquipamento'];
-                $Referencia = $rs->db_data['Referencia'];
-                $DescricaoAvaria = $rs->db_data['DescricaoAvaria'];
-                $EstadoGeralEquipamento = $rs->db_data['EstadoGeralEquipamento'];
-                $Acessorios = $rs->db_data['Acessorios'];
-                $m_estado=$Estado = $rs->db_data['m_estado'];
-                $created_at = $rs->db_data['created_at'];
-                $ID_SITE = $rs->db_data['ID_SITE'];
-                
-
-
-                //dados rmas
-                if(!$Marca) $Marca = $rs->db_data['m_marca'];
-                if(!$Modelo) $Modelo = $rs->db_data['m_modelo'];
-                if(!$created_at) $created_at = $rs->db_data['DataInsert'];
-                if(!$NumeroSerie) $NumeroSerie = $rs->db_data['m_nserie'];
-                if(!$Referencia) $Referencia = $rs->db_data['m_referencia'];
-
-                */
-
-
-                $tipo_registo = $rs->db_data['tipo_registo'];
-
-                if ($tipo_registo == 'rma') {
-                    $RMA_ID = $rs->db_data['rma_id'];
-                    $Marca = $rs->db_data['Marca']; // já é alias de m_marca
-                    $Modelo = $rs->db_data['Modelo']; // já é alias de m_modelo
-                    $NumeroSerie = $rs->db_data['NumeroSerie']; // alias de m_nserie
-                    $TipoEquipamento = ''; // Não disponível nas RMA
-                    $Referencia = $rs->db_data['Referencia']; // alias de m_referencia
-                    $DescricaoAvaria = '';
-                    $EstadoGeralEquipamento = '';
-                    $Acessorios = '';
-                    $m_estado = $rs->db_data['m_estado'];
-                    $Estado = $m_estado; // usado depois na função
-                    $created_at = $rs->db_data['created_at'];
-                    $ID_SITE = $rs->db_data['ID_SITE'];
-                } 
-                else { // reparacao
-                    $RMA_ID = $rs->db_data['registo_id'];
-                    $Marca = $rs->db_data['Marca'];
-                    $Modelo = $rs->db_data['Modelo'];
-                    $NumeroSerie = $rs->db_data['NumeroSerie'];
-                    $TipoEquipamento = $rs->db_data['TipoEquipamento'];
-                    $Referencia = $rs->db_data['Referencia'];
-                    $DescricaoAvaria = $rs->db_data['DescricaoAvaria'];
-                    $EstadoGeralEquipamento = $rs->db_data['EstadoGeralEquipamento'];
-                    $Acessorios = $rs->db_data['Acessorios'];
-                    $m_estado = $rs->db_data['Estado']; // usa 'Estado' na tabela reparacoes
-                    $Estado = $m_estado;
-                    $created_at = $rs->db_data['created_at'];
-                    $ID_SITE = $rs->db_data['ID_SITE'];
-                }
-
-                $created_at = date("d-m-Y", strtotime($created_at));
-                
-
-                $url_on = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1&ID='.$RMA_ID;
-                $url_aprovar = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1&aprovar='.$RMA_ID.'&ID_SITE='.$ID_SITE;
-                $url_recusar = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1&recusar='.$RMA_ID.'&ID_SITE='.$ID_SITE;
-                //$url_del = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1&del='.$RMA_ID;
-
-                /*
-                switch ($Estado)
-                {
-                    case 1:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: yellow; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_em_reparacao',$GLOBALS['site_lang']);
-                        break;
-                    case 2:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: gray; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_aguarda_peca',$GLOBALS['site_lang']);
-                        break;
-                    case 3: // aguarda aprovação ao orçamento 
-                        $Estado = '<div class="blink_me" style="height: 7px; width: 7px; background-color: red; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        //$Estado_txt = getLinguas('key_orcamento',$GLOBALS['site_lang']);
-                        $Estado_txt = 'Aguarda aprovação ao orçamento';
-                        break;
-                    case 4:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: orange; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_reparado',$GLOBALS['site_lang']);
-                        break;
-                    case 5:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: green; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_entregue',$GLOBALS['site_lang']);
-                        break;
-                    case 6:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: red; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_sem_reparacao',$GLOBALS['site_lang']);
-                        break;
-                    default:
-                        $Estado = '<div style="height: 7px; width: 7px; background-color: yellow; border-radius: 50%; display: inline-block;margin:7px auto 0"></div>';
-                        $Estado_txt = getLinguas('key_pendente',$GLOBALS['site_lang']);
-                        break;
-                }
-
-                $Estado_txt = $GLOBALS['estados_rmas_cab'][$m_estado];
-                */
-
-                $Estado_txt = estado_lang($m_estado);
-
-                
-
-
-                if($count % 2 != 0) {$cor="#DEF2FA";}
-                else                {$cor="#F6F6F6";}
-
-                ?>
-                <div class='table_row' style="background-color: <?= $cor?> ;">
-                    <div class='table_small'>
-                        <div class='table_cell'>N.º Reparação</div>
-                        <div class='table_cell'>2R0<?=$RMA_ID;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Data</div>
-                        <div class='table_cell'><?=$created_at;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Marca</div>
-                        <div class='table_cell'><?=$Marca;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Modelo</div>
-                        <div class='table_cell'><?=$Modelo;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Número de Série</div>
-                        <div class='table_cell'><?=$NumeroSerie;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Tipo de Equipamento</div>
-                        <div class='table_cell'><?=$TipoEquipamento;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Referência</div>
-                        <div class='table_cell'><?=$Referencia;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Estado</div>
-                        <div class='table_cell'><?=$Estado;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Estado</div>
-                        <div class='table_cell'><?=$Estado_txt;?></div>
-                    </div>
-                    <div class='table_small'>
-                        <div class='table_cell'>Ações</div>
-                        <div class='table_cell'>
-                            <a class="acao" href="<?php echo $url_on ?>" title="<?= getLinguas('key_ver') ?>" style="margin: 0 3px"><i class="far fa-file-alt"></i></a>
-                            <? if($m_estado==3){
-                                ?><a class="acao" onclick="Apprise3('Tem a certeza que deseja aprovar este orçamento?','<?php echo $url_aprovar ?>')" title="Aprovar" style="margin: 0 3px;"><i class="fa fa-check"></i></a><? 
-                                ?><a class="acao" onclick="Apprise3('Tem a certeza que deseja recusar este orçamento?','<?php echo $url_recusar ?>')" title="Recusar" style="margin: 0 3px;"><i class="fa fa-times" style="color: red"></i></a><? 
-                            }?>
-                        </div>
-                    </div><? /*
-                    <div class='table_small'>
-                        <div class='table_cell'>Ações</div>
-                        <div class='table_cell'>
-                            <a class="acao" href="<?php echo $url_on ?>" title="<?= getLinguas('key_ver') ?>" style="margin: 0 3px;"><i class="far fa-file-alt"></i></a>
-                            <? /*<a class="acao" onclick="Apprise3('<?= getLinguas('key_confirm_remover1') ?>','<?php echo $url_del ?>');" title="<?= getLinguas('key_apagar') ?>" style="margin: 0 3px;"><i class="fas fa-trash"></i></a> ?>
-                        </div>
-                    </div>*/?>
-                </div>
-                <?php
-                $ID = intval($_GET['ID']);
-                if(($ID == $RMA_ID) && $ID!='')
-                {
-                    echo '<div style="margin:0 auto;margin-bottom:30px;box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;display: table-caption;width: 80%;">';
-                    mostra_rma($RMA_ID);
-                    echo '</div>';
-                }
-
-
-                $rs->db_next();
-            }
-
-            ?>
-        </div>
-        <?php
+    $base = seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?show_reparacoes=1';
+    $esc = static function($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+    if (isset($_GET['ID'])) {
+        $id = filter_var($_GET['ID'], FILTER_VALIDATE_INT, array('options'=>array('min_range'=>1)));
+        $tipo = $_GET['tipo'] ?? 'rma';
+        if (!$id || !in_array($tipo,array('rma','reparacao'),true)) {
+            echo '<p role="alert">Reparação não encontrada.</p>';
+            return;
         }
-        else
-        {
-            ?>
-            <h2 class="customer-page-title">As minhas reparações</h2>
-            <div class="customer-empty">
-                <h3>Ainda não tem reparações</h3>
-                <p>Os seus pedidos e o acompanhamento das reparações aparecerão aqui.</p>
-                <a class="customer-primary" href="<?php echo htmlspecialchars(seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?nova_reparacao=1', ENT_QUOTES, 'UTF-8'); ?>">Pedir uma reparação</a>
-            </div>
-            <?php
-        }
-        $rs->db_close();
+        echo '<a href="'.$esc($base).'">&larr; Voltar às minhas reparações</a>';
+        echo '<div class="customer-repair-detail" style="margin-top:24px;overflow-x:auto">';
+        mostra_rma($id,1,$tipo);
+        echo '</div>';
+        return;
     }
-    else
-    {
-        $url =  $GLOBALS['http']."{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
-        $escaped_url = htmlspecialchars( $url, ENT_QUOTES, 'UTF-8' );
-        $_SESSION['url_anterior'] = $escaped_url;
-        echo '<script>window.location.href="'.$GLOBALS['site_http_url'] . seo('pages.php?page_id=' . $GLOBALS['registo_page_id']).'";</script>';
-    }
-}
-
-function mostra_rma($id, $_folhas=1)
-{
-    global $DB_host, $DB_user, $DB_pass, $DB_name;
-    $db_link = db_opendb_conection($DB_host, $DB_user, $DB_pass);
+    $db = db_opendb_conection($DB_host,$DB_user,$DB_pass);
+    $clienteId = (int)$dados['cli_id'];
     $rs = new DataObj;
-    $rs2 = new DataObj;
-    $rs->db_open($db_link, $DB_name, 'SELECT * FROM rmas WHERE ID="'.$id.'"');
-    if($rs)
-    {
-
-
-        $IDb = $rs->db_data['ID'];
-        $ID_Cliente = $rs->db_data['ID_Cliente'];
-        $ID_Cliente = $rs->db_data['ID_Cliente'];
-        $Cliente_Nome = $rs->db_data['cliente_nome'].' '.$rs->db_data['cliente_sobrenome'].' '.$rs->db_data['cliente_apelido'];
-        $Cliente_Morada = $rs->db_data['cliente_morada'];
-        $Cliente_CP = $rs->db_data['cliente_cp'];
-        $Cliente_Email = $rs->db_data['cliente_username'];
-        $Cliente_Telefone = $rs->db_data['cliente_telefone1'].($rs->db_data['cliente_telefone2'] != '' ? ' / '.$rs->db_data['cliente_telefone2'] : '');
-        $Cliente_Empresa = $rs->db_data['cliente_empresa'];
-        /*
-        ###INSERÇÃO DE NOVO CAMPO M_ACEITE PARA VERIFICAR SE O ORÇAMENTO FOI ACEITE
-         */
-        $m_aceite = $rs->db_data['m_aceite'];
-
-        $dataURI = $rs->db_data['signed'];
-        $signed_date = $rs->db_data['signed_date'];
-        
-        $ID_Tecnico = $rs->db_data['ID_Tecnico'];
-        $sql_cliente = 'SELECT * FROM logins WHERE ID='.$ID_Tecnico;
-        $rs2->db_open($db_link, $DB_name, $sql_cliente);
-        if(!$rs2->EOF())
-        {
-            $Tecnico_Nome = $rs2->db_data['Nome'];
-        }
-        $rs2->db_close();
-        $m_imei = $rs->db_data['m_imei'];
-        $marca = $rs->db_data['m_marca'];
-        $modelo = $rs->db_data['m_modelo'];
-        $ModeloExtra = $rs->db_data['ModeloExtra'];
-        $tipoequip = $rs->db_data['TipoEquip'];
-        $nserie = $rs->db_data['m_nserie'];
-        $avaria = stripslashes($rs->db_data['m_avaria']);
-        $m_estado_equipamento = $rs->db_data['m_estado_equipamento'];
-        $m_estado_equipamento_text = $rs->db_data['m_estado_equipamento_text'];
-        $estadoequip = '';
-        if(!$m_estado_equipamento || $m_estado_equipamento==0) $estadoequip = 'Riscos ligeiros'; 
-        if($m_estado_equipamento == 1) $estadoequip = 'Alguns riscos e mossas'; 
-        if($m_estado_equipamento == 2) $estadoequip = 'Muitos riscos e mossas'; 
-        if($m_estado_equipamento == 3) $estadoequip = 'Muito danificado'; 
-        if($m_estado_equipamento == 4) $estadoequip = 'Sem marca visíveis'; 
-        $estadoequip .= '<br>'.$m_estado_equipamento_text;
-
-        if(!$modelo && $ModeloExtra)$modelo=$ModeloExtra;
-
-        $m_tecnico_arr[0] = 'Actualização de software';
-        $m_tecnico_arr[1] = 'Desbloqueio';
-        $m_tecnico_arr[2] = 'Remoção de conta iCloud';
-        $m_tecnico_arr[3] = 'Remoção de conta Google';
-        $m_tecnico_arr[4] = 'Reparação de circuito de memória';
-        $m_tecnico_arr[5] = 'Substituição do módulo frontal (Touch+LCD)';
-        $m_tecnico_arr[6] = 'Substituição do Touch';
-        $m_tecnico_arr[7] = 'Substituição do LCD';
-        $m_tecnico_arr[8] = 'Reparação do circuito de áudio';
-        $m_tecnico_arr[9] = 'Reparação do circuito de alimentação';
-        $m_tecnico_arr[10] = 'Reparação do circuito de rádio frequência';
-        $m_tecnico_arr[11] = 'Reparação do circuito de WIFI/bluetooth';
-        $m_tecnico_arr[12] = 'Substituição de bateria';
-        $m_tecnico_arr[13] = 'Substituição da Board';
-        $m_tecnico_arr[14] = 'Substituição do equipamento';
-         
-        $m_tecnico = $rs->db_data['m_tecnico'];
-        $acessorios = $rs->db_data['m_acessorios'];
-        $observacoestec = $rs->db_data['ObservacoesTecnico'];
-        // $relintervencao = $m_tecnico_arr[$m_tecnico]."".($rs->db_data['m_observacoestec_relatorio'] !='' ? ', '.$rs->db_data['m_observacoestec_relatorio'] : '');
-        $relintervencao = $rs->db_data['m_observacoestec_relatorio'];
-        $total = ($rs->db_data['total'] > 0 ? $rs->db_data['total'] : $rs->db_data['m_valor']);
-        
-        $software_dr=$rs->db_data['software_dr'];
-        $software_rc=$rs->db_data['software_rc'];
-        $software_na=$rs->db_data['software_na'];
-        $software_cg=$rs->db_data['software_cg'];
-        $software_ci=$rs->db_data['software_ci'];
-        $software_bl=$rs->db_data['software_bl'];
-        $hardware_tp=$rs->db_data['hardware_tp'];
-        $hardware_tnf=$rs->db_data['hardware_tnf'];
-        $hardware_lp=$rs->db_data['hardware_lp'];
-        $hardware_lpb=$rs->db_data['hardware_lpb'];
-        $hardware_nc=$rs->db_data['hardware_nc'];
-        $hardware_ssa=$rs->db_data['hardware_ssa'];
-        $hardware_sa=$rs->db_data['hardware_sa'];
-        $hardware_sam=$rs->db_data['hardware_sam'];
-        $hardware_sal=$rs->db_data['hardware_sal'];
-        $hardware_saa=$rs->db_data['hardware_saa'];
-        $hardware_nl=$rs->db_data['hardware_nl'];
-        $hardware_ncrg=$rs->db_data['hardware_ncrg'];
-        $hardware_ncrw=$rs->db_data['hardware_ncrw'];
-        $hardware_svl=$rs->db_data['hardware_svl'];
-        $hardware_cfnf=$rs->db_data['hardware_cfnf'];
-        $hardware_cpnf=$rs->db_data['hardware_cpnf'];
-        $hardware_bhn=$rs->db_data['hardware_bhn'];
-        $hardware_bvn=$rs->db_data['hardware_bvn'];
-        $hardware_bsn=$rs->db_data['hardware_bsn'];
-        $hardware_bof=$rs->db_data['hardware_bof'];
-        $hardware_caj=$rs->db_data['hardware_caj'];
-        $hardware_lsim=$rs->db_data['hardware_lsim'];
-        $hardware_lmsd=$rs->db_data['hardware_lmsd'];
-        $hardware_lc=$rs->db_data['hardware_lc'];
-        $hardware_sp=$rs->db_data['hardware_sp'];
-
-        if($software_dr) $software_arr[] = 'Desbloqueio à REDE';
-        if($software_rc) $software_arr[] = 'Remover Código de Segurança';
-        if($software_na) $software_arr[] = 'Não arranca';
-        if($software_cg) $software_arr[] = 'Remover Conta Google';
-        if($software_ci) $software_arr[] = 'Remover Conta iCloud';
-        if($software_bl) $software_arr[] = 'Bloqueia / está lento';
-        
-        
-        if($hardware_tp) $hardware_arr[] = 'Touch partido';
-        if($hardware_tnf) $hardware_arr[] = 'Touch não funciona';
-        if($hardware_lp) $hardware_arr[] = 'LCD partido';
-        if($hardware_lpb) $hardware_arr[] = 'LCD em branco/preto';
-        if($hardware_nc) $hardware_arr[] = 'Não carrega';
-        if($hardware_ssa) $hardware_arr[] = 'Sem sinal áudio no auscultador';
-        if($hardware_sa) $hardware_arr[] = 'Sinal áudio no auscultador baixo ou com Ruído';
-        if($hardware_sam) $hardware_arr[] = 'Sem sinal áudio no microfone';
-        if($hardware_sal) $hardware_arr[] = 'Sem sinal áudio no altifalante';
-        if($hardware_saa) $hardware_arr[] = 'Sinal áudio no altifalante baixo ou com Ruído';
-        if($hardware_nl) $hardware_arr[] = 'Não Liga';
-        if($hardware_ncrg) $hardware_arr[] = 'Não capta REDE GSM';
-        if($hardware_ncrw) $hardware_arr[] = 'Não capta REDE WIFI/bluetooth';
-        if($hardware_svl) $hardware_arr[] = 'Lente LCD partido(LCD OK) 7 dias';
-        if($hardware_cfnf) $hardware_arr[] = 'Camera frontal não funciona';
-        if($hardware_cpnf) $hardware_arr[] = 'Camera principal não funciona';
-        if($hardware_bhn) $hardware_arr[] = 'Botão Home não funciona';
-        if($hardware_bvn) $hardware_arr[] = 'Botão de Volume não funciona';
-        if($hardware_bsn) $hardware_arr[] = 'Botão de Silêncio não funciona';
-        if($hardware_bof) $hardware_arr[] = 'Botão ON/OFF não funciona';
-        if($hardware_caj) $hardware_arr[] = 'Conector audioJack não funciona';
-        if($hardware_lsim) $hardware_arr[] = 'Leitor SIM';
-        if($hardware_lmsd) $hardware_arr[] = 'Leitor MicroSD';
-        if($hardware_lc) $hardware_arr[] = 'Lente da camera partida';
-        if($hardware_sp) $hardware_arr[] = 'Sensor de proximidade';
-        
-        
-        
-        
-        $observacoes = '';
-        if($observacoestec != '')
-        {
-            $observacoes = '
-            <table style="width:100%;">
-                <tr><td height="0.5cm"><b>Observações do Técnico</b></td></tr>
-                <tr><td style="border: 0.1px solid #000;padding:2mm;">'.$observacoestec.'</td></tr>
-            </table>';
-        }
-        
-        $DataInsert = $rs->db_data['DataInsert'];
-        $Estado = $rs->db_data['m_estado'];
-        $EstadoTexto = '';
-        /* if(isset($GLOBALS['estados_rmas']))
-        {                           
-            foreach($GLOBALS['estados_rmas'] as $estado_rma => $rma)
-            {
-                foreach($GLOBALS['estados_rmas'][$estado_rma] as $key => $val)
-                {
-                    if($Estado == $val['id']) $EstadoTexto = $val['estado'];
-                }
-            }                   
-        }
-         */
-
-
-        $rs->db_close();
-
-        $rs2->db_open($db_link, $DB_name, 'SELECT * FROM rmas_linhas WHERE ID_ORG="'.$IDb.'" ORDER BY ID ASC');
-        $lin = '';
-        // $total = 0;
-        while(!$rs2->EOF())
-        {
-            $lin .= ' 
-            <tr style="font-size:9pt">
-                <td height="7mm" style="border-bottom: 0.1px solid #000;" align="center">'.$rs2->db_data['Quantidade'].'</td>
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;" align="center">'.$rs2->db_data['Ref'].'</td>
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;padding-left:3mm;">'.$rs2->db_data['Cabecalho'].'</td>
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;" align="center">€'.number_format($rs2->db_data['Preco'], 2).'</td>
-            </tr>';
-            // $total += ($rs2->db_data['Quantidade'] * $rs2->db_data['Preco']);
-            $rs2->db_next();
-        }
-        $rs2->db_close();
-
-        $html .= '
-        <p style="text-align:center; font-size:14pt; font-weight:bold;margin: 0;">Relatório Intervenção</p>
-        <table style="width:100%; border-bottom:1px solid #000;">
-            <tr >
-                <td height="1cm"><b>Data Recebido:</b></td>
-                <td>'.$DataInsert.'</td>
-                <td align="right" width="10cm"><b style="font-size:18pt">Tracking: #'."2R".str_pad((int)$IDb, 6, "0", STR_PAD_LEFT).'</b></td>
-            </tr>
-            <tr>
-                <td height="1cm"><b>Cliente:</b></td>
-                <td>'.$Cliente_Nome.'</td>
-                <td align="center">&nbsp;</td>
-            </tr>
-            <tr>
-                <td height="1cm"><b>Contacto:</b></td>
-                <td>'.$Cliente_Telefone.'</p></td>
-                <td>&nbsp;</td>
-            </tr>
-        </table>
-        <table style="width:100%;">
-            <tr>
-                <td height="1cm" valing="middle"><b style="font-size:15pt;">Dados do Equipamento:</b></td>
-            </tr>
-        </table>
-        <table style="width:100%; border-bottom:1px solid #000;">
-            <tr>
-                <td width="1cm" height="1cm"><b>Imei:</b></td>
-                <td width="2cm">'.$m_imei.'</td>
-                <td width="1cm">&nbsp;</td>
-                <td width="2cm">&nbsp;</td>
-            </tr>
-            <tr>
-                <td width="1cm" height="1cm"><b>Marca:</b></td>
-                <td width="2cm">'.$marca.'</td>
-                <td width="1cm"><b>Modelo:</b></td>
-                <td width="2cm">'.$modelo.'</td>
-                <td width="2cm" align="right"><b>Nr. Série:</b></td>
-                <td width="4cm">'.$nserie.'</td>
-            </tr>
-        </table>
-            '.(count($software_arr) > 0  ? ' 
-        <table style="width:100%;">
-            <tr>
-                <td height="0.5cm" valing="middle"><b style="font-size:12pt;">Software</b></td>
-            </tr>
-        </table>
-        <table  style="width:100%; border-bottom:1px solid #000;">
-        <tr>
-        <td style="font-size:10pt">                                             
-            '.implode(', ', $software_arr).'        
-        </td>       
-        </tr>
-        </table>' : '').'
-        
-        '.(count($hardware_arr) > 0 ? ' 
-        <table style="width:100%;">
-            <tr>
-                <td height="0.5cm" valing="middle"><b style="font-size:12pt;">Hardware</b></td>
-            </tr>
-        </table>
-        <table  style="width:100%; border-bottom:1px solid #000;">
-        <tr>
-        <td style="font-size:10pt">                                             
-            '.implode(', ', $hardware_arr).'
-        
-        </td>       
-        </tr>
-        </table>' : '').'
-        <table style="width:100%;">
-            <tr><td height="1cm"><b>Avaria Reportada:</b></td></tr>
-            <tr><td style="padding:10px">'.nl2br($avaria).'</td></tr>
-        </table>
-        <table style="width:100%;">
-            <tr><td height="0.5cm"><b>Estado do Equipamento:</b></td></tr>
-            <tr><td style="padding:10px">'.nl2br($estadoequip).'</td></tr>
-        </table>
-        <table style="width:100%;">
-            <tr><td height="0.5cm"><b>Relatório de Intervenção</b></td></tr>
-            <tr><td style="padding:10px">'.nl2br($relintervencao).'</td></tr>
-        </table>
-        '.nl2br($observacoes).'
-        <table style="width:100%;">
-            <tr><td height="0.2cm">&nbsp;</td></tr>
-            <tr><td height="0.5cm"><b>Orçamento:</b></td></tr>
-        </table>
-        '.($lin!='' ? '
-        <table style="width:100%;" >
-            <tr>
-                <td style="border-bottom: 0.1px solid #000;" align="center" width="1.5cm" height="0.5cm"><b>Qtd.</b></td>
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;" align="center" width="3.5cm"><b>Referência</b></td>
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;" align="center" width="18cm"><b>Descrição</b></td>                
-                <td style="border-left: 0.1px solid #000;border-bottom: 0.1px solid #000;" align="center" width="3.5cm"><b>Preço S/IVA</b></td>
-            </tr>
-            '.$lin.'
-        </table>' : '');
+    $sql = "SELECT r.ID AS registo_id, r.m_marca AS Marca, r.m_modelo AS Modelo,
+        r.m_nserie AS NumeroSerie, '' AS TipoEquipamento, r.m_referencia AS Referencia,
+        r.m_estado AS estado, r.DataInsert AS created_at, 'rma' AS tipo_registo
+        FROM rmas r WHERE r.ID_Cliente=$clienteId
+        UNION ALL
+        SELECT p.ID AS registo_id, p.Marca, p.Modelo, p.NumeroSerie, p.TipoEquipamento,
+        p.Referencia, p.Estado AS estado, p.created_at, 'reparacao' AS tipo_registo
+        FROM reparacoes p WHERE p.ID_Cliente=$clienteId
+        AND NOT EXISTS (SELECT 1 FROM rmas linked WHERE linked.ID_SITE=p.ID AND linked.ID_Cliente=$clienteId)
+        ORDER BY created_at DESC";
+    if (!$rs->db_open($db,$DB_name,$sql)) {
+        echo '<p role="alert">Não foi possível consultar as reparações. Tente novamente.</p>';
+        return;
     }
-    echo $html;
+    ?>
+    <div class="customer-repairs-heading">
+        <h2 class="customer-page-title">As minhas reparações</h2>
+        <p class="customer-page-intro">Acompanhe a assistência dos seus equipamentos e responda aos orçamentos.</p>
+    </div>
+    <?php if (!empty($_SESSION['rma_orcamento_aviso'])) { ?>
+        <p class="customer-repair-notice" role="status"><?php echo $esc($_SESSION['rma_orcamento_aviso']); ?></p>
+    <?php unset($_SESSION['rma_orcamento_aviso']); }
+    if ($rs->EOF()) {
+        echo '<div class="customer-empty"><h3>Ainda não tem reparações</h3><p>Os seus pedidos e o acompanhamento das reparações aparecerão aqui.</p><a class="customer-primary" href="'.$esc(seo('pages.php?page_id='.$GLOBALS['registo_page_id']).'?nova_reparacao=1').'">Pedir uma reparação</a></div>';
+        $rs->db_close();
+        return;
+    }
+    $labels = array(0=>'Entrada',1=>'Em reparação',2=>'Aguarda peça',3=>'Aguarda resposta ao orçamento',
+        4=>'Disponível para levantamento',5=>'Entregue / enviado ao cliente',6=>'Para entrega',7=>'Orçamento aceite',8=>'Orçamento recusado');
+    ?>
+    <div class="customer-repair-list">
+    <?php while (!$rs->EOF()) {
+        $r = $rs->db_data;
+        $id = (int)$r['registo_id'];
+        $tipo = $r['tipo_registo'] === 'rma' ? 'rma' : 'reparacao';
+        $tracking = '2R'.str_pad((string)$id,6,'0',STR_PAD_LEFT);
+        $estado = is_numeric($r['estado']) ? (int)$r['estado'] : -1;
+        $label = $labels[$estado] ?? 'Estado por confirmar';
+        $tom = $estado === 3 ? 'waiting' : (in_array($estado,array(4,5,6,7),true) ? 'success' : ($estado === 8 ? 'declined' : 'progress'));
+        $timestamp = strtotime($r['created_at'] ?? '');
+        $data = $timestamp ? date('d/m/Y',$timestamp) : '—';
+        $equipamento = trim(($r['Marca'] ?? '').' '.($r['Modelo'] ?? '')) ?: 'Equipamento em assistência';
+        $url = $base.'&ID='.$id.'&tipo='.$tipo;
+        ?>
+        <article class="customer-repair-card">
+            <header class="customer-repair-card-heading">
+                <div><a class="customer-repair-number" href="<?php echo $esc($url); ?>"><?php echo $esc($tracking); ?></a><span class="customer-repair-date">Entrada em <?php echo $esc($data); ?></span></div>
+                <span class="customer-repair-state customer-repair-state-<?php echo $tom; ?>"><?php echo $esc($label); ?></span>
+            </header>
+            <div class="customer-repair-card-body">
+                <h3><?php echo $esc($equipamento); ?></h3>
+                <dl class="customer-repair-meta">
+                    <div><dt>N.º de série</dt><dd><?php echo $esc($r['NumeroSerie'] ?: '—'); ?></dd></div>
+                    <div><dt>Referência</dt><dd><?php echo $esc($r['Referencia'] ?: '—'); ?></dd></div>
+                    <?php if (!empty($r['TipoEquipamento'])) { ?><div><dt>Tipo de equipamento</dt><dd><?php echo $esc($r['TipoEquipamento']); ?></dd></div><?php } ?>
+                </dl>
+            </div>
+            <footer class="customer-repair-card-footer">
+                <?php if ($estado === 3) { ?><p>Orçamento disponível para decisão.</p><?php } ?>
+                <div class="customer-repair-actions">
+                    <a class="customer-repair-button customer-repair-view" href="<?php echo $esc($url); ?>">Ver reparação</a>
+                    <?php if ($estado === 3) { ?>
+                    <button class="customer-repair-button customer-repair-accept" type="button" onclick="rmaOrcamentoConfirmar(<?php echo $id; ?>,'<?php echo $tipo; ?>','aceitar')">Aceitar orçamento</button>
+                    <button class="customer-repair-button customer-repair-decline" type="button" onclick="rmaOrcamentoConfirmar(<?php echo $id; ?>,'<?php echo $tipo; ?>','recusar')">Recusar orçamento</button>
+                    <?php } ?>
+                </div>
+            </footer>
+        </article>
+        <?php $rs->db_next(); } $rs->db_close(); ?>
+    </div>
+    <dialog class="customer-quote-dialog" id="customer-quote-dialog" aria-labelledby="customer-quote-title" aria-describedby="customer-quote-message">
+        <form id="customer-quote-form" method="post" action="<?php echo $esc($base); ?>">
+            <input type="hidden" name="rma_orcamento_token" value="<?php echo $esc(seguranca_token('rma_orcamento')); ?>">
+            <input type="hidden" name="rma_orcamento_id"><input type="hidden" name="rma_orcamento_tipo"><input type="hidden" name="rma_orcamento_decisao">
+            <div class="customer-quote-body"><span class="customer-quote-eyebrow">A sua decisão</span><h2 id="customer-quote-title"></h2><p id="customer-quote-message"></p></div>
+            <div class="customer-quote-actions"><button class="customer-repair-button customer-repair-view" type="button" onclick="document.getElementById('customer-quote-dialog').close()">Voltar</button><button class="customer-repair-button customer-repair-accept" id="customer-quote-confirm" type="submit">Confirmar</button></div>
+        </form>
+    </dialog>
+    <script>
+    function rmaOrcamentoConfirmar(id, tipo, decisao) {
+        var popup = document.getElementById('customer-quote-dialog');
+        var form = document.getElementById('customer-quote-form');
+        form.elements.rma_orcamento_id.value = id;
+        form.elements.rma_orcamento_tipo.value = tipo;
+        form.elements.rma_orcamento_decisao.value = decisao;
+        var aceitar = decisao === 'aceitar';
+        document.getElementById('customer-quote-title').textContent = aceitar ? 'Aceitar orçamento?' : 'Recusar orçamento?';
+        document.getElementById('customer-quote-message').textContent = 'Confirme a sua decisão para a reparação 2R' + String(id).padStart(6,'0') + '. A resposta ficará registada no histórico da assistência.';
+        var botao = document.getElementById('customer-quote-confirm');
+        botao.textContent = aceitar ? 'Confirmar aceitação' : 'Confirmar recusa';
+        botao.className = 'customer-repair-button ' + (aceitar ? 'customer-repair-accept' : 'customer-repair-decline');
+        botao.disabled = false;
+        if (!popup.open) popup.showModal();
+    }
+    document.getElementById('customer-quote-form').addEventListener('submit', function() {
+        document.getElementById('customer-quote-confirm').disabled = true;
+    });
+    </script>
+    <?php
+}
+function mostra_rma($id, $_folhas=1, $tipo='rma')
+{
+    global $DB_host,$DB_user,$DB_pass,$DB_name;
+    $cliente = cliente_logado();
+    if (!$cliente || !is_int($id) || $id <= 0 || !in_array($tipo,array('rma','reparacao'),true)) {
+        echo '<p role="alert">Reparação não encontrada.</p>';
+        return;
+    }
+    $clienteId = (int)$cliente['cli_id'];
+    $db = db_opendb_conection($DB_host,$DB_user,$DB_pass);
+    $rs = new DataObj;
+    $campoId = $tipo === 'reparacao' ? 'r.ID_SITE' : 'r.ID';
+    $consulta = 'SELECT r.* FROM rmas r WHERE '.$campoId.'='.$id.' AND (r.ID_Cliente='.$clienteId.
+        ' OR ((r.ID_Cliente=0 OR r.ID_Cliente IS NULL) AND EXISTS (SELECT 1 FROM reparacoes p WHERE p.ID=r.ID_SITE AND p.ID_Cliente='.$clienteId.')))';
+    if (!$rs->db_open($db,$DB_name,$consulta) || $rs->db_rows !== 1) {
+        $rs->db_close();
+        echo '<p role="alert">Reparação não encontrada ou indisponível para esta conta.</p>';
+        return;
+    }
+    $r = $rs->db_data;
+    $rs->db_close();
+    $esc = static function($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+    $tracking = '2R'.str_pad((string)(int)$r['ID'],6,'0',STR_PAD_LEFT);
+    $estados = array(0=>'Entrada',1=>'Em reparação',2=>'Aguarda peça',3=>'Aguarda resposta ao orçamento',4=>'Disponível para levantamento',
+        5=>'Entregue / enviado ao cliente',6=>'Para entrega',7=>'Orçamento aceite',8=>'Orçamento recusado');
+    $estado = is_numeric($r['m_estado'] ?? null) ? (int)$r['m_estado'] : -1;
+    $tom = $estado === 3 ? 'waiting' : (in_array($estado,array(4,5,6,7),true) ? 'success' : ($estado === 8 ? 'declined' : 'progress'));
+    $timestamp = strtotime($r['DataInsert'] ?? '');
+    $data = $timestamp ? date('d/m/Y',$timestamp) : '—';
+    $nome = trim(($r['cliente_nome'] ?? '').' '.($r['cliente_sobrenome'] ?? '').' '.($r['cliente_apelido'] ?? ''));
+    $telefones = array_filter(array($r['cliente_telefone1'] ?? '',$r['cliente_telefone2'] ?? ''),static fn($value)=>trim((string)$value)!=='');
+    $equipamento = array('Marca'=>$r['m_marca'] ?? '', 'Modelo'=>($r['m_modelo'] ?? '') ?: ($r['ModeloExtra'] ?? ''),
+        'N.º de série'=>$r['m_nserie'] ?? '','IMEI'=>$r['m_imei'] ?? '','Referência'=>$r['m_referencia'] ?? '');
+    $software = array('software_dr'=>'Desbloqueio à rede','software_rc'=>'Remover código de segurança','software_na'=>'Não arranca',
+        'software_cg'=>'Remover conta Google','software_ci'=>'Remover conta iCloud','software_bl'=>'Bloqueia / está lento');
+    $hardware = array('hardware_tp'=>'Touch partido','hardware_tnf'=>'Touch não funciona','hardware_lp'=>'LCD partido',
+        'hardware_lpb'=>'LCD em branco / preto','hardware_nc'=>'Não carrega','hardware_ssa'=>'Sem sinal áudio no auscultador',
+        'hardware_sa'=>'Sinal áudio no auscultador baixo ou com ruído','hardware_sam'=>'Sem sinal áudio no microfone',
+        'hardware_sal'=>'Sinal áudio no altifalante baixo ou com ruído','hardware_saa'=>'Sem sinal áudio no altifalante',
+        'hardware_nl'=>'Não liga','hardware_ncrg'=>'Não capta rede GSM','hardware_ncrw'=>'Não capta rede Wi-Fi / Bluetooth',
+        'hardware_svl'=>'Lente LCD partida (LCD OK)','hardware_cfnf'=>'Câmara frontal não funciona','hardware_cpnf'=>'Câmara principal não funciona',
+        'hardware_bhn'=>'Botão Home não funciona','hardware_bvn'=>'Botão de volume não funciona','hardware_bsn'=>'Botão de silêncio não funciona',
+        'hardware_bof'=>'Botão ligar / desligar não funciona','hardware_caj'=>'Conector audio jack','hardware_lsim'=>'Leitor SIM',
+        'hardware_lmsd'=>'Leitor MicroSD','hardware_lc'=>'Lente da câmara partida','hardware_sp'=>'Sensor de proximidade');
+    $condicoes = array(0=>'Riscos ligeiros',1=>'Alguns riscos e mossas',2=>'Muitos riscos e mossas',3=>'Muito danificado',4=>'Sem marcas visíveis');
+    $condicao = $condicoes[(int)($r['m_estado_equipamento'] ?? 0)] ?? '';
+    if (!empty($r['m_estado_equipamento_text'])) $condicao .= "\n".$r['m_estado_equipamento_text'];
+    ?>
+    <header class="customer-repair-detail-heading">
+        <div><p class="customer-repair-eyebrow">Acompanhamento da assistência</p><h2 class="customer-page-title">Reparação <?php echo $esc($tracking); ?></h2><p class="customer-page-intro">Recebida em <?php echo $esc($data); ?></p></div>
+        <span class="customer-repair-state customer-repair-state-<?php echo $tom; ?>"><?php echo $esc($estados[$estado] ?? 'Estado por confirmar'); ?></span>
+    </header>
+    <div class="customer-repair-detail-grid">
+        <section class="customer-repair-section"><h3>Equipamento</h3><dl class="customer-repair-info">
+            <?php foreach ($equipamento as $label=>$value) { if (trim((string)$value)==='') continue; ?>
+                <div><dt><?php echo $esc($label); ?></dt><dd><?php echo $esc($value); ?></dd></div>
+            <?php } ?>
+        </dl></section>
+        <section class="customer-repair-section"><h3>Cliente e contacto</h3><dl class="customer-repair-info">
+            <div><dt>Cliente</dt><dd><?php echo $esc($nome ?: ($r['cliente_empresa'] ?? '—')); ?></dd></div>
+            <?php if ($telefones) { ?><div><dt>Contacto</dt><dd><?php echo $esc(implode(' / ',$telefones)); ?></dd></div><?php } ?>
+            <div><dt>Data de entrada</dt><dd><?php echo $esc($data); ?></dd></div>
+        </dl></section>
+        <section class="customer-repair-section customer-repair-section-wide"><h3>Avaria e condição do equipamento</h3>
+            <div class="customer-repair-notes-grid">
+                <div><h4>Avaria reportada</h4><p><?php echo nl2br($esc($r['m_avaria'] ?? '')); ?></p></div>
+                <div><h4>Estado do equipamento</h4><p><?php echo nl2br($esc(trim($condicao))); ?></p></div>
+            </div>
+            <?php foreach (array('Software'=>$software,'Hardware'=>$hardware) as $label=>$opcoes) {
+                $selecionadas = array();foreach ($opcoes as $campo=>$texto) if (!empty($r[$campo])) $selecionadas[]=$texto;
+                if (!$selecionadas) continue; ?>
+                <div class="customer-repair-findings"><h4><?php echo $esc($label); ?></h4><ul><?php foreach ($selecionadas as $texto) { ?><li><?php echo $esc($texto); ?></li><?php } ?></ul></div>
+            <?php } ?>
+        </section>
+        <section class="customer-repair-section customer-repair-section-wide"><h3>Relatório de intervenção</h3>
+            <p class="customer-repair-text"><?php echo nl2br($esc(trim($r['m_observacoestec_relatorio'] ?? '') ?: 'O relatório de intervenção ainda não está disponível.')); ?></p>
+            <?php if (trim($r['ObservacoesTecnico'] ?? '') !== '') { ?><div class="customer-repair-findings"><h4>Observações do técnico</h4><p class="customer-repair-text"><?php echo nl2br($esc($r['ObservacoesTecnico'])); ?></p></div><?php } ?>
+        </section>
+        <section class="customer-repair-section customer-repair-section-wide"><h3>Orçamento</h3>
+            <?php $linhas = new DataObj;
+            if (!$linhas->db_open($db,$DB_name,'SELECT Quantidade, Ref, Cabecalho, Preco FROM rmas_linhas WHERE ID_ORG='.(int)$r['ID'].' ORDER BY ID ASC')) {
+                echo '<p class="customer-repair-text">Não foi possível consultar os artigos do orçamento.</p>';
+            } elseif ($linhas->EOF()) {
+                echo '<p class="customer-repair-text">Sem artigos de orçamento para apresentar.</p>';
+            } else { ?>
+                <div class="customer-repair-budget-scroll"><table class="customer-repair-budget">
+                    <thead><tr><th scope="col">Qtd.</th><th scope="col">Referência</th><th scope="col">Descrição</th><th scope="col" class="customer-repair-price">Preço unit. s/IVA</th></tr></thead>
+                    <tbody><?php while (!$linhas->EOF()) { $linha=$linhas->db_data; ?>
+                    <tr><td><?php echo $esc($linha['Quantidade']); ?></td><td><?php echo $esc($linha['Ref'] ?: '—'); ?></td><td><?php echo $esc($linha['Cabecalho']); ?></td><td class="customer-repair-price"><?php echo number_format((float)$linha['Preco'],2,',','.'); ?> €</td></tr>
+                    <?php $linhas->db_next(); } ?></tbody>
+                </table></div>
+            <?php } $linhas->db_close(); ?>
+        </section>
+    </div>
+    <?php
 }

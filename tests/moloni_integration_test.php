@@ -50,15 +50,16 @@ class MoloniTestStore
 }
 class MoloniTestApi
 {
-    public $calls=array();public $documents=array();public $payloads=array();public $customers=array();public $productPayloads=array();public $existingCustomer=null;
+    public $calls=array();public $documents=array();public $payloads=array();public $customers=array();public $productPayloads=array();public $existingCustomer=null;public $existingCustomers=array();
     public $timeoutAfterInsert=false;public $timeoutWithoutInsert=false;public $wrongCompany=false;public $missingProducts=false;
     public function request($endpoint,$data=array()){
         $this->calls[]=$endpoint;
         if($endpoint==='companies/getAll')return array(array('company_id'=>7,'vat'=>$this->wrongCompany?'000000000':'509953026'));
         if($endpoint==='documents/getAll')return array_values(array_filter($this->documents,function($d)use($data){return $d['your_reference']===$data['your_reference'];}));
         if($endpoint==='customers/getByNumber')return array();
-        if($endpoint==='customers/getByVat')return $this->existingCustomer?array($this->existingCustomer):array();
+        if($endpoint==='customers/getByVat')return $this->existingCustomers?$this->existingCustomers:($this->existingCustomer?array($this->existingCustomer):array());
         if($endpoint==='customers/insert'){
+            if($this->existingCustomer && $this->existingCustomer['vat']===$data['vat']) throw new Moloni2RepairRejected('Moloni recusou customers/insert: vat: valor ja existente (codigo 4).');
             foreach(array('salesman_id','payment_day','discount','credit_limit','delivery_method_id') as $field){
                 if(!array_key_exists($field,$data) || !is_numeric($data[$field]))throw new Moloni2RepairRejected('Campo numerico em falta: '.$field);
             }
@@ -194,6 +195,35 @@ list($c,$s,$a,$x)=fixture();
 $a->existingCustomer=array('customer_id'=>123,'vat'=>'509953026','country_id'=>1,'name'=>'2repair','address'=>'Rua Teste 1','zip_code'=>'4465-741','city'=>'Cidade');
 $x->process($s->jobs[100]);
 verify(!$a->customers && $a->payloads[0]['customer_id']===123,'Reutilizar cliente com NIF e faturacao coincidentes');
+// Regressao encomenda 708: NIF existente com nome/morada diferentes nao permite novo insert.
+foreach(array('509953026','PT509953026') as $remoteVat) {
+    list($c,$s,$a,$x)=fixture();
+    $a->existingCustomer=array('customer_id'=>123,'vat'=>$remoteVat,'country_id'=>1,'name'=>'Nome antigo','address'=>'Outra morada','zip_code'=>'1000-001','city'=>'Outra cidade');
+    $original=$a->existingCustomer;
+    verify($x->process($s->jobs[100])==='done','NIF existente com dados diferentes deve integrar');
+    verify(!$a->customers && !in_array('customers/insert',$a->calls,true) && $a->payloads[0]['customer_id']===123,'Associar cliente existente sem tentar duplicar NIF');
+    verify($a->existingCustomer===$original,'Nao sobrescrever a ficha existente');
+    $x->process($s->jobs[100]);
+    verify(count($a->payloads)===1,'Repeticao do envio nao duplica documento');
+}
+list($c,$s,$a,$x)=fixture();
+$a->existingCustomer=array('customer_id'=>123,'vat'=>'509953026','country_id'=>2);
+verify($x->process($s->jobs[100])==='review' && !$a->payloads && !$a->customers,'NIF com pais diferente exige conferencia sem novo cliente');
+list($c,$s,$a,$x)=fixture();
+$a->existingCustomers=array(
+    array('customer_id'=>123,'vat'=>'509953026','country_id'=>1,'name'=>'Outro nome'),
+    array('customer_id'=>124,'vat'=>'509953026','country_id'=>1,'name'=>'Outro nome 2')
+);
+verify($x->process($s->jobs[100])==='review' && !$a->payloads && !$a->customers,'NIF ambiguo nao escolhe primeira ficha nem duplica');
+list($c,$s,$a,$x)=fixture();
+$a->existingCustomers=array(
+    array('customer_id'=>123,'vat'=>'509953026','country_id'=>1,'name'=>'Outro nome'),
+    array('customer_id'=>124,'vat'=>'509953026','country_id'=>1,'name'=>'2repair','address'=>'Rua Teste 1','zip_code'=>'4465-741','city'=>'Cidade')
+);
+verify($x->process($s->jobs[100])==='done' && $a->payloads[0]['customer_id']===124,'Desambiguar por faturacao quando existe uma correspondencia exata');
+list($c,$s,$a,$x)=fixture();
+$a->existingCustomer=array('customer_id'=>123,'vat'=>'1509953026','country_id'=>1);
+verify($x->process($s->jobs[100])==='done' && count($a->customers)===1 && $a->payloads[0]['customer_id']!==123,'Ignorar correspondencia parcial do NIF');
 list($c,$s,$a,$x)=fixture();$a->missingProducts=true;$c['create_products']=true;$c['category_id']=4;$c['unit_id']=5;
 $s->orders[100]['enc_Pais_ent']='232';$s->orders[100]['enc_Morada_ent']='Rua de entrega';$s->orders[100]['enc_Codigo_Postal_ent']='9500001';$s->orders[100]['enc_Cidade_ent']='Cidade';
 $x=new Moloni2RepairExporter($c,$s,$a);$x->process($s->jobs[100]);

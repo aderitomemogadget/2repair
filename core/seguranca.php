@@ -144,7 +144,7 @@ if(!empty($_FILES))
 	$max_upload = str_replace('M', '', $max_upload);
 	$max_upload = $max_upload * 1024*1000;
 
-	$allowed_extension=array('jpg','JPG','png','PNG','gif','GIF','pdf','PDF','doc','DOC','docx','DOCX','csv','CSV','txt','TXT','xml','XML','xls','xlsx','XLS','XLSX','svg','SVG');
+	$allowed_extension=array('jpg','JPG','png','PNG','gif','GIF','pdf','PDF','doc','DOC','docx','DOCX','csv','CSV','txt','TXT','xml','XML','xls','xlsx','XLS','XLSX','svg','SVG','jpeg','JPEG');
     foreach ($_FILES as $input => $infoArr)
     {
     	$file_name = $infoArr['name'];
@@ -246,6 +246,8 @@ function copia_segura($image, $dest)
 	if($original_extension == 'CDR'){ return copy($image, $dest2.'.CDR'); }
 	if($original_extension == 'ai'){ return copy($image, $dest2.'.ai'); }
 	if($original_extension == 'AI'){ return copy($image, $dest2.'.AI'); }
+	if($original_extension == 'jpeg'){ return copy($image, $dest2.'.jpeg'); }
+	if($original_extension == 'JPEG'){ return copy($image, $dest2.'.JPEG'); }	
 
 	return false;
 }

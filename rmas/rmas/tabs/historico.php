@@ -10,7 +10,9 @@
 		</thead>
 		<tbody>
 		<?php
-		$rs3->db_open($db_link,$DB_name,"SELECT rl.*,u.Nome FROM rmas_logs rl INNER JOIN logins u ON (u.ID=rl.login_id) WHERE rl.rma_id=$ID ORDER BY criado DESC");
+        require_once dirname(__DIR__, 3).'/core/rma_orcamentos.php';
+        $historicoRmaId = (int)$ID;
+		$rs3->db_open($db_link,$DB_name,"SELECT rl.*,u.Nome FROM rmas_logs rl LEFT JOIN logins u ON (u.ID=rl.login_id) WHERE rl.rma_id=$historicoRmaId ORDER BY rl.criado DESC, rl.ID DESC");
 		if ($rs3->EOF()) {
 			?>
 			<tr>
@@ -19,20 +21,22 @@
 			<?php
 		} else {
 			while (!$rs3->EOF()) {
+                $eventoCliente = rma_orcamento_evento_cliente($rs3->db_data);
 				?>
 				<tr>
-					<td><?php echo $rs3->db_data['Nome'] ?></td>
+					<td><?php echo htmlspecialchars($eventoCliente ? $eventoCliente['cliente'] : ($rs3->db_data['Nome'] ?: 'Utilizador indisponível'), ENT_QUOTES, 'UTF-8'); ?></td>
 					<td>
 						<?php
-							if(isset($GLOBALS['estados_rmas']))
+                            if ($eventoCliente) echo htmlspecialchars($eventoCliente['acao'], ENT_QUOTES, 'UTF-8');
+							elseif(isset($GLOBALS['estados_rmas']))
 							{							
 								$estados_rmas = estado_encomenda_rmas($rs3->db_data['estado'], 'pt');
 			
-								echo $estados_rmas['titulo'];				
+								echo htmlspecialchars($estados_rmas['titulo'], ENT_QUOTES, 'UTF-8');
 							}
 						?>
 					</td>
-					<td align="center"><?php echo $rs3->db_data['criado'] ?></td>
+					<td align="center"><?php echo htmlspecialchars($rs3->db_data['criado'], ENT_QUOTES, 'UTF-8'); ?></td>
 				</tr>
 				<?php
 				$rs3->db_next();

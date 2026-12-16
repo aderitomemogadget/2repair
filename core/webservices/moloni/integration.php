@@ -440,14 +440,29 @@ class Moloni2RepairExporter
         if($vat!=='999999990') {
             $existing=$this->listResult($this->api->request('customers/getByVat',array('vat'=>$vat,'qty'=>50)),'customer_id');
             $billing=array('name'=>$name,'address'=>$order['enc_Morada'],'zip_code'=>$zip,'city'=>$city);
+            $matches=array();$exact=array();$otherCountry=false;
             foreach($existing as $r) {
-                $same=isset($r['vat'],$r['country_id']) && (string)$r['vat']===$vat && (int)$r['country_id']===$countryId;
+                $remoteVat=isset($r['vat'])?preg_replace('/\s+/','',trim((string)$r['vat'])):'';
+                if($countryId===1 && preg_match('/^PT\d{9}$/i',$remoteVat)) $remoteVat=substr($remoteVat,2);
+                if($remoteVat!==$vat) continue; // A pesquisa pode devolver correspondencias parciais.
+                if(!isset($r['country_id']) || (int)$r['country_id']!==$countryId) { $otherCountry=true;continue; }
+                if(empty($r['customer_id'])) continue;
+                $matches[(int)$r['customer_id']]=$r;
+                $same=true;
                 foreach($billing as $key=>$value) {
                     if(!isset($r[$key]) || strtolower(trim($r[$key]))!==strtolower(trim($value))) $same=false;
                 }
-                // Reutilizar apenas dados de faturacao coincidentes; nunca sobrescrever clientes existentes.
-                if($same) return $this->store->entity($this->config['company_id'],'customer',$identity,(int)$r['customer_id']);
+                if($same) $exact[(int)$r['customer_id']]=$r;
             }
+            // O NIF identifica o cliente mesmo quando o nome/morada mudaram.
+            // Nao criar outro cliente com o mesmo NIF nem alterar a ficha no Moloni.
+            $selected=count($matches)===1?$matches:$exact;
+            if(count($selected)===1) {
+                $r=reset($selected);
+                return $this->store->entity($this->config['company_id'],'customer',$identity,(int)$r['customer_id']);
+            }
+            if($matches) throw new Moloni2RepairException('Existem varios clientes Moloni com o mesmo NIF e pais. Conferir as fichas antes de enviar.');
+            if($otherCountry) throw new Moloni2RepairException('Cliente Moloni com o mesmo NIF mas pais diferente ou em falta. Conferir a ficha antes de enviar.');
         }
         $number='2R-'.substr(sha1($identity),0,16);
         $found=$this->listResult($this->api->request('customers/getByNumber',array('number'=>$number,'qty'=>50)),'customer_id');

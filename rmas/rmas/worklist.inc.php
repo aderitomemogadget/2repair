@@ -119,7 +119,9 @@ function rmaWorkHeader()
         $query = http_build_query(['fila'=>$key] + $input, '', '&', PHP_QUERY_RFC3986);
         echo '<a href="list.php?'.rmaWorkEsc($query).'" data-queue="'.$key.'"'.($current ? ' aria-current="page"' : '').'><span>'.$label.'</span><strong>'.$work['counts'][$key].'</strong></a>';
     }
-    echo '</nav><input type="hidden" name="fila" value="'.$work['active'].'">';
+    echo '</nav>';
+    // O separador de relatorios nao apresenta o seletor da pesquisa normal.
+    if (($_GET['tab'] ?? '') === '2') echo '<input type="hidden" name="fila" value="'.rmaWorkEsc($work['active']).'">';
     echo '<div class="work-search"><input type="search" name="top_search" id="work-search-field" value="'.rmaWorkEsc($input['top_search'] ?? '').'" placeholder="Pesquisar nesta lista…" aria-label="Pesquisar assistências"><button type="submit">Pesquisar</button>';
     if ($input) echo '<a class="work-clear" href="list.php?fila='.$work['active'].'">Limpar</a>';
     echo '</div>';

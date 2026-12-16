@@ -901,6 +901,72 @@ html.registration-feedback-open{overflow:hidden}
 .customer-portal .table_header{background:#273442;padding:12px 8px;color:#fff;font-size:12px}
 .customer-portal .table_cell{padding:10px 8px;overflow-wrap:anywhere}
 .customer-portal .table_small{font-size:12px}
+.customer-portal .customer-repairs-heading{margin-bottom:26px;text-align:left}
+.customer-portal .customer-repairs-heading .customer-page-title{margin-bottom:8px}
+.customer-portal .customer-repairs-heading .customer-page-intro{margin:0}
+.customer-portal .customer-repair-list{display:grid;gap:20px}
+.customer-portal .customer-repair-card{min-width:0;overflow:hidden;border:1px solid #dce5ed;border-radius:12px;background:#fff;text-align:left}
+.customer-portal .customer-repair-card-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;border-bottom:1px solid #e4eaf0;background:#f7fafc}
+.customer-portal a.customer-repair-number{display:inline-block;margin:0 12px 0 0;color:#0069ad;font-size:17px;font-weight:600;line-height:1.5;text-decoration:none}
+.customer-portal a.customer-repair-number:hover{text-decoration:underline}
+.customer-portal .customer-repair-date{display:inline-block;color:#566578;font-size:12px;line-height:1.7}
+.customer-portal .customer-repair-state{display:inline-flex;align-items:center;min-height:30px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;line-height:1.5}
+.customer-portal .customer-repair-state-waiting{background:#fff1df;color:#945000}
+.customer-portal .customer-repair-state-success{background:#e5f5ee;color:#176447}
+.customer-portal .customer-repair-state-progress{background:#e7f2fc;color:#0069ad}
+.customer-portal .customer-repair-state-declined{background:#fceced;color:#a52d38}
+.customer-portal .customer-repair-card-body{padding:24px}
+.customer-portal .customer-repair-card-body h3{margin:0 0 18px;font-size:19px;font-weight:600;line-height:1.5;text-align:left;color:#273442;overflow-wrap:anywhere}
+.customer-portal .customer-repair-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;margin:0}
+.customer-portal .customer-repair-meta>div{min-width:0}
+.customer-portal .customer-repair-meta dt{margin:0 0 5px;color:#566578;font-size:12px;font-weight:400;line-height:1.6}
+.customer-portal .customer-repair-meta dd{margin:0;color:#273442;font-size:14px;font-weight:500;line-height:1.6;overflow-wrap:anywhere}
+.customer-portal .customer-repair-card-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:18px 24px;border-top:1px solid #e4eaf0}
+.customer-portal .customer-repair-card-footer>p{margin:0;color:#566578;font-size:12px;line-height:1.7}
+.customer-portal .customer-repair-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto}
+.customer-portal .customer-repair-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;margin:0;padding:11px 16px;border:1px solid #b9ccd9;border-radius:7px;background:#fff;color:#0069ad;font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;text-align:center;text-decoration:none;text-transform:none;text-shadow:none;box-shadow:none;cursor:pointer}
+.customer-portal .customer-repair-button.customer-repair-accept{background:#0088dd;color:#fff;border-color:#0088dd}
+.customer-portal .customer-repair-button.customer-repair-decline{background:#fff;color:#a52d38;border-color:#e4bac0}
+.customer-portal .customer-repair-button:hover{background:#edf6fc;border-color:#0088dd;color:#0069ad}
+.customer-portal .customer-repair-button.customer-repair-accept:hover{background:#0069ad;border-color:#0069ad;color:#fff}
+.customer-portal .customer-repair-button.customer-repair-decline:hover{background:#fceced;border-color:#a52d38;color:#a52d38}
+.customer-portal .customer-repair-button:focus-visible{outline:2px solid #0088dd;outline-offset:3px}
+.customer-portal .customer-repair-button:disabled{opacity:.6;cursor:wait}
+.customer-portal .customer-repair-notice{margin:0 0 22px;padding:16px 20px;border:1px solid #cbddeb;border-radius:8px;background:#edf6fc;color:#273442;font-size:14px;line-height:1.7}
+.customer-portal .customer-repair-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 26px;text-align:left}
+.customer-portal .customer-repair-eyebrow{margin:0 0 8px;color:#0069ad;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;line-height:1.6}
+.customer-portal .customer-repair-detail-heading .customer-page-title{margin:0 0 8px}
+.customer-portal .customer-repair-detail-heading .customer-page-intro{margin:0}
+.customer-portal .customer-repair-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;text-align:left}
+.customer-portal .customer-repair-section{min-width:0;padding:24px;border:1px solid #dce5ed;border-radius:10px;background:#fff}
+.customer-portal .customer-repair-section-wide{grid-column:1/-1}
+.customer-portal .customer-repair-section h3{margin:0 0 20px;font-size:17px;font-weight:600;line-height:1.5;color:#273442;text-align:left}
+.customer-portal .customer-repair-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:0}
+.customer-portal .customer-repair-info>div{min-width:0}
+.customer-portal .customer-repair-info dt{margin:0 0 5px;color:#566578;font-size:12px;font-weight:400;line-height:1.6}
+.customer-portal .customer-repair-info dd{margin:0;color:#273442;font-size:14px;font-weight:500;line-height:1.7;overflow-wrap:anywhere}
+.customer-portal .customer-repair-notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.customer-portal .customer-repair-section h4{margin:0 0 8px;color:#566578;font-size:12px;font-weight:600;line-height:1.6;text-align:left;text-transform:none}
+.customer-portal .customer-repair-section p{margin:0;color:#273442;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.customer-portal .customer-repair-findings{margin-top:22px;padding-top:18px;border-top:1px solid #e4eaf0}
+.customer-portal .customer-repair-findings ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.customer-portal .customer-repair-findings li{margin:0;padding:6px 11px;border-radius:6px;background:#edf6fc;color:#0069ad;font-size:12px;line-height:1.6}
+.customer-portal .customer-repair-budget-scroll{max-width:100%;overflow-x:auto;border:1px solid #e4eaf0;border-radius:8px}
+.customer-portal table.customer-repair-budget{width:100%;margin:0;border:0;border-collapse:collapse;font-size:14px;line-height:1.6;text-align:left}
+.customer-portal .customer-repair-budget th{padding:12px 16px;border:0;border-bottom:1px solid #dce5ed;background:#f3f7fa;color:#566578;font-size:12px;font-weight:600;text-align:left}
+.customer-portal .customer-repair-budget td{padding:14px 16px;border:0;border-bottom:1px solid #e4eaf0;background:#fff;color:#273442;vertical-align:top}
+.customer-portal .customer-repair-budget tbody tr:last-child td{border-bottom:0}
+.customer-portal .customer-repair-budget .customer-repair-price{text-align:right;white-space:nowrap}
+@media(max-width:700px){.customer-portal .customer-repair-detail-heading{align-items:flex-start;flex-direction:column;gap:14px}.customer-portal .customer-repair-detail-grid{grid-template-columns:minmax(0,1fr);gap:16px}.customer-portal .customer-repair-section{padding:20px}.customer-portal .customer-repair-notes-grid{grid-template-columns:minmax(0,1fr);gap:18px}.customer-portal .customer-repair-info{gap:16px}.customer-portal table.customer-repair-budget{min-width:500px}}
+.customer-portal .customer-quote-dialog{position:fixed;inset:0;width:calc(100% - 32px);max-width:480px;max-height:calc(100dvh - 40px);margin:auto;padding:0;overflow:auto;border:0;border-radius:14px;background:#fff;color:#273442;font-family:inherit;text-align:left;box-shadow:0 24px 80px #10283840}
+.customer-portal .customer-quote-dialog:not([open]){display:none}
+.customer-portal .customer-quote-dialog::backdrop{background:rgba(22,39,55,.48);backdrop-filter:blur(3px)}
+.customer-portal .customer-quote-body{padding:30px}
+.customer-portal .customer-quote-eyebrow{display:block;margin-bottom:12px;color:#0069ad;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.customer-portal .customer-quote-body h2{margin:0 0 12px;font-size:23px;font-weight:600;line-height:1.4;color:#273442;text-align:left}
+.customer-portal .customer-quote-body p{margin:0;color:#566578;font-size:14px;line-height:1.8}
+.customer-portal .customer-quote-actions{display:flex;justify-content:flex-end;gap:10px;padding:20px 30px;border-top:1px solid #e4eaf0;background:#f7fafc}
+@media(max-width:700px){.customer-portal .customer-repair-card-heading{align-items:flex-start;flex-direction:column;gap:12px;padding:18px 20px}.customer-portal .customer-repair-date{display:block;margin-top:3px}.customer-portal .customer-repair-card-body{padding:20px}.customer-portal .customer-repair-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.customer-portal .customer-repair-card-footer{padding:18px 20px;align-items:stretch;flex-direction:column}.customer-portal .customer-repair-actions{display:grid;grid-template-columns:minmax(0,1fr);margin:0;width:100%}.customer-portal .customer-repair-button{width:100%}.customer-portal .customer-quote-body{padding:24px}.customer-portal .customer-quote-actions{padding:18px 24px;flex-direction:column-reverse}}
 @media(max-width:767px){.customer-portal{margin:24px auto 40px}.customer-portal-heading{align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:22px}.customer-portal .customer-portal-heading h1{font-size:26px}.customer-portal .customer-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;margin-bottom:20px}.customer-portal .customer-nav .tab{min-width:0;padding:10px 8px}.customer-portal .customer-nav .tab .titulo-edit{font-size:12px!important}.customer-portal .customer-panel{padding:24px 20px}.customer-portal .customer-page-title,.customer-portal .titulo_d{font-size:23px}.customer-portal .customer-page-intro{margin-bottom:24px}.customer-portal .row>[class*=col-]{width:100%;max-width:100%;flex:0 0 100%;float:none}.customer-portal .list-enderecos{grid-template-columns:minmax(0,1fr)}.customer-portal .list-enderecos>li{padding:18px}.customer-portal .customer-empty{padding:30px 18px}.customer-portal .customer-empty h3{font-size:20px}.customer-portal .customer-form-actions .button3,.customer-portal .customer-address-form>.form-group.text-center .button3,.customer-portal #reparacao_form input[type=submit]{width:100%;margin:0 0 10px!important}.customer-portal .customer-address-form>.form-group.text-center{display:flex;flex-direction:column-reverse}.customer-portal .customer-fault-fields .form-group{margin-bottom:18px}}
 /* Condicoes de revenda: conteudo editavel no BO */
 .reseller-page{max-width:1120px;margin:36px auto 56px;text-align:left;color:#273442}

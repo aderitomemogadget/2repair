@@ -1154,8 +1154,8 @@
         if (caption) caption.textContent = 'Filtros avançados';
         toggle.append(icon('filters'),'Filtros',icon('arrow'));
         actions.append(toggle);
-        const fields = Array.from(panel.querySelectorAll('input[name^=f_],select[name^=f_]'));
-        const hasValue = () => fields.some(control => control.value.trim() !== '');
+        const fields = Array.from(panel.querySelectorAll('input[name^=f_],select[name^=f_],select[name=fila]'));
+        const hasValue = () => fields.some(control => control.name === 'fila' ? control.value !== 'all' : control.value.trim() !== '');
         function expanded(show) {
             panel.hidden = !show;
             toggle.setAttribute('aria-expanded',String(show));

@@ -111,6 +111,12 @@ encomendas concluídas e pagas, incluindo confirmações por callback e pelo BO.
 
 ## Conferência e falhas
 
+Clientes com NIF real sao associados a uma ficha existente quando o NIF e o pais coincidem
+e a correspondencia e unica, mesmo que o nome ou a morada sejam diferentes. A ficha existente
+nao e alterada; os dados de faturacao usados pelo Moloni devem ser conferidos antes de finalizar
+o documento. Se houver varias fichas, usa-se uma unica correspondencia exata de faturacao;
+caso contrario o envio fica para conferencia. Clientes sem NIF mantem identidades separadas.
+
 Confirmar uma encomenda piloto no Moloni: cliente, moradas, artigos, descontos, IVA,
 portes e total. Depois aumentar o volume. O lote está limitado a 10 por execução por defeito.
 
