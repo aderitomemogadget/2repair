@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/stock_history.php';
 function ApagarProduto($ID=0)
 {
 	if($ID<1) return;
@@ -365,7 +366,7 @@ function produto_personalizacao2($prod_id=0)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$admin_lang;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
-	$new_personalizacao_ordem=$_POST['new_personalizacao_ordem'];
+	$new_personalizacao_ordem=is_array($_POST['new_personalizacao_ordem'] ?? null) ? $_POST['new_personalizacao_ordem'] : array();
 	$new_personalizacao_titulo=$_POST['new_personalizacao_titulo'];
 	$new_personalizacao_outros=$_POST['new_personalizacao_outros'];
 	for($a=0; $a<count($new_personalizacao_ordem); $a++)
@@ -384,7 +385,7 @@ function produto_personalizacao2($prod_id=0)
 			}
 		}
 	}
-	$bloco_id=$_POST['personalizacao_id'];
+	$bloco_id=is_array($_POST['personalizacao_id'] ?? null) ? $_POST['personalizacao_id'] : array();
 	$personalizacao_outros=$_POST['personalizacao_outros'];
 	$personalizacao_ordem=$_POST['personalizacao_ordem'];
 	$obj=new DataObj;
@@ -874,6 +875,7 @@ function InsertNewProd($id_org,$ordem,$cabecalho,$ref,$partnumber,$cod_ean,$tama
 	if($res)
 	{
 		$new_id=db_get_last_insert_id($db_link);
+		if (function_exists('product_submission_record')) product_submission_record($new_id);
 
 		if($altera_img1)copia_segura($ee_ext["temp"],$img_path.'EE/'.$id."_1.".$img1_ext);
 		if($altera_img2)copia_segura($ue_ext["temp"],$img_path.'UE/'.$id."_1.".$img2_ext);
@@ -2249,7 +2251,7 @@ function products_acabamentos_save($ID_PROD=0)
 	$rs=new DataObj;
 	$sql="UPDATE products_acabamentos_save SET flag=0 WHERE prod_id='".$ID_PROD."'";
 	$res=Runquery($db_link,$DB_name,$sql);
-	for($a=0; $a<count($acabamento); $a++)
+	for($a=0; $a<(is_array($acabamento) ? count($acabamento) : 0); $a++)
 	{
 		if($acabamento[$a] > 0)
 		{
@@ -2307,7 +2309,7 @@ function products_objs_filtros_save($ID_PROD=0)
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
-	$objv_id=$_POST['c_obj_id'];
+	$objv_id=is_array($_POST['c_obj_id'] ?? null) ? $_POST['c_obj_id'] : array();
 	$obj_iva=$_POST['c_obj_iva'];
 	$obj_preco=$_POST['c_obj_preco'];
 	$obj_stock=$_POST['c_obj_stock'];
@@ -2389,7 +2391,7 @@ function products_objs_save($ID_PROD=0)
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$key_apagar,$m_resumo,$from,$admin_id;
 	$db_link=db_opendb_conection($DB_host,$DB_user,$DB_pass);
 	$objv_id=$_POST['obj_id'];
-	$obj_val2=$_POST['obj_val2'];
+	$obj_val2=is_array($_POST['obj_val2'] ?? null) ? $_POST['obj_val2'] : array();
 	$obj_iva=$_POST['obj_iva'];
 	$obj_preco=$_POST['obj_preco'];
 	$obj_stock=$_POST['obj_stock'];
@@ -2421,11 +2423,13 @@ function products_objs_save($ID_PROD=0)
 	{
 		for($a=0; $a<count($obj_val2); $a++)
 		{
-			$sql="SELECT obj_id FROM products_objs WHERE obj_type='products' AND obj_type_id='".$ID_PROD."' and obj_val2='".$obj_val2[$a]."'";
+			$stock_anterior=null;
+			$sql="SELECT obj_id,obj_stock FROM products_objs WHERE obj_type='products' AND obj_type_id='".$ID_PROD."' and obj_val2='".$obj_val2[$a]."'";
 			$rs->db_open($db_link,$DB_name,$sql);
 			if(!$rs->EOF())
 			{
 				$obj_id=$rs->db_data['obj_id'];
+				$stock_anterior=$rs->db_data['obj_stock'];
 				$sql="UPDATE products_objs
 					SET
 						obj_iva='".$obj_iva[$a]."',
@@ -2451,6 +2455,7 @@ function products_objs_save($ID_PROD=0)
 					WHERE
 						obj_id='".$obj_id."' AND obj_type='products' AND obj_type_id='".$ID_PROD."'";
 				$res=Runquery($db_link,$DB_name,$sql);
+				if(!$res) throw new RuntimeException('Nao foi possivel gravar os valores do produto.');
 				
 				// echo '<pre>';
 				// echo $a.' _ '.$sql.'<br>';
@@ -2484,66 +2489,7 @@ function products_objs_save($ID_PROD=0)
 				// echo $a.' _ '.$sql.'<br>';
 				// echo '</pre>';
 				// die();
-				$sql="
-					INSERT INTO
-						products_objs_logs
-						(
-							admin_id,
-							obj_type,
-							obj_type_id,
-							obj_iva,
-							obj_pvp,
-							obj_stock,
-							obj_promo,
-							obj_promo_ativo,
-							obj_ativo,
-							obj_destaque,
-							obj_outlet,
-							obj_travelsize,
-							obj_novo,
-							obj_qtdmin,
-							obj_destaque_data,
-							obj_novo_data,
-							obj_outlet_data,
-							obj_promo_data,
-							obj_dia_data,
-							obj_dia,
-							obj_val2,
-							Promo_descricao,
-							Promo_data_ini,
-							Promo_data_fim,
-							i_date
-						)
-						VALUES
-						(
-							'".$admin_id."',
-							'products',
-							'".$ID_PROD."',
-							'".$obj_iva[$a]."',
-							'".$obj_preco[$a]."',
-							'".$obj_stock[$a]."',
-							'".$obj_promo[$a]."',
-							'".$obj_p_ativo[$a]."',
-							'".$obj_ativo[$a]."',
-							'".$obj_destaque[$a]."',
-							'".$obj_outlet[$a]."',
-							'".$obj_travelsize[$a]."',
-							'".$obj_novo[$a]."',
-							'".$obj_qtdmin[$a]."',
-							'".$obj_destaque_data[$a]."',
-							'".$obj_novo_data[$a]."',
-							'".$obj_outlet_data[$a]."',
-							'".$obj_promo_data[$a]."',
-							'".$obj_dia_data[$a]."',
-							'".$obj_dia[$a]."',
-							'".$obj_val2[$a]."',
-							'".$Promo_descricao[$a]."',
-							'".$Promo_data_ini[$a]."',
-							'".$Promo_data_fim[$a]."',
-							'".date('Y-m-d H:i:s')."'
-						)
-					";
-					$res=Runquery($db_link,$DB_name,$sql);
+				product_stock_history_save($db_link,$ID_PROD,$obj_id,$stock_anterior,$admin_id);
 
 					// echo '<pre>';
 					// echo $a.' _ '.$sql.'<br>';
@@ -2609,66 +2555,7 @@ function products_objs_save($ID_PROD=0)
 					";
 				$res=Runquery($db_link,$DB_name,$sql);
 				$obj_id=db_get_last_insert_id($db_link);
-				$sql="
-					INSERT INTO
-						products_objs_logs
-						(
-							admin_id,
-							obj_type,
-							obj_type_id,
-							obj_iva,
-							obj_pvp,
-							obj_stock,
-							obj_promo,
-							obj_promo_ativo,
-							obj_ativo,
-							obj_destaque,
-							obj_outlet,
-							obj_travelsize,
-							obj_novo,
-							obj_qtdmin,
-							obj_destaque_data,
-							obj_novo_data,
-							obj_outlet_data,
-							obj_promo_data,
-							obj_dia_data,
-							obj_dia,
-							obj_val2,
-							Promo_descricao,
-							Promo_data_ini,
-							Promo_data_fim,
-							i_date
-						)
-						VALUES
-						(
-							'".$admin_id."',
-							'products',
-							'".$ID_PROD."',
-							'".$obj_iva[$a]."',
-							'".$obj_preco[$a]."',
-							'".$obj_stock[$a]."',
-							'".$obj_promo[$a]."',
-							'".$obj_p_ativo[$a]."',
-							'".$obj_ativo[$a]."',
-							'".$obj_destaque[$a]."',
-							'".$obj_outlet[$a]."',
-							'".$obj_travelsize[$a]."',
-							'".$obj_novo[$a]."',
-							'".$obj_qtdmin[$a]."',
-							'".$obj_destaque_data[$a]."',
-							'".$obj_novo_data[$a]."',
-							'".$obj_outlet_data[$a]."',
-							'".$obj_promo_data[$a]."',
-							'".$obj_dia_data[$a]."',
-							'".$obj_dia[$a]."',
-							'".$obj_val2[$a]."',
-							'".$Promo_descricao[$a]."',
-							'".$Promo_data_ini[$a]."',
-							'".$Promo_data_fim[$a]."',
-							'".date('Y-m-d H:i:s')."'
-						)
-					";
-					$res=Runquery($db_link,$DB_name,$sql);
+				product_stock_history_save($db_link,$ID_PROD,$obj_id,null,$admin_id);
 
 			}
 			$rs->db_close();
@@ -2761,66 +2648,7 @@ function products_objs_save($ID_PROD=0)
 
 
 
-			$sql="
-					INSERT INTO
-						products_objs_logs
-						(
-							admin_id,
-							obj_type,
-							obj_type_id,
-							obj_iva,
-							obj_pvp,
-							obj_stock,
-							obj_promo,
-							obj_promo_ativo,
-							obj_ativo,
-							obj_destaque,
-							obj_outlet,
-							obj_travelsize,
-							obj_novo,
-							obj_qtdmin,
-							obj_destaque_data,
-							obj_novo_data,
-							obj_outlet_data,
-							obj_promo_data,
-							obj_dia_data,
-							obj_dia,
-							obj_val2,
-							Promo_descricao,
-							Promo_data_ini,
-							Promo_data_fim,
-							i_date
-						)
-						VALUES
-						(
-							'".$admin_id."',
-							'products',
-							'".$ID_PROD."',
-							'".$obj_iva[$a]."',
-							'".$obj_preco[$a]."',
-							'".$obj_stock[$a]."',
-							'".$obj_promo[$a]."',
-							'".$obj_p_ativo[$a]."',
-							'".$obj_ativo[$a]."',
-							'".$obj_destaque[$a]."',
-							'".$obj_outlet[$a]."',
-							'".$obj_travelsize[$a]."',
-							'".$obj_novo[$a]."',
-							'".$obj_qtdmin[$a]."',
-							'".$obj_destaque_data[$a]."',
-							'".$obj_novo_data[$a]."',
-							'".$obj_outlet_data[$a]."',
-							'".$obj_promo_data[$a]."',
-							'".$obj_dia_data[$a]."',
-							'".$obj_dia[$a]."',
-							'".$obj_val2[$a]."',
-							'".$Promo_descricao[$a]."',
-							'".$Promo_data_ini[$a]."',
-							'".$Promo_data_fim[$a]."',
-							'".date('Y-m-d H:i:s')."'
-						)
-					";
-					$res=Runquery($db_link,$DB_name,$sql);
+			product_stock_history_save($db_link,$ID_PROD,$obj_id,null,$admin_id);
 
 		}
 		$rs->db_close();
@@ -4512,6 +4340,31 @@ function getImagensProduto($ID)
 	$rs->db_close();
 	return $arr_imagens;
 }
+function product_image_preview($productId, $slot, $extension)
+{
+	$productId=(int)$productId; $slot=(int)$slot;
+	if ($productId <= 0 || $slot < 0 || !preg_match('/^[a-z0-9]+$/iD', (string)$extension)) return '';
+	$relative='../../files/products/'.$productId.'_'.$slot.'.'.$extension;
+	$root=rtrim($GLOBALS['site_shell_url'] ?? dirname(__DIR__,2),'/\\');
+	$path=$root.'/files/products/'.$productId.'_'.$slot.'.'.$extension;
+	if (!is_file($path)) return '<div class="alert alert-warning" style="max-width:420px;margin:0 0 10px">O ficheiro desta imagem já não existe. Pode remover o registo ou selecionar uma nova imagem.</div>';
+	$url=htmlspecialchars($relative.'?dp='.filemtime($path),ENT_QUOTES,'UTF-8');
+	return '<div style="max-width:300px;max-height:240px;margin-bottom:10px"><img src="'.$url.'" alt="Imagem do produto" style="display:block;max-width:100%;max-height:240px;width:auto;height:auto;object-fit:contain"></div>';
+}
+
+function product_image_clear_thumbnails($productId, $slot)
+{
+	global $img_path;
+	$productId=(int)$productId; $slot=(int)$slot;
+	if ($productId <= 0 || $slot < 0) return;
+	foreach (array('small','thum','prod','zoom') as $size) {
+		foreach (array('png','webp') as $extension) {
+			$path=$img_path.$productId.'_'.$slot.'_'.$size.'.'.$extension;
+			if (is_file($path)) unlink($path);
+		}
+	}
+}
+
 function products_images_save($ID,$Img_peq,$tem_foto='',$Apagar_img='')
 {
 	global $DB_host,$DB_user,$DB_pass,$DB_name,$img_path;
@@ -4521,7 +4374,7 @@ function products_images_save($ID,$Img_peq,$tem_foto='',$Apagar_img='')
 	//Extra para quando existe imagem 0
 	$i=0;
 
-	if($Img_peq["name"][$i]!='')
+	if(!empty($Img_peq["name"][$i]))
 	{
 		//contem imagem nova
 		//obter a extensao
@@ -4571,6 +4424,7 @@ function products_images_save($ID,$Img_peq,$tem_foto='',$Apagar_img='')
 						if(file_exists($img_path.$ficheiro))unlink($img_path.$ficheiro);
 						$sql='DELETE from `products_images` WHERE ID_ORG="'.$ID.'"  and Ordem="'.$i.'"';
 						$res=Runquery($db_link,$DB_name,$sql);
+						if ($res) product_image_clear_thumbnails($ID,$i);
 					}
 					$rs->db_close();
 				}
@@ -4580,10 +4434,16 @@ function products_images_save($ID,$Img_peq,$tem_foto='',$Apagar_img='')
 
 
 
-	//percorrer as imagens recebidas
-	for ($i=1; $i<=count($Img_peq["name"]); $i++)
+	// Os indices podem ter intervalos e a remocao pode chegar sem novo upload.
+	$slots=array_unique(array_merge(
+		array_keys(is_array($Img_peq['name'] ?? null) ? $Img_peq['name'] : array()),
+		array_keys(is_array($Apagar_img) ? $Apagar_img : array())
+	));
+	foreach ($slots as $i)
 	{
-		if($Img_peq["name"][$i]!='')
+		if (!ctype_digit((string)$i) || (int)$i < 1) continue;
+		$i=(int)$i;
+		if(!empty($Img_peq["name"][$i]))
 		{
 			//contem imagem nova
 			//obter a extensao
@@ -4633,6 +4493,7 @@ function products_images_save($ID,$Img_peq,$tem_foto='',$Apagar_img='')
 							if(file_exists($img_path.$ficheiro))unlink($img_path.$ficheiro);
 							$sql='DELETE from `products_images` WHERE ID_ORG="'.$ID.'"  and Ordem="'.$i.'"';
 							$res=Runquery($db_link,$DB_name,$sql);
+							if ($res) product_image_clear_thumbnails($ID,$i);
 						}
 						$rs->db_close();
 					}

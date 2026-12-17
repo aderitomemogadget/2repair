@@ -941,7 +941,7 @@ function getMetodoPagamentoMBWAYifthenGateway($idEncomenda)
                     {
 
                         if(resultado == 1) {$(\'#mb_result\').html("<div style=\"text-align:center;padding:30px;color:#00f;font-size:22px\">Pagamento Cancelado pelo utilizador</div>"); }
-                        if(resultado == 2) {$(\'#mb_result\').html("<div style=\"text-align:center;padding:30px;color:#00f;font-size:22px\">User authorization failed</div>"); }
+                        if(resultado == 2) {$(\'#mb_result\').html("<div style=\"text-align:center;padding:30px;color:#00f;font-size:22px\">O pedido de pagamento MB WAY expirou.</div>"); }
                         if(resultado == 3) {$(\'#mb_result\').html("<div style=\"text-align:center;padding:30px;color:#00f;font-size:22px\">Transaction declined</div>"); }
                         if(resultado == 13){$(\'#mb_result\').html("<div style=\"text-align:center;padding:30px;color:#00f;font-size:22px\">Pagamento recebido com sucesso</div>"); }
 

@@ -541,9 +541,13 @@ function get_precos(a)
 	.input_off{background-color: #ccc}
 </style>
 <script type="text/javascript" src="../../external_api/fancyBox/jquery.fancybox.pack.js"></script>
+<?php require_once __DIR__.'/product_submission.php'; ?>
 <form name="form" id="form" method="post" action="products_trata.php?ID=<? echo $ID?>&ID_ORG=<? echo $ID_Fam?>&task_form=<? echo $task_form?>&dump=<? echo uniqID("")?>"  enctype="multipart/form-data">
 
 	<input type="hidden" name="m_lang" value="<? echo $admin_lang;?>" />
+	<?php if (in_array($task_form, array('insere','duplicar'), true)) { ?>
+	<input type="hidden" name="product_submission" value="<?=htmlspecialchars(product_submission_issue(), ENT_QUOTES, 'UTF-8')?>" />
+	<?php } ?>
 	<input type="hidden" name="slashes" value="'" />
 	<input type="hidden" name="tab_a" value="0" />
 	<input type="hidden" name="tab_b" value="0" />
@@ -717,7 +721,10 @@ function verify_fields()
 		}
 		else
 		{
-			document.getElementById('form').submit();
+			var form = document.getElementById('form');
+			if (form.dataset.submitting === '1') return;
+			form.dataset.submitting = '1';
+			form.submit();
 		}
 	}
 }

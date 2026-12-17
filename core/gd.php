@@ -23,11 +23,13 @@ function gera_image($src,$new,$w,$h) //funcao que vai gerar uma imagem nova se a
 }
 function setMemoryForImage( $filename )
 {
-	$imageInfo=getimagesize($filename);
+	$imageInfo=@getimagesize($filename);
+	if (!$imageInfo) return false;
 	$MB=1048576; // number of bytes in 1M
 	$K64=65536; // number of bytes in 64K
 	$TWEAKFACTOR=1.85; // Or whatever works for you
-	$memoryNeeded=round( ( $imageInfo[0] * $imageInfo[1] * $imageInfo['bits']	* $imageInfo['channels'] / 8 + $K64) * $TWEAKFACTOR);
+	// PNG/GIF nao incluem sempre os campos bits/channels devolvidos para JPEG.
+	$memoryNeeded=round( ( $imageInfo[0] * $imageInfo[1] * ($imageInfo['bits'] ?? 8)	* ($imageInfo['channels'] ?? 4) / 8 + $K64) * $TWEAKFACTOR);
 
 	//Default memory limit is 8MB so well stick with that.
 	//To find out what yours is, view your php.ini file.
@@ -211,8 +213,9 @@ function cropImage_new($source,$dest,$nw,$nh,$align=0,$color='#FFFFFF')
 function WatermarkImage($imagem,$aquaimage='')
 {
 	global $site_shell_url;
-	$testGD=get_extension_funcs("gd"); // Grab function list
-	if (in_array ("imagegd2",$testGD)) $gd_version="<2"; // Check
+	if (!extension_loaded('gd')) return false;
+	// Uma marca de agua opcional em falta nao deve interromper a gravacao.
+	if (!is_file($site_shell_url.$aquaimage)) return $imagem;
 
 	if($info=@getimagesize($imagem))
 	{
@@ -236,6 +239,7 @@ function WatermarkImage($imagem,$aquaimage='')
 		default:
 			return false;
 	}
+	if (!$img_origem) return false;
 
 
 	$width=imagesx($img_origem);
@@ -245,7 +249,8 @@ function WatermarkImage($imagem,$aquaimage='')
 
 	/************************** REDIMENSIONA WATERMARK ****************/
 	// die($site_shell_url.$aquaimage);
-	$watermark=imagecreatefrompng($site_shell_url.$aquaimage);
+	$watermark=@imagecreatefrompng($site_shell_url.$aquaimage);
+	if (!$watermark) return $imagem;
 
 	$w2=imagesx($watermark);
 	$h2=imagesy($watermark);
@@ -263,6 +268,8 @@ function WatermarkImage($imagem,$aquaimage='')
 		$h3=$h2;
 	}
 
+	$w3=max(1,(int)round($w3));
+	$h3=max(1,(int)round($h3));
 	$new_watermark=imagecreatetruecolor($w3,$h3);
 	imagealphablending($new_watermark,false);
 	$color=imagecolortransparent($new_watermark,imagecolorallocatealpha($new_watermark,230,10,0,127));
@@ -270,23 +277,16 @@ function WatermarkImage($imagem,$aquaimage='')
 	imagesavealpha($new_watermark,true);
 	imagecopyresampled($new_watermark,$watermark,0,0,0,0,$w3,$h3,$w2,$h2);
 	//******************** FIM DE REDIMENSIONAR A WATERMARK ******************************/
-	$dest_x=($width/2)-($w3/2);//$width - $w3;
-	$dest_y=($height/2) - ($h3/2); // para colocar a marca de agua no final da foto
+	$dest_x=(int)round(($width-$w3)/2);
+	$dest_y=(int)round(($height-$h3)/2);
 
-	if($gd_version == "<2")
-	{
-		$img_destino=imagecreatetruecolor($width,$height);
-		imagealphablending($img_destino,true);
-		imagecopyresampled($img_destino,$img_origem,0,0,0,0,$width,$height,$width,$height);
-		imagecopyresampled($img_destino,$new_watermark,$dest_x,$dest_y,0,0,$w3,$h3,$w3,$h3);
-	}
-	else
-	{
-		$img_destino=imagecreate($width,$height);
-		imagecopyresized($img_destino,$img_origem,0,0,0,0,$width,$height,$width,$height);
-		imagecopyresized($img_destino,$new_watermark,$dest_x,$dest_y,0,0,$watermark_width,$watermark_height,$w3,$h3);
-	}
-	imagesavealpha($new_image,true);
+	$img_destino=imagecreatetruecolor($width,$height);
+	imagealphablending($img_destino,false);
+	imagefill($img_destino,0,0,imagecolorallocatealpha($img_destino,0,0,0,127));
+	imagecopyresampled($img_destino,$img_origem,0,0,0,0,$width,$height,$width,$height);
+	imagealphablending($img_destino,true);
+	imagecopyresampled($img_destino,$new_watermark,$dest_x,$dest_y,0,0,$w3,$h3,$w3,$h3);
+	imagesavealpha($img_destino,true);
 
 
 	switch($info[2]) {

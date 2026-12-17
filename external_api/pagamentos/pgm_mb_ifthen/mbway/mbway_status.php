@@ -11,7 +11,7 @@
 
 	$path =  dirname( __FILE__ ) . '/../../../../core/';
 	include $path.'core_files.php';
-require_once __DIR__ . '/response_compat.php';
+require_once __DIR__ . '/payment_state.php';
 
 	$GLOBALS['MB_WAY_KEY'] = 'UMY-329405';
 
@@ -68,93 +68,21 @@ require_once __DIR__ . '/response_compat.php';
 	}
 
 
-	$id_enc = intval($_GET['id_enc']);
-	if(!$id_enc)die("0");
-
-	$Estado=-1;//pendente
-
-
-	$sql="SELECT * from ifthen_mbway_logs where ID_Encomenda=$id_enc order by ID DESC";
-	$rs = new DataObj;
-	$db_link = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
-	$rs->db_open($db_link, $GLOBALS['DB_name'], $sql);
-	if(!$rs->EOF())
-	{
-		$IDb= $rs->db_data['ID'];
-		$ID_Encomenda= $rs->db_data['ID_Encomenda'];
-		$Data= $rs->db_data['Data'];
-		$Json= $rs->db_data['Json'];
-		$Estado= $rs->db_data['Estado'];
-		$Erros= $rs->db_data['Erros'];
-
-		$id_retorno = ifthen_mbway_pedido_id($Erros);
-		// $dados=substr($Erros,'<EstadoPedidos>', strlen($Erros));
-		// var_dump($dados);
-
-		//$dados = json_decode($Erros, true);
-		//$id_retorno = $dados["IdPedido"];
-
-		if($Estado==0 && $id_retorno != '')
-		{
-			//Vamos obter o estado do pagamento
-			$responseData=request($GLOBALS['MB_WAY_KEY'], '03',$id_retorno);
-			$sql="UPDATE ifthen_mbway_logs set Erros2='".addslashes($responseData)."' WHERE ID = '$IDb' ";
-			Runquery($db_link, $GLOBALS['DB_name'], $sql);
-			// var_dump($responseData);
-
-			// //Aguarda
-			// if(substr_count($responseData,'<Estado>000</Estado>')>0)
-			// {
-			// 	$Estado=0;
-			// }
-			// else
-			// {
-				//Cancelled by user
-				if(substr_count($responseData,'</IdPedido><Estado>020</Estado>')>0)
-				{
-					$Estado=1;
-					$sql="UPDATE ifthen_mbway_logs set Estado=1 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql="UPDATE encomendas set Estado=23, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				}
-				// if(substr_count($responseData,'</IdPedido><Estado>123</Estado>')>0)
-				// {
-				// 	$Estado=2;
-				// 	$sql="UPDATE ifthen_mbway_logs set Estado=2 where ID=$IDb";
-				// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				// 	$sql="UPDATE encomendas set Estado=15 where ID=$ID_Encomenda";
-				// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				// }
-				if(substr_count($responseData,'</IdPedido><Estado>100</Estado>')>0)
-				{
-					$Estado=3;
-					$sql="UPDATE ifthen_mbway_logs set Estado=3 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql="UPDATE encomendas set Estado=26, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				}
-				if(substr_count($responseData,'</IdPedido><Estado>000</Estado>')>0)
-				{
-					$Estado=13;
-					$sql="UPDATE ifthen_mbway_logs set Estado=8 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql="UPDATE encomendas SET Encomenda_Paga=1, Estado=8, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					enviarEmailCliente($ID_Encomenda,'', 8);
-					//Agora deve enviar encomenda para o cliente de paga
-				}
-			// }
-
+	$id_enc = (int)($_GET['id_enc'] ?? 0);
+	if ($id_enc <= 0) die('0');
+	$Estado=-1;
+	$db_link=db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
+	$rs=new DataObj;
+	$rs->db_open($db_link,$GLOBALS['DB_name'],'SELECT * FROM ifthen_mbway_logs WHERE ID_Encomenda='.$id_enc.' ORDER BY ID DESC LIMIT 1');
+	if (!$rs->EOF()) {
+		$log=$rs->db_data;
+		$requestId=ifthen_mbway_pedido_id($log['Erros']);
+		$response='';
+		if ((int)$log['Estado']===0 && $requestId!=='') {
+			$response=request($GLOBALS['MB_WAY_KEY'],'03',$requestId);
+			Runquery($db_link,$GLOBALS['DB_name'],"UPDATE ifthen_mbway_logs SET Erros2='".addslashes($response)."' WHERE ID=".(int)$log['ID']);
 		}
-
+		$Estado=ifthen_mbway_process($id_enc,(int)$log['ID'],$requestId,$response);
 	}
 	$rs->db_close();
-
-
 	echo $Estado;
-
-
-
-
-?>

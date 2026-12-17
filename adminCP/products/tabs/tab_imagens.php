@@ -6,7 +6,8 @@
 <tr><td class="preto" style="width:150px"></td><td class="preto"></td></tr>
 <?php
 
-if($ID) $arr_imagens = getImagensProduto($ID);
+$arr_imagens = $ID ? getImagensProduto($ID) : array();
+$tam = 0;
 if(is_array($arr_imagens))$tam = count($arr_imagens);
 if($tam > 0)
 {
@@ -23,7 +24,7 @@ if($tam > 0)
 			echo '<tr>';
 			echo '<td class="preto">Imagem '.$ordem.'</td>';
 			echo '<td class="preto" align="left" valign="top">';
-			echo '<div style="border:dashed 1px #ccc"><img style="width:100%" src="../../files/products/'.$ID.'_'.$ordem.'.'.$arr_imagens[$i]['img_ext'].'?dp='.date("YmdHis").'"></div>';
+			echo product_image_preview($ID, $ordem, $arr_imagens[$i]['img_ext']);
 
 			if($task!="apagar")
 			{
@@ -51,7 +52,7 @@ if($tam > 0)
 			echo '<tr>';
 			echo '<td class="preto">Imagem '.$ordem.'</td>';
 			echo '<td class="preto" align="left" valign="top">';
-			echo '<div style="border:dashed 1px #ccc"><img src="../../files/products/'.$ID.'_'.$ordem.'.'.$arr_imagens[$i]['img_ext'].'?dp='.date("YmdHis").'?>"></div>';
+			echo product_image_preview($ID, $ordem, $arr_imagens[$i]['img_ext']);
 
 			if($task!="apagar")
 			{

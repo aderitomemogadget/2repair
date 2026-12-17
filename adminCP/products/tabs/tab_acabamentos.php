@@ -3,6 +3,7 @@
 global $DB_host,$DB_user,$DB_pass,$DB_name;
 $db_link = db_opendb_conection($DB_host,$DB_user,$DB_pass);
 $dados = new DataObj;
+$arr_acab_save = array();
 $sql = '
 		SELECT
 			pa.bloco_id, pal.bloco_titulo

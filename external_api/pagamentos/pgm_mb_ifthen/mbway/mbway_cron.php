@@ -9,12 +9,16 @@
 	  PRIMARY KEY (`ID`)
 	) ENGINE=MyISAM DEFAULT CHARSET=latin1 AUTO_INCREMENT=1;*/
 
+	// O servico permite escrita nesta pasta, nao na pasta definida no php.ini.
+	if (PHP_SAPI==='cli' && is_dir('/var/lib/php/sessions') && is_writable('/var/lib/php/sessions')) {
+		ini_set('session.save_path','/var/lib/php/sessions');
+	}
 	$path =  dirname( __FILE__ ) . '/../../../../core/';
 	include $path.'core_files.php';
-require_once __DIR__ . '/response_compat.php';
+require_once __DIR__ . '/payment_state.php';
 
-	ini_set('display_errors', 1);
-	ini_set('display_startup_errors',1);
+	ini_set('display_errors', 0);
+	ini_set('display_startup_errors',0);
 	error_reporting(-1);
 
 	$GLOBALS['MB_WAY_KEY'] = 'UMY-329405';
@@ -72,108 +76,18 @@ require_once __DIR__ . '/response_compat.php';
 	}
 
 
-	// $id_enc = intval($_GET['id_enc']);
-	// if(!$id_enc)die("0");
-
-	$Estado=-1;//pendente
-
-	$sql="SELECT * from ifthen_mbway_logs where Estado=0 order by ID DESC";
-	$rs = new DataObj;
-	$db_link = db_opendb_conection($GLOBALS['DB_host'], $GLOBALS['DB_user'], $GLOBALS['DB_pass']);
-	$rs->db_open($db_link, $GLOBALS['DB_name'], $sql);
-	while(!$rs->EOF())
-	{
-		$IDb= $rs->db_data['ID'];
-		$ID_Encomenda= $rs->db_data['ID_Encomenda'];
-		$Data= $rs->db_data['Data'];
-		$Json= $rs->db_data['Json'];
-		$Estado= $rs->db_data['Estado'];
-		$Erros= $rs->db_data['Erros'];
-
-
-		// if((date('U')-$Data)>3600){
-
-		// 	$sql="UPDATE ifthen_mbway_logs set Estado=1 where ID=$IDb";
-		// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-		// 	$sql="UPDATE encomendas set Estado=15 where ID=$ID_Encomenda";
-		// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-  //   	// echo $ID_Encomenda.'<br>';
-		// }
-
-		// echo '<br>'.$ID_Encomenda.'<br>';
-
-		$id_retorno = ifthen_mbway_pedido_id($Erros);
-		// $dados=substr($Erros,'<EstadoPedidos>', strlen($Erros));
-		// var_dump($dados);
-
-		//$dados = json_decode($Erros, true);
-		//$id_retorno = $dados["IdPedido"];
-
-		if($Estado==0 && $id_retorno != '')
-		{
-			//Vamos obter o estado do pagamento
-			$responseData=request($GLOBALS['MB_WAY_KEY'], '03',$id_retorno);
-			$sql="UPDATE ifthen_mbway_logs set Erros2='".addslashes($responseData)."' WHERE ID = '$IDb' ";
-			Runquery($db_link, $GLOBALS['DB_name'], $sql);
-			// var_dump($responseData);
-
-			// //Aguarda
-			// if(substr_count($responseData,'<Estado>000</Estado>')>0)
-			// {
-			// 	$Estado=0;
-			// }
-			// else
-			// {
-				//Cancelled by user
-				if(substr_count($responseData,'</IdPedido><Estado>020</Estado>')>0)
-				{
-					$Estado=1;
-					$sql="UPDATE ifthen_mbway_logs set Estado=1 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql2="UPDATE encomendas set Estado=15, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql2);
-				}
-				// if(substr_count($responseData,'</IdPedido><Estado>123</Estado>')>0)
-				// {
-				// 	$Estado=2;
-				// 	$sql="UPDATE ifthen_mbway_logs set Estado=2 where ID=$IDb";
-				// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				// 	$sql="UPDATE encomendas set Estado=15 where ID=$ID_Encomenda";
-				// 	Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				// }
-				if(substr_count($responseData,'</IdPedido><Estado>100</Estado>')>0)
-				{
-					$Estado=3;
-					$sql="UPDATE ifthen_mbway_logs set Estado=3 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql="UPDATE encomendas set Estado=15, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-				}
-				if(substr_count($responseData,'</IdPedido><Estado>000</Estado>')>0)
-				{
-					$Estado=13;
-					$sql="UPDATE ifthen_mbway_logs set Estado=33 where ID=$IDb";
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-					$sql="UPDATE encomendas SET Encomenda_Paga=1, Estado=33, Transaction_Code = '".$id_retorno."' where ID=$ID_Encomenda";
-					echo $sql;
-					Runquery($db_link, $GLOBALS['DB_name'], $sql);
-
-					update_encomendas_paga($ID_Encomenda);
-
-					enviarEmailCliente($ID_Encomenda,'', 33);
-					//Agora deve enviar encomenda para o cliente de paga
-				}
-			// }
-
+	$db_link=db_opendb_conection($GLOBALS['DB_host'],$GLOBALS['DB_user'],$GLOBALS['DB_pass']);
+	$rs=new DataObj;
+	$rs->db_open($db_link,$GLOBALS['DB_name'],'SELECT * FROM ifthen_mbway_logs WHERE Estado=0 ORDER BY ID DESC');
+	while (!$rs->EOF()) {
+		$log=$rs->db_data;
+		$requestId=ifthen_mbway_pedido_id($log['Erros']);
+		if ($requestId!=='') {
+			$response=request($GLOBALS['MB_WAY_KEY'],'03',$requestId);
+			Runquery($db_link,$GLOBALS['DB_name'],"UPDATE ifthen_mbway_logs SET Erros2='".addslashes($response)."' WHERE ID=".(int)$log['ID']);
+			$status=ifthen_mbway_process((int)$log['ID_Encomenda'],(int)$log['ID'],$requestId,$response);
+			if (PHP_SAPI==='cli') echo '[MBWAY] encomenda='.(int)$log['ID_Encomenda'].' pedido_local='.(int)$log['ID'].' resultado='.$status.PHP_EOL;
 		}
-	$rs->db_next();
+		$rs->db_next();
 	}
 	$rs->db_close();
-
-
-	// echo $Estado;
-
-
-
-
-?>

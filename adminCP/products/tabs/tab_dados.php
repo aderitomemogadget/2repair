@@ -198,7 +198,7 @@
 	<tr>
 	<?php
 
-	if($GLOBALS['CAMPOS_EXTRA'] > 0)
+	if(is_array($GLOBALS['CAMPOS_EXTRA'] ?? null) && count($GLOBALS['CAMPOS_EXTRA']) > 0)
 	{
 		$i=0;
 		while($i<count($GLOBALS['CAMPOS_EXTRA']))
@@ -718,7 +718,7 @@
 		if(isset($GLOBALS['carrinho_conf']) && $GLOBALS['carrinho_conf']['tem_custos_logisticos'] == 1)
 		{
 			$custos_logisticos=portes_extra_prod($ID,$preco_default['PVP']);
-			for($a=0; $a<count($custos_logisticos); $a++)
+			for($a=0; $a<(is_array($custos_logisticos) ? count($custos_logisticos) : 0); $a++)
 			{
 
 				$totalciva += ($custos_logisticos[$a]['valor'] );
@@ -746,7 +746,7 @@
 			{
 				echo '<h3 style="font-size:16px;padding:5px">EXTENSÃO DE GARANTIA<br></h3>';
 				echo '<table width="100%" cellspacing="0" cellpadding="4" style="border:solid 1px #ccc">';
-				for($a=0; $a<count($garantia); $a++)
+				for($a=0; $a<(is_array($garantia) ? count($garantia) : 0); $a++)
 				{
 					$garantia[$a]['titulo'] = 'Garantia Extra de '.$garantia[$a]['anos'].($garantia[$a]['anos'] > 1 ? ' anos' : ' ano' ).'&nbsp';
 					echo '<tr>
@@ -765,7 +765,7 @@
 			{
 				echo '<h3 style="font-size:16px;padding:5px">SERVIÇOS EXTRA<br></h3>';
 				echo '<table width="100%" cellspacing="0" cellpadding="4" style="border:solid 1px #ccc">';
-				for($a=0; $a<count($servicos_extra); $a++)
+				for($a=0; $a<(is_array($servicos_extra) ? count($servicos_extra) : 0); $a++)
 				{
 					echo '<tr>
 						<td class="preto" style="padding:2px" width="450">'.htmlentities($servicos_extra[$a]['info']).':</td>
@@ -784,7 +784,7 @@
 			{
 				echo '<h3 style="font-size:16px;padding:5px">ENTREGA<br></h3>';
 				echo '<table width="100%" cellspacing="0" cellpadding="4" style="border:solid 1px #ccc">';
-				for($a=0; $a<count($portes); $a++)
+				for($a=0; $a<(is_array($portes) ? count($portes) : 0); $a++)
 				{
 					echo '<tr>
 						<td class="preto" style="padding:2px" width="450">'.$portes[$a]['titulo'].':</td>

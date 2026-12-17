@@ -1,8 +1,33 @@
 <?php
 	include "settings.inc.php";
 	require_once 'filtros/funcoes.inc.php';
+	// Registar falhas desta operacao no log privado do PHP, sem as expor no browser.
+	ini_set('display_errors', '0');
+	ini_set('log_errors', '1');
+	error_reporting(E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR);
+	$GLOBALS['product_save_stage'] = 'inicio';
+	register_shutdown_function(function () {
+		$error = error_get_last();
+		if ($error && in_array($error['type'], array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR,E_RECOVERABLE_ERROR), true)) {
+			error_log('[products-save] produto='.(int)($_GET['ID'] ?? 0).' etapa='.$GLOBALS['product_save_stage'].' ficheiro='.$error['file'].' linha='.$error['line'].' erro='.$error['message']);
+		}
+	});
 	if (defined('PROD_CONF')) $prod_conf=unserialize(PROD_CONF); else $prod_conf=array();
 
+	require_once __DIR__.'/product_submission.php';
+	if (isset($_POST['slashes']) && in_array($task_form, array('insere','duplicar'), true)) {
+		try {
+			$existingProduct = product_submission_begin($_POST['product_submission'] ?? '');
+			if ($existingProduct > 0) {
+				header('Location: products.php?ID='.$existingProduct, true, 303);
+				exit;
+			}
+		} catch (RuntimeException $error) {
+			http_response_code(409);
+			echo htmlspecialchars($error->getMessage(), ENT_QUOTES, 'UTF-8');
+			exit;
+		}
+	}
 	$retorno='list.php';
 	if(isset($_POST['slashes']))
 	{
@@ -84,6 +109,8 @@
 		{
 			$retorno="products_families.php?ID=".$_POST['m_familia'];
 			$result=InsertNewProd($_POST['m_familia'],$ordem,$cabecalho,$ref,$partnumber,$cod_ean,$tamanho,$cor,$texto1,$texto2,$texto3,$img_path,$Img_peq,$preco1,$preco2,$precopromo1,$precopromo2,$margem,$margem_activa,$destaque,$novidade,$promocao,$home,$saldo,$aproved,$tipo,$preco_prec,$strSearchWords,$marca,$peso,$usado,$stock_txt,$configurado,$configurador,$medidas,$precocusto,$stock,$download,$img_path_download,$Download_peq,$decumentario,$texto4,$cabecalho_texto5,$texto5,$sync,$preco_revenoff, $SEO_title, $SEO_description, $SEO_keywords, $SEO_alt, $SEO_h1,$tem_prod_destaque_homepage,$preco_custo_custom,$store_icons,$bateria,$estado,$localizacao_fisica,$referencias, $produtos_complementares);
+			if (empty($result['res']) || empty($result['prod_id'])) { show_box_ERROR(1,$retorno); exit; }
+			$ID = (int)$result['prod_id'];
 			if(isset($prod_conf) && $prod_conf['tem_filtros']==1)
 			{
 				if(isset($_POST['filtro']))
@@ -102,11 +129,12 @@
 			//Atualiza a cache dos artigos
 			get_produtc_info($prod_id_on,'',1,0,$admin_lang,1);
 
-			if($result['res'])	show_box_OK(1,$retorno);
-			else show_box_ERROR(1,$retorno);
+			header('Location: '.$retorno, true, 303);
+			exit;
 		}
 		elseif($task_form=="altera")
 		{
+			$GLOBALS['product_save_stage'] = 'editar_dados_e_imagens';
 			$retorno="products.php?ID=$ID&ID_ORG=".$_POST['m_familia'];
 			$result=ChangeProd($ID,$_POST['m_familia'],$ordem,$cabecalho,$ref,$partnumber,$cod_ean,$tamanho,$cor,$texto1,$texto2,$texto3,$img_path,$Img_peq, $Apagar_img, $tem_foto,$preco1,$preco2,$precopromo1,$precopromo2,$margem,$margem_activa,$destaque,$novidade,$promocao,$home,$saldo,$aproved,$tipo,$preco_prec,$strSearchWords,$marca,$peso,$usado,$stock_txt,$configurado,$configurador,$medidas,$precocusto,$stock,$download,$img_path_download,$Download_peq,$Apagar_download,$tem_download,$decumentario,$texto4,$cabecalho_texto5,$texto5,$sync,$preco_revenoff, $SEO_title, $SEO_description, $SEO_keywords, $SEO_alt, $SEO_h1,$tem_prod_destaque_homepage,$preco_custo_custom,$store_icons,$bateria,$estado,$localizacao_fisica,$referencias,$produtos_complementares);
 			if($result)
@@ -126,8 +154,10 @@
 				$prod_id_on=$ID;
 
 				//Atualiza a cache dos artigos
+				$GLOBALS['product_save_stage'] = 'gerar_cache_e_miniaturas';
 				get_produtc_info($ID,'',1,0,$admin_lang,1);
 
+				$GLOBALS['product_save_stage'] = 'confirmacao';
 				show_box_OK(2,$retorno);
 			}
 			else show_box_ERROR(2,$retorno);
@@ -157,7 +187,7 @@
 		elseif($task_form=="duplicar")
 		{
 			$retorno="products_families.php?ID=".$_POST['m_familia'];
-			$result=InsertNewProd($_POST['m_familia'],$ordem,$cabecalho,$ref,$partnumber,$cod_ean,$tamanho,$cor,$texto1,$texto2,$texto3,$img_path,$Img_peq,$preco1,$preco2,$precopromo1,$precopromo2,$margem,$margem_activa,$destaque,$novidade,$promocao,$home,$saldo,$aproved,$tipo,$preco_prec,$strSearchWords,$marca,$peso,$usado,$stock_txt,$configurado,$configurador,$medidas,$precocusto,$stock,$download,$img_path_download,$Download_peq,$decumentario,$texto4,$cabecalho_texto5,$texto5,$sync,$preco_revenoff, $SEO_title, $SEO_description, $SEO_keywords, $SEO_alt, $SEO_h1,$store_icons,$bateria,$estado,$localizacao_fisica,$referencias,$produtos_complementares);
+			$result=InsertNewProd($_POST['m_familia'],$ordem,$cabecalho,$ref,$partnumber,$cod_ean,$tamanho,$cor,$texto1,$texto2,$texto3,$img_path,$Img_peq,$preco1,$preco2,$precopromo1,$precopromo2,$margem,$margem_activa,$destaque,$novidade,$promocao,$home,$saldo,$aproved,$tipo,$preco_prec,$strSearchWords,$marca,$peso,$usado,$stock_txt,$configurado,$configurador,$medidas,$precocusto,$stock,$download,$img_path_download,$Download_peq,$decumentario,$texto4,$cabecalho_texto5,$texto5,$sync,$preco_revenoff, $SEO_title, $SEO_description, $SEO_keywords, $SEO_alt, $SEO_h1,$tem_prod_destaque_homepage,$preco_custo_custom,$store_icons,$bateria,$estado,$localizacao_fisica,$referencias,$produtos_complementares);
 			if($result['res'])
 			{
 				show_box_OK(1,$retorno);
